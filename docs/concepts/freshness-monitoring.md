@@ -438,9 +438,8 @@ than a pass or fail, with a tracked subject per page.
 
 **How to tell it is working.** `docpack` implements the
 weak version honestly and says so: `PageMeta.is_stale` fires at 365 days and is
-surfaced as a warning and as an `## Optional` section in [`llms.txt`](llms-txt.md) (a
-label version 1 of the llms.txt proposal reserved for skippable links and v2.1
-no longer defines). That is
+surfaced as a warning and as a `## Not recently reviewed` section in
+[`llms.txt`](llms-txt.md). That is
 recorded as a **partial** demonstration rather than written up as a complete
 one, because a clock-based check is exactly what this page argues against.
 Naming the weakness of your own implementation is worth more to the people who

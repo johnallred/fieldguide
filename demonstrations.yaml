@@ -298,7 +298,7 @@ demonstrates:
     project: docpack
     artifact: src/docpack/frontmatter.py
     extent: partial
-    note: "`PageMeta.is_stale` at 365 days, surfaced as a warning and as an `## Optional` section in llms.txt. A property, not a monitor."
+    note: "`PageMeta.is_stale` at 365 days, surfaced as a warning and as a `## Not recently reviewed` section in llms.txt. A property, not a monitor."
 
   - concept: freshness-monitoring
     project: fieldguide
