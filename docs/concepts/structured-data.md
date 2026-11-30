@@ -386,15 +386,16 @@ saying out loud rather than pretending the vocabulary fits.
 | Type | Use for |
 |---|---|
 | `TechArticle` | The default for developer documentation |
-| `HowTo` | A page with discrete numbered steps; supports `step` |
+| `HowTo` | A page with discrete numbered steps; supports `step`. Google stopped showing HowTo rich results in 2023 |
 | `APIReference` | Generated API reference, as a subtype of TechArticle |
-| `FAQPage` | A page of genuine question-and-answer pairs |
+| `FAQPage` | A page of genuine question-and-answer pairs. Google limited FAQ rich results to well-known government and health sites in 2023 |
 | `SoftwareApplication` | A product landing page, not a docs page |
 | `BreadcrumbList` | Navigation position, emitted alongside |
 
 `HowTo` is tempting and usually not worth it: the step markup is laborious and
-the gain over `TechArticle` plus a good `about` is small. `FAQPage` has been
-abused enough that search engines discount it.
+the gain over `TechArticle` plus a good `about` is small, and Google no longer
+shows HowTo results at all. `FAQPage` was abused enough that Google now shows
+FAQ results only for well-known government and health sites.
 
 ### What to validate, and why each check exists
 
@@ -402,7 +403,7 @@ abused enough that search engines discount it.
 |---|---|
 | Required fields present | A block missing `headline` is ignored silently |
 | `@context` is exactly `https://schema.org` | A typo makes the block inert |
-| Description length under 160 | Truncated snippets |
+| Description length under 160 | Truncated snippets (a rule of thumb: Google sets no limit and truncates to fit the device) |
 | `about` is a known role | A typo in the type, which defeats the point |
 | JSON serializes | A date object that was never going to render |
 | **Descriptions differ across pages** | **The commonest real failure** |

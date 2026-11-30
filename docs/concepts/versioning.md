@@ -254,7 +254,7 @@ someone checked.
 | Whether to publish pre-release docs | Yes, unlisted, behind an explicit URL |
 | How long old versions live | Supported releases plus one |
 | Whether old versions get fixes | Security and factual corrections only |
-| Whether old versions are indexed | No; canonical to `latest` |
+| Whether old versions are indexed | No; canonical to `latest` (a signal Google weighs, not a guarantee) |
 
 That last row is the one that gets missed and the one with the most visible
 consequence. Without canonical tags pointing at the current version, search
@@ -262,10 +262,12 @@ engines index all of them and readers arrive on 2.1 through a search result. It
 is the same mechanism as the [preview indexing](preview-deployments.md) problem
 and the same two-line fix.
 
-### The banner nobody adds
+### The banner too few add
 
 A reader who lands on an old version from a search result has no idea they have
-done so. A version banner on every non-latest page, saying which version this
+done so. Some hosts now do this for you: Read the Docs shows a notice on
+non-stable versions when a stable version exists, configurable by project
+admins. On a self-built site, nobody adds it unless someone decides to. A version banner on every non-latest page, saying which version this
 is and linking to the current one, costs a template change and prevents the
 single most common versioned-docs support ticket.
 
@@ -354,7 +356,9 @@ across four branches.
 **One sharper point.** Old versions are indexable by default and will outrank
 your current page for some queries, because they have had longer to accumulate
 links. Canonical tags to the current version plus a banner on non-latest pages
-is the fix, and almost nobody does either until a support ticket arrives.
+is the fix, and on self-built sites few teams do either until a support ticket
+arrives. Canonical tags are a strong signal to Google, not a command, so expect
+them to reduce the problem rather than end it.
 
 ## Putting it into practice
 

@@ -257,9 +257,12 @@ Use the second figure. The masked one is inflated, because `{CODE1}` is shorter
 than the code it stands for and so understates the English. Measure expansion
 on the reinserted string.
 
-Thirty percent is the usual working figure for German against English, and it
-is why layouts with fixed-width elements break on translation rather than
-merely looking different.
+Thirty percent is a common working figure for long strings, and the W3C's
+summary of IBM's guidance puts English text over 70 characters at about 130
+percent of its length in European languages. Short strings grow far more: up to
+10 characters, 200 to 300 percent. That is why buttons and navigation labels
+break first, and why layouts with fixed-width elements break on translation
+rather than merely looking different.
 
 **What you built.** A segmentation pass, two corrected rules, a
 placeholder-integrity check, and an honest expansion number.
@@ -286,7 +289,7 @@ the navigation in English.
 
 | Problem | What it does |
 |---|---|
-| Text expansion, roughly 30% for German | Breaks fixed-width layouts, truncates nav labels |
+| Text expansion: about 30% for long strings, 200 to 300% for strings of 10 characters or fewer | Breaks fixed-width layouts, truncates nav labels |
 | Right-to-left scripts | Needs logical CSS properties, not `left` and `right` |
 | Double-byte scripts | Font, line-breaking and input-method issues |
 | Screenshots with embedded text | Untranslatable without regenerating them |

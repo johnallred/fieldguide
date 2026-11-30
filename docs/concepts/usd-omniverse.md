@@ -358,12 +358,12 @@ specific direction, and they get a silently incorrect scene rather than an
 error.
 
 **The documentation point, which is the reason this is worth raising with your
-team.** USD's reference material documents six composition arcs
-accurately, and a reader finishes it able to name all six and unable to answer
+team.** USD's reference material documents each composition arc
+accurately, and a reader finishes it able to name every one and unable to answer
 why their override is ignored. The arcs are a feature list; what the reader
-needs is the resolution order, LIVRPS, plus a demonstration of the
-counter-intuitive case. Three files and one printed resolution beat six
-accurate arc pages, and `GetPropertyStack` prints exactly where a winning value
+needs is the resolution order, LIVERPS (long written LIVRPS), plus a
+demonstration of the counter-intuitive case. Three files and one printed
+resolution beat a page per arc, and `GetPropertyStack` prints exactly where a winning value
 came from, which is the first thing I would put in a troubleshooting page.
 
 **Be honest about the depth.** I have composed layers, resolved overrides and

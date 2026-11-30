@@ -255,8 +255,11 @@ heading structure a screen reader can navigate.
 | Missing form labels | Whether the reading order is sensible |
 | No `lang` attribute | Whether a [diagram](diagrams-as-code.md)'s content is available another way |
 
-Automated tools are usually reckoned to cover something like a third of
-accessibility criteria. Treat the gate as a floor that stops regressions, never
+No automated tool finds most accessibility barriers. When the UK Government
+Digital Service planted 143 barriers on one page in 2017, the best tool found 41
+percent of them and 29 percent were missed by all ten tools tested; axe-core
+reports finding about 57 percent of WCAG issues on average, counting issues
+rather than criteria. Treat the gate as a floor that stops regressions, never
 as a claim of compliance, and say so in that order when asked.
 
 ### Where the defects come from in a docs site
@@ -362,8 +365,8 @@ image. So I run it as a CI gate on the built HTML, and the same fixes improve
 both."
 
 **The follow-up is whether this means the site is accessible**, and the only
-honest answer is no. Automated checks cover roughly a third of the criteria.
-Say that number, say the gate is a regression floor, and say that a real
+honest answer is no. In the UK government's test the best tool found 41
+percent of planted barriers. Say that number, say the gate is a regression floor, and say that a real
 assessment involves assistive technology and users.
 
 **The tradeoff to name.** The checks run on built HTML, which means they

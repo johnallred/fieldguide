@@ -17,8 +17,9 @@ tags: [dac, context]
 
 ## What it is
 
-Two things usually named together. **AsciiDoc** is a markup language with a real
-specification, more capable than Markdown and considerably more verbose.
+Two things usually named together. **AsciiDoc** is a markup language with one
+reference implementation and a specification in progress, more capable than
+Markdown and considerably more verbose.
 **Antora** is a generator that assembles one documentation site from AsciiDoc
 content living in *several Git repositories*, each at a chosen branch or tag.
 
@@ -247,7 +248,7 @@ than claimed, and where the honest limit of this exercise sits.
 | Tables with titles, spans, formatting | Base language | Extension, limited |
 | Cross-references by id | Base language | Link to a generated anchor |
 | Conditional content | Base language, `ifdef` | Not available |
-| A specification | Yes | CommonMark, plus dialects |
+| A specification | In progress; until ratified, Asciidoctor defines the language | CommonMark, plus dialects |
 | Contributor familiarity | Low | High |
 | Tooling ecosystem | Small | Very large |
 

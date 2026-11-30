@@ -361,8 +361,8 @@ and a person.
 
 | Element | Length | Source | Notes |
 |---|---|---|---|
-| `<title>` | under ~60 chars | `title` + site name | Distinctive part first; it gets truncated |
-| `<meta name="description">` | 50 to 160 chars | `summary` | Not a ranking factor; decides the click |
+| `<title>` | No limit; aim under ~60 chars | `title` + site name | Google sets no limit and truncates to fit the device, so put the distinctive part first |
+| `<meta name="description">` | No limit; aim 50 to 160 chars | `summary` | Not a ranking factor; decides the click. Also truncated to fit the device |
 | `<link rel="canonical">` | n/a | page URL | Essential with [versioned docs](versioning.md) |
 | H1 | one per page | the page title | Must match the title's intent |
 | H2/H3 | n/a | the page's own structure | Where task phrasing belongs |

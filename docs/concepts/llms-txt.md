@@ -226,12 +226,13 @@ def main() -> None:
             lines.append(f"- [{meta['title']}]({BASE}/docs/{path.name}): {meta['summary']}")
         lines.append("")
 
-    # The convention reserves `## Optional` for content a model may skip.
-    # Stale pages belong there: still true enough to cite, not what you want
-    # a model reaching for first.
+    # Version 1 of the proposal reserved `## Optional` for content a model
+    # may skip; v2 dropped that meaning and v2.1 dropped the convention, so
+    # stale pages get a heading that says what they are instead.
+    # Still true enough to cite, not what you want a model reaching for first.
     stale = [(p, m) for p, m, _ in everything if is_stale(m)]
     if stale:
-        lines += ["## Optional", "",
+        lines += ["## Not recently reviewed", "",
                   "Not reviewed in over a year. Treat with lower confidence.", ""]
         for path, meta in stale:
             lines.append(f"- [{meta['title']}]({BASE}/docs/{path.name}): {meta['summary']}")
@@ -329,8 +330,8 @@ print(f"  'my p99 latency is too high' -> {best or 'NO MATCH'} (score {score})")
 PY
 ```
 
-**What you built.** Both artifacts, generated, with stale pages routed to
-`## Optional`, and a test that uses only the map.
+**What you built.** Both artifacts, generated, with stale pages routed to a
+`## Not recently reviewed` section, and a test that uses only the map.
 
 Step 4 is the point of the whole exercise, and the result is stark: with a good
 summary, "my p99 latency is too high" routes correctly to the batch-size page.
@@ -366,9 +367,9 @@ Optional blurb explaining what this section's pages can answer.
 
 - [Page title](https://example.com/docs/page.md): what question it answers.
 
-## Optional
+## Not recently reviewed
 
-Pages a model may skip if it is short of context.
+Pages that are still accurate enough to cite but have not been checked lately.
 ```
 
 | Element | Required | Notes |
@@ -377,7 +378,8 @@ Pages a model may skip if it is short of context.
 | `> Description` | Recommended | One line, what the project is |
 | Prose after it | Optional | Orientation, not marketing |
 | `## Sections` | Optional | Group by what kind of question, not by product area |
-| `## Optional` | Reserved | The convention's name for skippable content |
+| `Base URL:` line | Optional | New in v2.1 (November 2026); lets the file's links be relative |
+| `## Optional` | No longer defined | Version 1 reserved it for skippable links; v2 removed that meaning and v2.1 removed it from the specification. Use a descriptive heading |
 
 ### The two files, and who each is for
 
@@ -498,7 +500,7 @@ of question each page answers. The only thing that matters is the annotations.
 A summary that restates the title makes the file useless while leaving it
 looking done, which is the state most published llms.txt files are in. I
 generate it from the required summary field so it cannot drift, and I route
-stale pages to the Optional section."
+stale pages to a clearly labeled section of their own."
 
 **The follow-up is usually "is this actually a standard",** and it is a test.
 The answer is no: it is a community convention proposed by Jeremy Howard in
