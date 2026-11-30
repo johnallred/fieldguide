@@ -1,23 +1,33 @@
 ---
 title: The page contract
-summary: Seven required sections in a fixed order, enforced in CI, and the reasoning behind each one.
+summary: Ten required sections in a fixed order, enforced in CI, and the reasoning behind each one.
 diataxis: explanation
 audience: contributor
 ---
 
 # The page contract
 
-Every concept page in this guide answers the same seven questions in the same
+Every concept page in this guide answers the same ten questions in the same
 order. `fieldguide check` rejects one that does not, and `fieldguide new`
 generates the headings so nobody has to remember them.
 
 1. What it is
-2. How this applies to your role
-3. The golden path
-4. Reference
-5. Explaining it to your team
-6. Putting it into practice
-7. Related
+2. Overview
+3. How this applies to your role
+4. The golden path
+5. Reference
+6. Building it for real
+7. Explaining it to your team
+8. Putting it into practice
+9. Further reading
+10. Related
+
+Overview, Building it for real and Further reading were added on 30 November
+2026. The first seven sections made every page strong on one exercise and thin
+on the rest of the subject: a reader could build a toy RAG pipeline and still
+not know what to do when a document changed, a run failed or two customers
+shared an index. They were piloted on the RAG page and are being written into
+the others in batches; `depth-pending.txt` lists the pages not yet done.
 
 ## Why a fixed order rather than a suggested one
 
@@ -54,6 +64,17 @@ you would say out loud to a colleague.
 It is also the part a retriever is most likely to return for a "what is" question,
 so a vague opening shows up in [retrieval evaluation](../concepts/retrieval-evaluation.md) too.
 
+### Overview
+
+A fuller synopsis than the two-sentence definition: what problem the concept
+solves, where it came from, its main parts or approaches, how it compares with
+the alternatives, and what limits it. Several paragraphs, enough that a reader
+could stop here and hold an informed conversation, before deciding whether to
+go to the further reading.
+
+**The failure mode is a second copy of the reference tables in prose.** An
+overview connects the parts; it does not list them.
+
 ### How this applies to your role
 
 The line at the top of the page names the work that needs the concept. This
@@ -85,6 +106,18 @@ The facts worth looking up later: vocabulary, options, defaults, gotchas.
 **The failure mode is narrative.** Nobody reads this section; they scan it and
 leave. Tables, definition lists, and short rows beat paragraphs.
 
+### Building it for real
+
+The golden path is deliberately small: one clean environment, one corpus that
+never changes, nothing that fails. This section is the questions a practitioner
+has to answer when none of that is true, each with a direct answer and links to
+the pages that go deeper. For RAG, that means updated documents, duplicates,
+failed runs, access control, stale content and monitoring.
+
+**The failure mode is a list of considerations.** "Think about security" is
+not an answer. Each question gets the answer this guide would give, and says
+when it would give a different one.
+
 ### Explaining it to your team
 
 How you would explain the concept to a colleague, a manager or an engineer
@@ -105,12 +138,24 @@ how to tell the result is working.
 a task. "Write twenty questions with their expected source pages, score
 recall@3, and publish the number including the bad one" is.
 
+### Further reading
+
+At least three outside sources, each opened and checked before it is listed:
+the original paper or specification, the tool's own documentation, and the best
+tutorial or survey available. Each entry says why it is worth a reader's time,
+and the section says when the sources were checked.
+
+**The failure mode is a link dump.** Six unannotated links are less useful than
+three with a sentence each saying what the reader will get.
+
 ## How it is enforced
 
 `fieldguide check` reads every page belonging to a concept whose status is past
 `planned` and checks:
 
-- all seven headings are present, matched as `## <exact text>`
+- all ten headings are present, matched as `## <exact text>` (pages listed in
+  `depth-pending.txt` are exempt from the three depth sections until written)
+- a Further reading section links at least three outside sources
 - their positions in the file are in contract order
 - a page marked `complete` is at least 450 words
 

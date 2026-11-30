@@ -30,7 +30,7 @@ from that file.
 | This concept is covered | The page must exist unless status is `planned` |
 | This page belongs here | Every page needs a registry entry; orphans fail |
 | This concept is complete | A `complete` page under 450 words is rejected |
-| Pages have a consistent shape | Seven required sections, in order, enforced |
+| Pages have a consistent shape | Ten required sections, in order, enforced |
 | This learning path is teachable | No concept before a prerequisite the path also teaches |
 | The prerequisite graph is followable | No cycles, no dangling references |
 | The work needs this | Every concept needs a line naming that work |
@@ -62,7 +62,7 @@ mkdocs build                       # the built site the next line reads
 fieldguide render site             # every fenced sample reaches the built HTML as code
 fieldguide audit                   # every figure the pages quote about the corpus
 fieldguide release-check           # the release workflow, one named step at a time
-python3 -m pytest -q                # 288 tests
+python3 -m pytest -q                # 292 tests
 mkdocs serve                       # read it; not run by the cold start, it never exits
 
 python3 scripts/prepublication.py .   # before publishing, not in CI; see below
@@ -102,7 +102,7 @@ writing changes, not for registry metadata.
 
 To add a concept, add an entry under `concepts:` with a unique kebab-case `id`,
 its required metadata and a `status`. Add its page with
-`fieldguide new <id>`, then write the seven sections described below. To change
+`fieldguide new <id>`, then write the ten sections described below. To change
 a learning path, edit the ordered `concepts` list for that path under `paths:`.
 Prerequisites must come before the concepts that depend on them.
 
@@ -134,32 +134,38 @@ docs/
   concepts/                120 pages, all written
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
-tests/                   281 tests, including tests against the real registry
-                         (288 with the src/ doctests pytest also collects)
+tests/                   285 tests, including tests against the real registry
+                         (292 with the src/ doctests pytest also collects)
 .github/workflows/       eleven gates on every pull request, plus the deploy
 CHANGELOG.md             what changed in each version, held to its rules by a test
 ```
 
 ## The page contract
 
-Every concept page answers the same seven questions in the same order, and CI
+Every concept page answers the same ten questions in the same order, and CI
 rejects one that does not:
 
 1. **What it is**, in two sentences, for someone who heard the term in a
    meeting and did not admit they were lost.
-2. **How this applies to your role**, describing the work behind the concept
+2. **Overview**: a fuller synopsis of the concept, enough to talk about it
+   before going to the further reading.
+3. **How this applies to your role**, describing the work behind the concept
    and what it looks like on an ordinary Tuesday.
-3. **The golden path**: the shortest real exercise producing a working result,
+4. **The golden path**: the shortest real exercise producing a working result,
    from a clean environment, ending in something observable.
-4. **Reference**: facts worth looking up later. Tables, not narrative.
-5. **Explaining it to your team**, including the tradeoff, because reciting
+5. **Reference**: facts worth looking up later. Tables, not narrative.
+6. **Building it for real**: the questions a practitioner has to answer
+   beyond the exercise, each with a direct answer.
+7. **Explaining it to your team**, including the tradeoff, because reciting
    what a thing does is not the useful part.
-6. **Putting it into practice**: the work product, the next tasks, and how to
+8. **Putting it into practice**: the work product, the next tasks, and how to
    tell it is working.
-7. **Related**: the lateral links the prerequisite graph does not know about,
+9. **Further reading**: at least three checked outside sources, each with
+   a line on why it is worth reading.
+10. **Related**: the lateral links the prerequisite graph does not know about,
    each with a clause saying why a reader would follow it from here.
 
-`Related` was a convention for most of this corpus's life and is now the
+`Related` was a convention for most of this corpus's life and became the
 seventh enforced section. It was promoted the day a page turned up without one,
 which is also the day that page was found to end mid-sentence.
 

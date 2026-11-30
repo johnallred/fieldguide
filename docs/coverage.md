@@ -193,16 +193,19 @@ earns their time rather than taking the list on trust.
 
 ## The page contract
 
-Every concept page answers the same seven questions in the same order, and CI
+Every concept page answers the same ten questions in the same order, and CI
 rejects one that does not:
 
 1. **What it is**
-2. **How this applies to your role**
-3. **The golden path**
-4. **Reference**
-5. **Explaining it to your team**
-6. **Putting it into practice**
-7. **Related**
+2. **Overview**
+3. **How this applies to your role**
+4. **The golden path**
+5. **Reference**
+6. **Building it for real**
+7. **Explaining it to your team**
+8. **Putting it into practice**
+9. **Further reading**
+10. **Related**
 
 That is a content model applied to a learning corpus rather than to a product's
 documentation. The payoff is that the thirtieth page costs a reader nothing to

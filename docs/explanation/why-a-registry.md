@@ -43,7 +43,7 @@ status.
 | This concept is covered | The page must exist, unless status is `planned` |
 | This page belongs here | Every page must have a concept in the registry |
 | This concept is complete | A `complete` page under 450 words is rejected |
-| This page follows the contract | All seven required sections, in order |
+| This page follows the contract | All ten required sections, in order |
 | This path is teachable | No concept before a prerequisite the path also teaches |
 | This graph is followable | No cycles, no dangling prerequisites |
 | The work needs this | Every concept needs a line naming that work |

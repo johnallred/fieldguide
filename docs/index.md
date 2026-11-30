@@ -53,20 +53,26 @@ yourself which earn your time.
 
 ## What a concept page looks like
 
-Every one answers the same seven questions in the same order:
+Every one answers the same ten questions in the same order:
 
 1. **What it is**, in two sentences, for someone who has heard the term in a
    meeting and not admitted they do not know it.
-2. **How this applies to your role**: the work behind the concept, and what it
+2. **Overview**: a fuller synopsis of the concept, enough to talk about it
+   before going to the further reading.
+3. **How this applies to your role**: the work behind the concept, and what it
    looks like on an ordinary Tuesday.
-3. **The golden path**: the shortest real exercise that produces a working
+4. **The golden path**: the shortest real exercise that produces a working
    result, from a clean environment, ending in something observable.
-4. **Reference**: the facts worth looking up later. Tables, not narrative.
-5. **Explaining it to your team**, including the tradeoff, because reciting
+5. **Reference**: the facts worth looking up later. Tables, not narrative.
+6. **Building it for real**: the questions a practitioner has to answer
+   beyond the exercise, each with a direct answer.
+7. **Explaining it to your team**, including the tradeoff, because reciting
    what a thing does is not the useful part.
-6. **Putting it into practice**: the work product, the next tasks, and how to
+8. **Putting it into practice**: the work product, the next tasks, and how to
    tell it is working.
-7. **Related**: the lateral links the prerequisite graph does not know about,
+9. **Further reading**: at least three checked outside sources, each with
+   a line on why it is worth reading.
+10. **Related**: the lateral links the prerequisite graph does not know about,
    each with a clause saying why a reader would follow it from here.
 
 That consistency is not a stylistic preference. It is a
@@ -83,7 +89,7 @@ So the curriculum is a validated data file, `concepts.yaml`, and the pages that
 describe it are generated from that file. A concept marked complete with no
 page fails the build. A page nobody planned fails the build. A learning path
 that teaches a prerequisite too late fails the build. A page missing one of its
-seven sections fails the build.
+ten sections fails the build.
 
 Three of those four checks caught real mistakes in this repository within
 minutes of being written, which is the honest argument for all of it. See

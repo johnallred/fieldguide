@@ -22,7 +22,7 @@ from fieldguide.release import (
 )
 
 REPO = Path(__file__).resolve().parent.parent
-COPIED = ("concepts.yaml", "demonstrations.yaml", "docs", "drills", "src", "tests")
+COPIED = ("concepts.yaml", "demonstrations.yaml", "depth-pending.txt", "docs", "drills", "src", "tests")
 
 #: Every step but the last, which shells out to pytest. These tests run under
 #: pytest already, and a nested session would quadruple the suite's runtime to
@@ -47,7 +47,7 @@ def copy_of_repo(tmp_path: Path) -> Path:
         source = REPO / name
         if source.is_dir():
             shutil.copytree(source, root / name, ignore=shutil.ignore_patterns("__pycache__"))
-        else:
+        elif source.exists():
             shutil.copy2(source, root / name)
     return root
 

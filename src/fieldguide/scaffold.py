@@ -6,7 +6,7 @@ result is that contributors copy the nearest existing page and inherit its
 shape along with its mistakes.
 
 So the contract ships as a generator. `fieldguide new <concept-id>` reads the
-concept out of the registry and writes a page with its seven headings, its front
+concept out of the registry and writes a page with its ten headings, its front
 matter, its prerequisites already cross-linked, and the line naming the work
 that needs it already in place.
 
@@ -39,6 +39,14 @@ motivation, no list of benefits.
 The failure mode here is writing the Wikipedia opening: a definition so
 careful it is useless. Prefer the sentence you would actually say out loud.
 """,
+    "Overview": """A fuller synopsis than the definition above: the problem this
+solves, where it came from, its main parts or approaches, how it compares with
+the alternatives, and what limits it. Several paragraphs, enough to hold an
+informed conversation before reaching the further reading.
+
+The failure mode is the reference tables again in prose. Connect the parts;
+do not list them.
+""",
     "How this applies to your role": """Connect it to the line above. What does
 someone doing this work do on a Tuesday that requires this, whatever their
 title?
@@ -59,6 +67,14 @@ options, the defaults, the gotchas. Tables beat prose here.
 
 The failure mode is narrative. Nobody reads this section; they scan it.
 """,
+    "Building it for real": """The golden path is small on purpose. List the
+questions a practitioner has to answer when the content changes, runs fail,
+audiences differ and someone has to know it broke. Give each question a bold
+lead and a direct answer, with links to the pages that go deeper.
+
+The failure mode is a list of considerations. "Think about security" is not
+an answer.
+""",
     "Explaining it to your team": """How you would explain this to a colleague,
 a manager or an engineer who asks, and what their follow-up question will be.
 
@@ -71,6 +87,13 @@ next, and how you would tell the result is working.
 
 Be specific enough to act on today. "Build a RAG pipeline" is not a task; "add
 an eval set of twenty questions and publish the recall figure" is.
+""",
+    "Further reading": """At least three outside sources, each opened and
+checked before it is listed: the original paper or specification, the tool's
+own documentation, the best tutorial or survey. One line each on why it is worth
+reading, and a line saying when the sources were checked.
+
+The failure mode is a link dump.
 """,
     "Related": """Four or five neighboring concepts, each with a clause saying
 why a reader would follow it from here. The prerequisites and dependents are

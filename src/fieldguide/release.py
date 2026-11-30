@@ -124,7 +124,7 @@ def check_page_contract(context: Context) -> str:
             + (f" (first: {detail})" if detail else "")
         )
     written = sum(1 for c in registry.concepts if c.status != "planned")
-    return f"{written} written pages carry all seven required sections"
+    return f"{written} written pages carry every required section"
 
 
 @step("the demonstration register decides every concept")

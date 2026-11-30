@@ -189,7 +189,7 @@ def coverage_page(registry: Registry) -> str:
 
     out += [
         "## The page contract\n",
-        "Every concept page answers the same seven questions in the same order, and CI",
+        "Every concept page answers the same ten questions in the same order, and CI",
         "rejects one that does not:\n",
     ]
     out += [f"{i}. **{section}**" for i, section in enumerate(REQUIRED_SECTIONS, 1)]

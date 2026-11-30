@@ -229,7 +229,7 @@ def cmd_new(args: argparse.Namespace) -> int:
 
     path = write_page(page)
     print(f"created {path}")
-    print("next: write the seven sections, then set status to drafted in concepts.yaml")
+    print("next: write the ten sections, then set status to drafted in concepts.yaml")
     return 0
 
 

@@ -22,6 +22,7 @@ from fieldguide.registry import (
     load_registry,
     topological_order,
     validate_against_tree,
+    DEPTH_SECTIONS,
 )
 
 REPO = Path(__file__).resolve().parent.parent
@@ -220,7 +221,52 @@ def good_page(title: str = "Alpha") -> str:
     body = [f"---\ntitle: {title}\n---\n\n# {title}\n"]
     for section in REQUIRED_SECTIONS:
         body.append(f"## {section}\n\n" + "filler words here. " * 40)
+        if section == "Further reading":
+            body.append("".join(f"- [Source {n}](https://example.org/{n})\n" for n in range(3)))
     return "\n".join(body)
+
+
+def _depth_tree(tmp_path, page: str, pending: bool):
+    body = mutate(MINIMAL, "status: planned", "status: drafted")
+    registry = load_registry(write(tmp_path, body))
+    docs = tmp_path / "docs" / "concepts"
+    docs.mkdir(parents=True)
+    (docs / "alpha.md").write_text(page, encoding="utf-8")
+    if pending:
+        (tmp_path / "depth-pending.txt").write_text("# pending\nalpha\n", encoding="utf-8")
+    return validate_against_tree(registry, tmp_path / "docs")
+
+
+def _without_depth(page: str) -> str:
+    for section in DEPTH_SECTIONS:
+        page = page.replace(f"## {section}", f"## Not {section.lower()}")
+    return page
+
+
+def test_a_pending_page_may_lack_the_depth_sections(tmp_path):
+    """The rollout list exempts a page from the three new sections, nothing else."""
+    findings = _depth_tree(tmp_path, _without_depth(good_page()), pending=True)
+    assert findings.ok, findings.render()
+
+
+def test_a_page_not_pending_must_have_the_depth_sections(tmp_path):
+    findings = _depth_tree(tmp_path, _without_depth(good_page()), pending=False)
+    assert ("alpha", "Overview") in findings.missing_sections
+    assert not findings.ok
+
+
+def test_a_pending_page_that_is_already_done_fails(tmp_path):
+    """The list may only overstate nothing: a finished page has to come off it."""
+    findings = _depth_tree(tmp_path, good_page(), pending=True)
+    assert findings.pending_but_done == ["alpha"]
+    assert not findings.ok
+
+
+def test_further_reading_needs_three_outside_sources(tmp_path):
+    page = good_page().replace("- [Source 2](https://example.org/2)\n", "")
+    findings = _depth_tree(tmp_path, page, pending=False)
+    assert findings.thin_reading == [("alpha", 2)]
+    assert not findings.ok
 
 
 def test_a_planned_concept_with_no_page_is_not_an_error(tmp_path):

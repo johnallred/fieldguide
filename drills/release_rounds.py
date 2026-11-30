@@ -39,7 +39,7 @@ from fieldguide.release import STEPS, Context, release_check  # noqa: E402
 
 #: Copied into the temporary repository. `site/` is a build output and `.git`
 #: is large and irrelevant, so neither is worth the seconds.
-COPIED = ("concepts.yaml", "demonstrations.yaml", "docs", "drills", "src", "tests")
+COPIED = ("concepts.yaml", "demonstrations.yaml", "depth-pending.txt", "docs", "drills", "src", "tests")
 
 
 def plant(root: Path) -> dict[str, object]:
@@ -117,7 +117,7 @@ def staged(destination: Path) -> Path:
         source = REPO / name
         if source.is_dir():
             shutil.copytree(source, root / name, ignore=shutil.ignore_patterns("__pycache__"))
-        else:
+        elif source.exists():
             shutil.copy2(source, root / name)
     return root
 

@@ -72,15 +72,43 @@ DIATAXIS = ("tutorial", "how-to", "reference", "explanation", "placeholder")
 #: length of the project: the contract enforced the sections it named, and this
 #: was a convention instead. A convention that 105 pages keep is a requirement
 #: nobody wrote down, and the reader meets the inconsistency either way.
+#:
+#: `Overview`, `Building it for real` and `Further reading` were added on
+#: 2026-11-30, after a reader found the pages strong on one exercise and thin on
+#: everything a practitioner has to decide around it. They were piloted on the
+#: RAG page and are being written into the rest in batches; pages not yet done
+#: are listed in `depth-pending.txt`, which only ever shrinks.
 REQUIRED_SECTIONS = (
     "What it is",
+    "Overview",
     "How this applies to your role",
     "The golden path",
     "Reference",
+    "Building it for real",
     "Explaining it to your team",
     "Putting it into practice",
+    "Further reading",
     "Related",
 )
+
+#: The sections added for depth, exempt on pages still in `depth-pending.txt`.
+DEPTH_SECTIONS = ("Overview", "Building it for real", "Further reading")
+
+#: A further-reading section with fewer outside sources than this is a list of
+#: links pretending to be one.
+MIN_FURTHER_READING = 3
+
+
+def depth_pending(docs_dir: Path) -> set[str]:
+    """Concept ids whose pages do not yet carry the depth sections."""
+    path = docs_dir.parent / "depth-pending.txt"
+    if not path.exists():
+        return set()
+    return {
+        line.strip()
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    }
 
 #: The exact wording of every recurring labelled element, and the section it
 #: belongs to. One label per element, enforced by `test_structural_labels`.
@@ -535,6 +563,11 @@ class Findings:
     #: in the corpus labelled "(outline)" in the coverage matrix, with `check`
     #: exiting 0, because every status check only ran in one direction.
     understated: list[tuple[str, int]] = field(default_factory=list)
+    #: Pages still listed in depth-pending.txt that already have every depth
+    #: section, so the list overstates the work left.
+    pending_but_done: list[str] = field(default_factory=list)
+    #: Further-reading sections with too few outside sources.
+    thin_reading: list[tuple[str, int]] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -547,6 +580,8 @@ class Findings:
                 self.out_of_order_sections,
                 self.path_order_violations,
                 self.understated,
+                self.pending_but_done,
+                self.thin_reading,
             ]
         )
 
@@ -585,6 +620,14 @@ class Findings:
             [f"{cid}  no '## {sec}'" for cid, sec in self.missing_sections],
         )
         section("pages with sections out of contract order", self.out_of_order_sections)
+        section(
+            "listed in depth-pending.txt but already done; remove them from the list",
+            self.pending_but_done,
+        )
+        section(
+            "further reading with too few outside sources",
+            [f"{cid}  {n} link(s), minimum is {MIN_FURTHER_READING}" for cid, n in self.thin_reading],
+        )
         section("learning paths that teach a concept before its prerequisite",
                 self.path_order_violations)
         if self.ok:
@@ -644,6 +687,7 @@ def validate_against_tree(registry: Registry, docs_dir: Path) -> Findings:
     """
     findings = Findings()
     concepts_dir = docs_dir / "concepts"
+    pending_ids = depth_pending(docs_dir)
 
     for concept in registry.concepts:
         page = docs_dir / concept.page
@@ -673,15 +717,28 @@ def validate_against_tree(registry: Registry, docs_dir: Path) -> Findings:
             continue
 
         headings = _headings_outside_fences(text)
+        pending = concept.id in pending_ids
+        if pending and all(s in headings for s in DEPTH_SECTIONS):
+            findings.pending_but_done.append(concept.id)
+        expected = [s for s in REQUIRED_SECTIONS if not (pending and s in DEPTH_SECTIONS)]
         positions: list[int] = []
         for required in REQUIRED_SECTIONS:
             index = headings.get(required)
             if index is None:
-                findings.missing_sections.append((concept.id, required))
+                if required in expected:
+                    findings.missing_sections.append((concept.id, required))
             else:
                 positions.append(index)
 
-        if len(positions) == len(REQUIRED_SECTIONS) and positions != sorted(positions):
+        if "Further reading" in headings:
+            lines = text.splitlines()
+            start = headings["Further reading"]
+            end = min([i for i in headings.values() if i > start], default=len(lines))
+            links = sum(l.count("](http") for l in lines[start:end])
+            if links < MIN_FURTHER_READING:
+                findings.thin_reading.append((concept.id, links))
+
+        if len(positions) >= len(expected) and positions != sorted(positions):
             findings.out_of_order_sections.append(
                 f"{concept.id}  sections present but not in contract order"
             )
