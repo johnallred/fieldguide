@@ -25,6 +25,71 @@ Guardrails reduce the rate; [AI answer quality](ai-answer-quality.md) measures i
 The useful framing is not "stop hallucination", which is not available. It is
 **bound the damage and make the failures visible**, which is.
 
+## Overview
+
+A language model produces the most plausible continuation of its input, and
+plausible is not the same as true. When the model lacks the fact a question
+needs, it rarely says so; it produces something that looks like the fact. In
+documentation work that means a flag that does not exist, a default value from a
+different product, or a version requirement nobody ever set. Hallucination is
+the name for that output, and guardrails are the checks that catch it before a
+reader acts on it.
+
+**Hallucination is a property of how these models are built and scored, not a
+bug that a patch removes.** Kalai and colleagues argue that models hallucinate
+partly because training and evaluation reward a confident guess over an
+admission of uncertainty, so a model is pushed to answer when it should abstain.
+Surveys of the field, such as Huang and colleagues' review, catalog many causes
+and detection methods, and none of them promises elimination. The practical
+goal, as this page says from the start, is to bound the damage and make failures
+visible.
+
+**Grounding narrows the problem without closing it.** [Retrieval-augmented
+generation](rag.md) gives the model the right page, and
+[grounding](grounding.md) checks that each claim is supported by a cited
+passage. That catches invented numbers and fused facts. It does not catch an
+invented identifier tucked into a sentence that is otherwise copied from the
+source, and it cannot catch an answer that is faithful to a page that is itself
+wrong or stale. The golden path below shows the first gap directly.
+
+**Guardrails come in four families.** Deterministic checks compare an answer
+with something known: the cited text, a list of real flags and versions, a
+closed vocabulary. Consistency checks ask the model the same question several
+times and treat disagreement as a warning; SelfCheckGPT showed that hallucinated
+facts tend to vary across samples while known facts stay stable. Judge models
+read the answer and the source and decide whether one entails the other. Policy
+frameworks, such as the NeMo Guardrails toolkit, wrap the model in programmable
+rules that run independently of the model itself. Human review sits above all of
+them for high-stakes answers.
+
+**The families trade cost for coverage.** Deterministic checks are cheap and run
+on every answer, but only catch what a list can express. Sampling multiplies
+generation cost. A judge model costs another call and can be wrong in the same
+ways as the model it judges. Human review is the most accurate and the least
+scalable. The Reference section below orders the layers by cost, and the order
+matters more than any single layer's accuracy.
+
+**The limits are the corpus and the refusal dial.** No guardrail fixes a wrong
+page, a missing page or an omitted caveat. And every guardrail raises the
+refusal rate: tune hard enough and the assistant stops answering questions it
+could have answered well. A team has to know both its error rate and its refusal
+rate to know where it sits on that dial, which is why [AI answer
+quality](ai-answer-quality.md) measures both.
+
+**The stakes are highest in developer documentation.** OWASP lists
+misinformation among the top risks for LLM applications and describes models
+suggesting nonexistent code packages, which attackers can then publish under the
+invented names. A fabricated flag wastes a reader's time; a fabricated package
+name can compromise their system. That makes the known-good vocabulary check on
+this page a security control as well as a quality one.
+
+**For documentation teams, hallucinations are also signals about content.** A
+model that invents an answer about a topic usually had nothing to retrieve about
+it. Logged and grouped by subject, fabrications become a list of gaps in the
+corpus drawn from real questions. That turns guardrail work into input for
+[prioritization](docs-prioritization.md), and it connects the AI system back to
+the writing that determines its quality.
+
 ## How this applies to your role
 
 Any team applying AI to content needs sound judgment about where AI can be
@@ -398,6 +463,64 @@ Only a person who knows the subject catches that, which is what
 [judging where AI can be trusted](ai-trust-judgment.md) keeps high-cost tasks
 away from models entirely.
 
+## Building it for real
+
+The golden path runs four layers over eight prepared answers with a hand-written
+list of real flags. A production assistant answers thousands of questions about
+a product that changes every release, and its guardrails have to keep up.
+
+**Known-good lists: where do they come from, and how do they stay current?**
+Generate them in CI from the artifacts that define them: `--help` output, the
+[OpenAPI](openapi.md) document, the public API's signatures and git tags.
+Rebuild them on every release and version them with the docs, so an answer about
+version 2.4 is checked against version 2.4's flags. A hand-maintained list will
+drift within a release.
+
+**Blocking: what happens when a guardrail fires?** Block the answer and return a
+refusal with links to the closest pages when a deterministic check fails, since
+those failures are near-certain. When a probabilistic check such as a judge or a
+consistency score fires, show the answer with a warning or route it for review,
+depending on the stakes. Never silently rewrite an answer to pass a check.
+
+**Cost: which layers run on every answer?** The cheap deterministic ones:
+grounding, vocabulary and specificity. Run judge models and consistency sampling
+on a sample of traffic and on every answer in high-risk categories, such as
+security, billing and data deletion. Measure the latency each layer adds before
+turning it on for all traffic.
+
+**Refusals: how do you keep the assistant useful?** Track the refusal rate next
+to the error rate, per topic, on the same dashboard. Read a sample of refusals
+each week; a refusal on a question the docs answer is a retrieval or guardrail
+bug, and it costs trust just as a wrong answer does.
+
+**Evaluation: how do you know guardrails work?** Keep a test set of known-bad
+answers, including camouflaged fabrications like the golden path's, and require
+every layer change to keep catching them. Add each real fabrication reported by
+users to the set. [Output evaluation](output-evaluation.md) sets the thresholds;
+this set checks the layers stay connected.
+
+**Logging and privacy: what do you record?** The question, the retrieved chunks,
+the answer, which layers fired and the final action, with personal data removed
+or access-controlled under your retention policy. Without this log you cannot
+debug a complaint or find content gaps.
+
+**Content gaps: who acts on the fabrication log?** The docs team, weekly. Group
+fabrications by subject, file the top gaps as documentation work, and check
+after publishing that the fabrication rate for that subject falls. This is the
+loop that improves the assistant fastest.
+
+**Security: what about fabricated packages and commands?** Check every package
+name, import and install command in an answer against an allow-list or a
+registry lookup before showing it, and never show an install command for an
+unknown package. Treat this as a security control owned with the security team,
+following [security documentation](security-documentation.md) practice.
+
+**High-stakes tasks: where should the model not answer at all?** Where an
+omission can cause harm, such as destructive operations, credentials and
+compliance, route the reader to the reviewed page instead of generating an
+answer. [Judging where AI can be trusted](ai-trust-judgment.md) makes that
+decision explicit.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the identifier case, because
@@ -457,6 +580,36 @@ CI, plus the layer matrix showing what each catches.
 list, a layer matrix showing which guardrail catches which fabrication, and a
 refusal-rate number that someone looks at. That is measuring the failure rather
 than worrying about it, and invented-flag tickets fall.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Why Language Models Hallucinate](https://arxiv.org/abs/2509.04664), Adam
+  Tauman Kalai, Ofir Nachum, Santosh S. Vempala and Edwin Zhang, 2025. An
+  argument that training and benchmark scoring reward guessing over abstaining.
+  Useful for explaining why a refusal path and a refusal metric matter.
+
+- [A Survey on Hallucination in Large Language Models: Principles, Taxonomy,
+  Challenges, and Open Questions](https://arxiv.org/abs/2311.05232), Lei Huang
+  et al., 2023, revised 2024, accepted by ACM Transactions on Information
+  Systems. A broad map of causes, detection methods and mitigations. Use it as a
+  reference when someone proposes a new technique.
+
+- [SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative
+  Large Language Models](https://arxiv.org/abs/2303.08896), Potsawee Manakul,
+  Adian Liusie and Mark J. F. Gales, 2023. The consistency-sampling approach to
+  detection, which needs no external database or access to model internals.
+
+- [NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with
+  Programmable Rails](https://arxiv.org/abs/2310.10501), Traian Rebedea et
+  al., 2023. A runtime that applies developer-defined rails independently of
+  the underlying model. Read it to see what a policy layer looks like.
+
+- [LLM09:2025
+  Misinformation](https://genai.owasp.org/llmrisk/llm092025-misinformation/),
+  OWASP Gen AI Security Project, 2025. Hallucination treated as a security risk,
+  including invented package names, with a list of mitigations.
 
 ## Related
 

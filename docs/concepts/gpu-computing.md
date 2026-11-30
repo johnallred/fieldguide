@@ -27,6 +27,70 @@ For a documentation role the useful framing is not the hardware. It is that GPU
 performance is governed by **data movement rather than arithmetic**, and that
 the toolchain's compatibility rules are the largest source of reader pain.
 
+## Overview
+
+A graphics processing unit was built to shade millions of pixels, each with the
+same small program, every frame. That turns out to be the shape of a great deal
+of other work: matrix arithmetic, physics, image processing and, above all,
+neural networks. GPU computing is the practice of running that kind of work on a
+GPU, and CUDA is NVIDIA's platform for doing it. For a documentation person at a
+company in graphics, simulation, robotics or AI infrastructure, it is the layer
+that most other products assume.
+
+**The core idea is throughput over latency.** A CPU has a few powerful cores
+designed to finish one task quickly. A GPU has thousands of simpler cores
+designed to finish many identical tasks at once. CUDA exposes that as a grid of
+threads, grouped into blocks, all running the same function, called a kernel,
+over different data. Work that is regular, dense and independent fits that model
+well. Work with branches, irregular memory access or long chains of dependent
+steps fits it badly, and runs no faster or slower.
+
+**Where it came from explains its vocabulary.** Before CUDA, researchers did
+general computation on GPUs by disguising it as graphics, writing their
+arithmetic as pixel shaders. CUDA gave them a C-like language and a runtime
+instead. Its terms, such as warps, shared memory and compute capability,
+describe NVIDIA hardware directly. Alternatives exist: AMD's ROCm and HIP,
+Intel's oneAPI and SYCL, the vendor-neutral OpenCL, and the compute shaders in
+graphics APIs such as Vulkan. Most deep learning software still targets CUDA
+first, which is why a reader's problem is usually a CUDA problem.
+
+**Performance is governed by data movement, not arithmetic.** The roofline
+model, published by Williams, Waterman and Patterson, frames this simply. Every
+kernel has an arithmetic intensity, the work it does per byte it moves. Below
+the device's ratio of compute to bandwidth, the kernel is limited by memory;
+above it, by compute. The golden path below measures that ratio on a CPU,
+because the lesson transfers even though the numbers do not. Data must also
+cross from host memory to device memory and back, and for small jobs that
+transfer can cost more than the work.
+
+**The toolchain is a stack of separately versioned parts.** A CUDA program is
+compiled by `nvcc` for one or more compute capabilities, either to machine code
+for a specific architecture or to PTX, an intermediate form the driver compiles
+at load time. It links against the CUDA runtime and often against libraries such
+as cuBLAS and cuDNN. It then runs on whatever driver the reader has installed.
+Each of those has a version, and the rules between them, set out in NVIDIA's
+compatibility documentation, are where most reader failures start. The wider
+chain above the driver is covered in [reading an AI software
+stack](ai-stack.md).
+
+**What limits GPU computing is mostly honest arithmetic.** Not every workload
+has enough parallelism or enough arithmetic per byte to benefit. Kernel launches
+have overhead, so tiny jobs lose. Timing is easy to get wrong, because launches
+return before the work finishes. Frameworks may fall back to the CPU when they
+cannot see a device, and say nothing. Each of these is a documentable fact, and
+each one saves a reader a day.
+
+**For documentation work, the GPU is a context you write inside.** You will
+rarely document a kernel. You will document products that need a particular GPU,
+driver and toolkit: [inference servers](inference-serving.md), simulators,
+[real-time renderers](realtime-systems.md) and [robotics
+stacks](robotics-sim.md). The questions readers bring are whether a feature will
+be faster, what hardware they need, and why the sample will not load. Answering
+them well needs the vocabulary on this page, the ratio in step 2, and the habit
+of stating hardware and version requirements as numbers. A writer who can do
+that can follow the engineers, ask the right review questions and write
+requirements a reader can check before installing anything.
+
 ## How this applies to your role
 
 Documentation in graphics, simulation, [robotics](robotics-sim.md) and [real-time systems](realtime-systems.md) all sits
@@ -189,6 +253,60 @@ twenty times slower with no error anywhere.
 | A detection snippet for silent CPU fallback | An assumption it worked |
 | The minimum driver, stated numerically | "A recent driver" |
 
+## Building it for real
+
+The golden path measures one idea on one CPU and reads one compatibility page.
+Documenting GPU software for real means hardware you may not have, several
+architectures, drivers readers do not control, and performance claims that
+marketing would like to round up. These are the questions to answer.
+
+**Hardware requirements: how should a page state them?** As numbers a reader can
+check: the minimum compute capability, the minimum driver version, the minimum
+GPU memory and the supported operating systems. "A recent NVIDIA GPU" is not a
+requirement. Put the same block at the top of every installation page and
+generate it from one source, so it cannot disagree with itself.
+
+**Test hardware: what do you do without a GPU?** Do not document GPU behavior
+you have not seen run. Arrange access to the real targets for release testing,
+through a shared lab machine or cloud instances, and keep a CPU path for daily
+checks of everything else. Label any content you could not run on the target, as
+this page does.
+
+**Compatibility matrix: how is it maintained?** Generate it from the CI jobs
+that tested each driver, toolkit and architecture combination, and key each
+failure row to the symptom a reader sees. Link to NVIDIA's compatibility
+documentation for the driver rules rather than restating them, because they
+change. [Reading an AI software stack](ai-stack.md) covers the layers above.
+
+**Performance claims: what must accompany a benchmark?** The GPU model, driver,
+toolkit and library versions, precision, batch or problem size, and whether
+timing synchronized and included transfers. Publish the script that produced the
+number. Any speedup claim names its baseline, and a claim you cannot reproduce
+from the page does not go on the page.
+
+**Silent CPU fallback: how do samples guard against it?** Every sample that
+needs a GPU checks for one at startup, prints which device it found, and exits
+with a clear error if there is none. A sample that quietly runs on the CPU
+produces correct output and a misleading experience, and the reader never learns
+why it was slow.
+
+**Multiple vendors: should you document ROCm or oneAPI alongside CUDA?** Only
+for platforms the product actually tests and supports. Where you do, give each
+platform its own requirements and its own tested matrix, and say plainly which
+features are missing on which platform. One page with "or equivalent" scattered
+through it helps no one.
+
+**Driver and toolkit releases: who watches them?** Assign an owner for upstream
+release notes, and run the samples against each new driver and toolkit release
+before readers install it. A new release is when the support queue fills, so the
+troubleshooting entry should already exist. Wire the runs into [documentation
+CI](documentation-ci.md).
+
+**Review: who checks GPU content?** An engineer who works on the kernels or the
+build reviews every performance statement and every requirement. The writer owns
+clarity and completeness; the engineer owns whether it is true. See [working
+with engineers](working-with-engineers.md).
+
 ## Explaining it to your team
 
 **Lead with the honest boundary, because it is better than bluffing.** "I have
@@ -248,6 +366,27 @@ no CUDA, no kernel, no profiler: the [demonstrated](../demonstrated.md) page
 records this concept as a partial demonstration, `drills/arithmetic_intensity.py`,
 with the ratio argument transferring to a GPU and none of the numbers, and
 `context` tier is the claim being made.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [CUDA C++ Best Practices
+  Guide](https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/), NVIDIA,
+  version 13.5, undated. NVIDIA's guide to making CUDA code fast, organized
+  around its assess, parallelize, optimize, deploy cycle. Read the performance
+  metrics section for how to time kernels correctly and the memory section for
+  host and device transfers.
+- [Roofline: An Insightful Visual Performance Model for Floating-Point Programs
+  and Multicore
+  Architectures](https://www2.eecs.berkeley.edu/Pubs/TechRpts/2008/EECS-2008-134.html),
+  Samuel Williams, Andrew Waterman and David Patterson, UC Berkeley, 2008. The
+  original statement of the model behind step 1. Read it to see why arithmetic
+  intensity decides whether faster hardware helps.
+- [CUDA Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/),
+  NVIDIA, last updated November 2026. The full guide to minor version and
+  forward compatibility between toolkits and drivers, of which step 3 reads one
+  part. Read it before writing any requirements or support page.
 
 ## Related
 

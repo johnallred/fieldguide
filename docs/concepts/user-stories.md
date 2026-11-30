@@ -20,6 +20,64 @@ The format "as a *role*, I want to *do something*, so that *outcome*", used here
 as a constraint on documentation scope rather than as a planning artifact. A
 page that cannot be stated as one story is usually more than one page.
 
+## Overview
+
+The most common defect in documentation is not a wrong fact. It is a page with
+no single reader in mind: a page that tries to serve the operator sizing a
+deployment and the developer sending a first request, and serves neither. The
+user story format, "as a role, I want to do something, so that outcome", is a
+cheap test for that defect. This page treats the story as a documentation
+standard: a field a [template](templates-scaffolding.md) asks for and a check
+verifies, used to decide what a page is for before anyone writes it.
+
+**User stories come from agile software planning.** Extreme Programming used
+short stories on cards as placeholders for requirements, and Ron Jeffries
+described them in 2001 as three parts: the card, the conversation that fills in
+the detail, and the confirmation that shows the story is done. The familiar
+three-clause template came later and became the default way product teams write
+backlog items. In planning, a story is a promise to have a conversation. In
+documentation, it is closer to a scope statement.
+
+**Each clause checks a different thing.** The *role* names who the page is for,
+which is the same question as the audience field in a [content
+model](content-model.md). The *want* names one goal, which limits scope. The *so
+that* names the outcome, which tests whether the goal is worth documenting at
+all. Authors skip the third clause most often, and it catches the worst waste:
+pages that describe a capability because it exists, not because anyone needs it.
+
+**The story is a friendly front end to [Diátaxis](diataxis.md).** Diátaxis asks
+what kind of page this is; the story asks who wants what. A how-to guide in
+Diátaxis is goal oriented and written from the reader's perspective, which is
+exactly what a story states. That is why the format fits how-to guides and
+tutorials and does not fit reference, explanation or troubleshooting pages,
+which are organized by subject or symptom rather than by one reader's goal.
+Demanding a story on those pages produces fake stories and teaches authors to
+fill fields instead of thinking.
+
+**There are alternatives with different emphasis.** *Job stories* replace the
+role with a situation: "when something happens, I want to do something, so I can
+achieve an outcome". They suit products whose users share needs and differ
+mainly by circumstance, which describes much developer documentation. *Personas*
+give richer reader models but are expensive to keep current. [Learner task
+analysis](learner-task-analysis.md) breaks a goal into the steps and knowledge
+it needs, which goes deeper than a story and suits training content. A story is
+the lightest of these and the easiest to explain to an engineer.
+
+**The limits are real.** A check can verify that a story exists, not that it is
+honest, so a vague story passes. Some pages legitimately serve two roles with
+one task, such as reading logs, and a strict one-role rule would split them for
+no gain. A required field is friction on every contributor forever, which is
+only worth paying on a corpus with many authors. These limits are why this guide
+tags the concept as supporting and scopes the check to two page types.
+
+**For documentation work, the value is the minute of thought at the start.**
+Asking who wants what turns a vague request, "a page about the inference
+server", into one or more specific pages, each with a reader and a goal. Stories
+also connect documentation to the product backlog, since a feature's stories
+often name the documentation it needs. [Working with
+engineers](working-with-engineers.md) is easier when the scope conversation uses
+a format they already know.
+
 ## How this applies to your role
 
 User stories come first among the standards worth encoding "into [templates](templates-scaffolding.md),
@@ -233,6 +291,57 @@ The last row is real. "As a developer or an operator, I want to read the logs"
 is a legitimate single page, and the strict one-role rule would split it
 pointlessly. A good check warns rather than blocks on that case.
 
+## Building it for real
+
+The golden path adds a story field to a small page set and checks it. A real
+corpus has hundreds of pages written before the field existed, many
+contributors, page types the format does not fit, and product teams with their
+own story backlogs. These are the questions that come up, with the answer this
+guide would give.
+
+**Existing corpus: do you backfill stories for every page?** No. Require the
+field on new and substantially rewritten how-to and tutorial pages, and backfill
+only when a page comes up for review in the [content
+lifecycle](content-lifecycle.md). A bulk backfill produces hundreds of stories
+written in a hurry, which is the gaming problem at scale.
+
+**Enforcement: should a missing or weak story block a merge?** Block on a
+missing story for the page types that require one; warn on everything else. A
+check can confirm all three clauses are present and that the role matches the
+page's declared audience. Whether the story is honest is a reviewer's call in
+[docs review](docs-review.md), and the review template should ask it.
+
+**Roles: where does the list of valid roles come from?** From the same closed
+audience vocabulary the [taxonomy](taxonomy.md) uses, kept as data in the
+repository. Free-text roles drift into dozens of near-synonyms within a year. If
+a new reader type appears, add it to the vocabulary deliberately and review
+which pages it affects.
+
+**Product backlogs: should documentation stories be the same as feature
+stories?** Link them, do not copy them. A feature story says what the product
+will do; a documentation story says what a reader needs to do with it. Add a
+documentation field or checklist item to the feature story template, so that the
+documentation need is recorded when the feature is planned rather than
+discovered at release.
+
+**Story or job story: which format should a team use?** Use the role form where
+audiences genuinely differ, such as operators and developers, and the job form
+where readers share a role and differ by situation, such as a first install
+versus an upgrade. Pick one per corpus and put it in the template. Mixing
+formats across pages makes the field harder to check and harder to search.
+
+**Measurement: how do you know a page meets its story?** Treat the "so that"
+clause as the success criterion and test it. For a how-to guide, that is a task
+a [cold-start test](coldstart-testing.md) or a [time to first
+success](time-to-first-success.md) run can attempt. A story whose outcome cannot
+be tested is usually too vague, and rewriting it is cheaper than defending it.
+
+**AI and retrieval: is the story useful beyond authoring?** Yes, as
+[metadata](metadata.md). The role and goal are exactly what a reader's question
+contains, so storing them in front matter gives search and retrieval a clean
+signal for matching a question to the page that answers it. Keep the story short
+and plain enough to work that way.
+
 ## Explaining it to your team
 
 **How to explain it.** Frame it as a scope test, not as a
@@ -316,6 +425,24 @@ that you use it rather than recite it.
 changed somebody's mind does not. The nearest available artifact is a scope
 decision recorded with its story beside it, in a tracker rather than a
 repository.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Essential XP: Card, Conversation,
+  Confirmation](https://ronjeffries.com/xprog/articles/expcardconversationconfirmation),
+  Ron Jeffries, 2001. The original short statement of what a story is in Extreme
+  Programming: a token, a conversation and an acceptance test, which is a useful
+  corrective to treating the template as the whole idea.
+- [Job Stories Offer a Viable Alternative to User
+  Stories](https://www.mountaingoatsoftware.com/blog/job-stories-offer-a-viable-alternative-to-user-stories),
+  Mountain Goat Software, last updated 2024. A balanced comparison of the
+  role-first and situation-first formats, with guidance on when each fits.
+- [How-to guides](https://diataxis.fr/how-to-guides/), Daniele Procida,
+  Diátaxis, undated. The definition of the goal-oriented page type that stories
+  fit best, and why such a page is written from the reader's perspective rather
+  than the tool's.
 
 ## Related
 

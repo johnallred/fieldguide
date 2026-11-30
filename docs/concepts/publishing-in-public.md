@@ -25,6 +25,63 @@ That property is the entire point, and it sets a bar that most published
 repositories do not clear. A repository that cannot be run is a claim. A
 repository a stranger clones, installs and tests in five minutes is evidence.
 
+## Overview
+
+Work shown inside a team is explained by its author. Work published in public is
+checked by its reader, who has never met the author and has only what is in the
+repository. That shift, from explanation to verification, is what makes
+publishing in public both valuable and demanding, and it is why this page treats
+it as an engineering discipline rather than self-promotion.
+
+**The conventions come from open source.** GitHub's Open Source Guides name four
+documents every project should include: a license, a README, contribution
+guidelines and a code of conduct, placed at the root under standard names so the
+platform can find and display them. The README contract in the reference is a
+sharper version of the second item, written for a stranger who will give the
+repository ninety seconds.
+
+**A license is not optional.** Without one, a published repository is under
+exclusive copyright by default, and a reader has no permission to copy, modify
+or reuse it, whatever the hosting platform lets them click. Choose a License,
+GitHub's guide to the question, says plainly that viewing or forking a public
+repository does not grant the right to use it. A repository without a license
+can be read and admired but not adopted, which defeats most of the reasons to
+publish.
+
+**Public means the whole history.** Every commit, branch and tag is published
+along with the current files. GitHub's guidance on removing sensitive data
+starts with the step people skip: revoke or rotate the exposed secret, because a
+rewritten history does not reach old clones and forks. Rewriting also changes
+commit hashes and can disrupt open pull requests. Prevention is far cheaper, and
+GitHub runs secret scanning on public repositories at no cost.
+
+**Published work takes several forms.** A runnable repository, an upstream
+contribution, a written account of a real problem, a published site and a talk
+each reach different readers at different cost, as the reference table shows.
+They reinforce each other. A write-up is more credible when it links to code a
+reader can run, and code travels further with an account of why it exists.
+
+**Honest limits do more than any feature.** A repository that names what it does
+not demonstrate gives the reader a way to calibrate every other claim. That is
+the counterintuitive center of this page, and it connects to [cold-start
+testing](coldstart-testing.md) and [reproducible
+environments](reproducible-environments.md): the claims a stranger can test most
+easily are the ones that must be true.
+
+**There are real limits and costs.** A public repository invites issues, pull
+requests and questions that someone has to answer or explicitly decline. Work
+done for an employer may not be yours to publish, and internal names, hosts and
+customers leak easily into examples. And publishing proves that the work runs,
+not that anyone found it useful; reactions from strangers are a separate thing
+to observe.
+
+For documentation work, publishing in public is the rare case where the work
+itself is the visible object. A [doc test harness](doc-test-harness.md), a
+linter or a [sample gallery](sample-apps.md) that another team can clone and run
+spreads without meetings. It also holds the author to the standard this field
+asks of everyone else's docs: that a reader can follow them and get the promised
+result.
+
 ## How this applies to your role
 
 This matters because developer-facing teams increasingly publish their tooling, samples and
@@ -346,6 +403,67 @@ life, until the [capability gate](developer-advocacy.md) read it.
 | No credentials, in any file or any commit | History is public too |
 | A clean clone passes its own tests | [Cold-start testing](coldstart-testing.md), applied to yourself |
 
+## Building it for real
+
+The golden path checks one repository before it is published. Publishing for
+real involves an employer's rights, licenses, secrets already in history,
+strangers who open issues, dependencies that age and a repository that has to
+stay runnable after the attention fades. These are the questions to answer, with
+the answer this guide would give.
+
+**Rights: what are you allowed to publish?** Only what you own or have written
+permission to release. For work done on the job, go through the employer's open
+source process before the first public push, and get the approval in writing.
+Strip internal product names, hosts, customers and screenshots, even from
+material you are cleared to publish.
+
+**Licensing: which license?** A permissive license such as MIT or Apache 2.0 for
+code, a Creative Commons license for prose if the prose is meant to be reused,
+and a statement in the README saying which applies to what. Pick the license
+before publishing, not after the first adopter asks. See the No License page in
+the further reading for what happens otherwise.
+
+**Secrets: how do you keep them out, and what if one gets in?** Run a secret
+scanner before commit and keep the platform's secret scanning and push
+protection on. If a secret is ever pushed, treat it as compromised: revoke or
+rotate it first, then decide whether to rewrite history. Rewriting without
+rotating protects nothing, because copies already exist.
+
+**History: publish the real history or a fresh one?** The real history, if a
+scan of every commit is clean, because it shows how the work was built. If the
+history contains anything you cannot publish, start a new repository from the
+current tree and say so in the README, rather than rewriting the old one in
+place.
+
+**Placeholders: how do you write examples safely?** Use the names RFC 2606
+reserves for examples and testing, such as `example.com` and the `.example` and
+`.test` domains, never real-looking hosts or someone else's domain. Reserved names are
+also easy for a pre-publication scanner to recognize, which keeps its findings
+honest.
+
+**Staying runnable: how do you keep it working months later?** Run the test
+suite on a schedule, not only on change, from a clean clone in
+[CI](documentation-ci.md), with dependencies pinned and updated deliberately. A
+repository that passed on the day it was published and fails a stranger six
+months later is worse than one never published.
+
+**Strangers: what do you owe people who open issues?** A clear statement in the
+README of the support level: maintained, best effort or provided as is. Then
+keep to it. Turn off the features you will not monitor, such as discussions or a
+wiki. Silence on open issues reads as abandonment, and abandonment reads back
+onto every claim in the repository.
+
+**Ownership: personal account or organization?** Team tooling belongs under the
+team's or employer's organization, with at least two maintainers, so it survives
+one person leaving. Personal work belongs under a personal account. A team tool
+under one person's account becomes an orphan when that person moves on.
+
+**Success: how do you know publishing worked?** Not by stars. By a stranger
+running it from the README without help, another team adopting it, or an
+upstream maintainer merging a contribution. Record those when they happen; they
+are the evidence the effort was worth it, and the absence of them after a year
+is evidence too.
+
 ## Explaining it to your team
 
 **Lead with verifiability.** "Published work is checked by the reader instead
@@ -430,6 +548,30 @@ install and test in five minutes" bar this page sets, met with room to spare.
 What it still does not show is a stranger's reaction. The claims above about
 what a reader concludes in ninety seconds are reasoning about readers, not
 observation of them.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Starting an Open Source
+  Project](https://opensource.guide/starting-a-project/), Open Source Guides,
+  GitHub, undated. The baseline for what a public project needs, including the
+  four documents every repository should carry.
+- [No License](https://choosealicense.com/no-permission/), Choose a License,
+  GitHub, undated. Why a public repository without a license cannot legally be
+  reused, and what readers can do about it.
+- [Removing sensitive data from a
+  repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository),
+  GitHub Docs, undated. The order of operations after a leak, starting with
+  rotation, and the side effects of rewriting public history.
+- [RFC 2606: Reserved Top Level DNS
+  Names](https://www.rfc-editor.org/rfc/rfc2606), D. Eastlake 3rd and A. Panitz,
+  IETF, June 1999. The short standard behind `example.com` and the `.test` and
+  `.example` domains, and the reason they are safe in published examples.
+- [Secret
+  scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning),
+  GitHub Docs, undated. What GitHub scans for in public repositories by default,
+  and where to turn on stronger protections.
 
 ## Related
 

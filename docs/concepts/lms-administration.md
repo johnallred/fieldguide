@@ -30,6 +30,68 @@ publishing target. The course has a source, ideally a repository, and the LMS
 is one place it is rendered. Most LMS problems are what happens when that
 relationship is left implicit and people edit the output directly.
 
+## Overview
+
+A learning management system holds the courses an organization actually teaches:
+who is enrolled, what they can see, what they completed and what score they got.
+It is also, for most teams, the place where course content quietly diverges from
+its source. LMS administration is the work of keeping that system correct:
+shells and templates, enrollments and roles, publishing and availability,
+integrations, and the completion data that leaders eventually ask about. This
+guide treats it as a publishing problem, because most of what goes wrong in an
+LMS is what goes wrong on any site edited in its output instead of its source.
+
+**The LMS grew up as a record-keeping system, not a publishing one.** Its
+strengths are rosters, gradebooks and access rules, and its editing tools are
+built for one instructor changing one course. That works until the same course
+exists in ten shells, for ten cohorts or ten regions, and someone fixes a typo
+in one of them. From that moment, the copies drift at different rates, which is
+the [single-sourcing](single-sourcing.md) and
+[freshness](freshness-monitoring.md) problem a documentation site has, with
+weaker tools for seeing it.
+
+**The parts of the job pull in different directions.** Course structure wants
+one source and many identical renderings. Enrollment wants accuracy against an
+outside system of record, usually a student information system or an HR
+platform. Publishing wants control over timing and visibility. Integrations want
+stable configuration for tools launched through LTI and packages built to
+[learning content standards](learning-content-standards.md). Reporting wants all
+of the above to be right, because a completion report reads every upstream fault
+as a learner problem.
+
+**LMSs offer their own answers to drift, and they help.** Canvas Blueprint
+courses push content from one source course to its associated courses through
+syncs and can restrict editing of content, points, due dates and availability in
+the copies. Course templates and course copy cover the simpler case. Enrollment
+standards such as 1EdTech's OneRoster define how rosters, enrollments and grades
+move between a student information system and an LMS, as CSV files or through
+REST services. Each of these makes the LMS stricter about its own copies; none
+of them makes a repository the source.
+
+**The alternative this guide recommends is the LMS as an output.** The course
+lives in a repository, reviewed like any [docs-as-code](docs-as-code.md)
+content, and a script compares what the LMS holds with what the source says
+through the LMS's API. Differences become a report or a sync, not a surprise.
+Where the LMS's own tools, like Blueprint, already enforce one source, use them
+and point the drift check at the blueprint instead of every copy.
+
+**The limits are access and the API.** An administrator role is often held by a
+central team, and a course team may get only instructor access, which limits
+what a script can read or change. APIs paginate, omit nested items for large
+modules and change; the Canvas modules reference notes that items may be left
+out when there are too many to return inline. Completion data is also less
+meaningful than it looks: a cliff at one module is as often an unpublished
+module or a missing invitation as a hard lesson.
+
+**For documentation teams, LMS work is familiar work in an unfamiliar tool.**
+Source control, a drift check, a release habit and careful reading of analytics
+are the same skills used on a docs site. The difference is that the LMS also
+holds people's records, so changes touch enrollments and grades, and mistakes
+are seen by learners and their managers, not just readers. [Documentation
+analytics](docs-analytics.md) and [learner and task
+analysis](learner-task-analysis.md) are the right lenses for what the reports
+say.
+
 ## How this applies to your role
 
 This matters because training and lab teams deliver through an LMS, and the LMS is where a
@@ -209,6 +271,61 @@ Opened and checked on 2026-11-23: Canvas LMS REST API documentation for
 [pagination](https://canvas.instructure.com/doc/api/file.pagination.html) and
 [Blueprint courses](https://canvas.instructure.com/doc/api/blueprint_courses.html).
 
+## Building it for real
+
+The golden path compares one invented course export with its source and reads
+one set of completion numbers. Real administration covers many shells, an
+enrollment feed from another system, integrations that break on their own
+schedule, people with different levels of access and reports that others make
+decisions on. These are the questions to answer, with the answer this guide
+would give.
+
+**Source of truth: where does a course actually live?** In a repository, with
+the LMS as one rendering of it. If the team cannot work that way yet, make one
+LMS course the declared source, a Blueprint where available, and forbid edits
+elsewhere. Write down which it is; an undeclared source of truth means every
+copy is one.
+
+**Drift: how do you find copies that diverged?** A scheduled script that lists
+modules and items through the API, handles pagination and fetches items
+separately when they are omitted, and compares names, positions and published
+state with the source. Report differences to the course owner weekly. Do not
+auto-correct without review, because some drift is a deliberate local change.
+
+**Enrollment: where should rosters come from?** From the system of record,
+through the LMS's supported feed, never by hand beyond exceptions. Use OneRoster
+or the LMS's own import format if your systems support it. Audit a sample of
+enrollments each term against the source, especially roles, because a wrong role
+is a privacy problem.
+
+**Integrations: who owns an LTI tool or a package in a course?** The team that
+built it, with a named contact in the course's [metadata](metadata.md). The LMS
+administrator owns the registration. Test every integration under each role that
+uses it, student first, before a term starts, because tool launches often fail
+for one role only.
+
+**Change windows: when is it safe to change a live course?** Between cohorts for
+structural changes, at any time for corrections that do not move items or change
+grades. Never renumber, reorder or delete graded items while learners are
+active. Announce changes to instructors in advance and record what changed in a
+changelog the course keeps.
+
+**Access: what should a script be allowed to do?** Read everything it compares,
+and write only through a separate, reviewed job with its own token scoped to the
+courses it manages. Store tokens as secrets in CI, rotate them, and never use an
+administrator's personal token for automation.
+
+**Reporting: how do you keep completion data from misleading people?** Check the
+access causes first: is the module published and available, were learners
+invited, can they log in. Compare cohorts rather than reading one in isolation.
+Publish the report with those checks noted, so a reader does not assume a
+content problem.
+
+**Retirement: what happens to old courses?** Conclude them at the end of their
+term, archive their source, and remove them from catalogs and Blueprint
+associations. Keep grade records as your organization's retention rules require.
+[Content retirement](content-retirement.md) covers the rest of the decision.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the source. "The repository is the course; the
@@ -256,6 +373,24 @@ Canvas API's shape, not against a live LMS, and the learner data is invented,
 so the [demonstrated](../demonstrated.md) page records the concept as partial.
 In your own courses, the sign is a drift report that stays empty and
 completion drops that are explained before anyone rewrites content.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Blueprint
+  Courses](https://canvas.instructure.com/doc/api/blueprint_courses.html),
+  Canvas LMS REST API Documentation, Instructure, undated (page generated 2026).
+  Templates, associated courses, syncs and the restrictions that keep copies
+  from drifting. The LMS-side tool for one source course and many copies.
+- [Modules](https://canvas.instructure.com/doc/api/modules.html), Canvas LMS
+  REST API Documentation, Instructure, undated (page generated 2026). Module
+  fields such as published state, prerequisites and sequential progress, and the
+  note that items may be omitted. The endpoint any drift check starts from.
+- [OneRoster](https://www.1edtech.org/standards/oneroster), 1EdTech, undated
+  (current version 1.2). The standard for moving rosters, enrollments and grades
+  between a student information system and an LMS, as CSV or REST. Read it
+  before building an enrollment feed by hand.
 
 ## Related
 

@@ -651,7 +651,7 @@ nothing requires judgment.
 **What you would run.** Give the agent a multi-step task over the trapped
 corpus, such as "find pages contradicting the reference and fix them", with
 checkpoints after each step, and record not just the outcome but *where the
-first wrong decision happened* and what the agent did afterwards.
+first wrong decision happened* and what the agent did afterward.
 
 **What you would see.**
 

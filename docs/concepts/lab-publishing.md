@@ -31,6 +31,66 @@ and prod, only on evidence recorded against that exact version. And it decides
 what happens when a published lab breaks, which for a lab is a harder question
 than for software, because a lab can break without anyone changing it.
 
+## Overview
+
+A documentation site publishes when a change merges, and that is usually safe: a
+wrong sentence is cheap to fix and nobody is running it. A lab is different. Its
+commands are executed by learners and by a health harness, it runs against
+services that change underneath it, and it is used in rooms where an instructor
+has no time to debug. Lab publishing is the pipeline that sits between a
+curriculum developer's draft and the catalog, and it exists to answer three
+questions any pipeline for labs eventually faces: is this document safe to run,
+which version did learners use, and what do we do when it breaks.
+
+**The pipeline borrows from software release engineering.** Gates in
+[CI](documentation-ci.md) check each change before it merges. Immutable versions
+mean a released package never changes; Semantic Versioning states the same rule
+for software, that a released version's contents must not be modified. Channels
+such as beta and prod are a form of staged rollout, the idea Google's SRE
+workbook calls canarying: expose a change to a small, time-limited slice and
+compare before going further. What labs add is the evidence: a version is
+promoted because health runs from [ephemeral
+environments](ephemeral-environments.md) passed against that exact content.
+
+**Its parts are a gate, a package, channels and a rule for failure.** The gate
+lints the lab document as executable input, rejecting things like bare sleeps,
+run-time downloads and partition literals. The package names a version by a hash
+of what the learner uses, so two people saying "version 3" mean the same bytes.
+Channels move a version from beta to prod on recorded runs. The failure rule
+decides between rolling back and fixing forward, and depends on whether the
+failure started with a content change.
+
+**The alternative most teams start with is merge and rebuild.** It is fast, and
+it removes every answer an instructor needs when a class fails: which version
+ran, whether the previous one works, and whether reverting would help. A manual
+review before each release is the other common alternative; it catches style and
+accuracy problems and misses the ones that only appear when the lab runs, which
+is where [cold-start testing](coldstart-testing.md) earns its place as the most
+important gate.
+
+**What makes labs harder than software is that they break without edits.** A
+service changes a default, a quota tightens, a policy appears, and a lab nobody
+touched fails. Release engineering assumes a failure has a cause in a change you
+can revert. For labs, that assumption is wrong often enough that the version
+history has to show which kind of failure you have before anyone acts on it. A
+rollback that changes nothing wastes the day and teaches instructors to distrust
+the pipeline.
+
+**The limits are speed and coverage.** Promotion on evidence makes a fix wait
+for its runs, which is too slow when a lab has been pulled, so exceptions need
+deciding in advance. A gate only checks what someone wrote a rule for. And a
+health run tests the path the harness takes, not every path a learner might
+take, so a passing record is a strong signal rather than a guarantee.
+
+**For documentation teams, the pipeline is how writers keep ownership without
+becoming release engineers.** Writers edit and merge as they do for any page;
+the pipeline turns that into a versioned, tested release, and gives the team a
+factual answer when someone asks whether a lab is safe to teach on Thursday. It
+connects to [versioning](versioning.md) for the documentation around a lab, to
+[release readiness](release-readiness.md) when a product launch depends on labs,
+and to [content retirement](content-retirement.md) when a pulled lab never comes
+back.
+
 ## How this applies to your role
 
 This matters because the people writing labs are usually not the people running the
@@ -275,6 +335,55 @@ Opened and checked on 2026-11-23:
 - coldlab, [`harness/extract.py`](https://github.com/johnallred/coldlab/blob/main/harness/extract.py): the four directives, the required reasons, and validation that refuses a weakened document.
 - This guide's [`.github/workflows/gates.yml`](https://github.com/johnallred/fieldguide/blob/main/.github/workflows/gates.yml): the five gate jobs and the deploy that needs them.
 
+## Building it for real
+
+The golden path runs the gate and the promotion logic over invented labs and
+runs. A real catalog has many authors, many labs on different schedules,
+instructors who need answers the same day, and failures that do not respect the
+release calendar. These are the questions to answer, with the answer this guide
+would give.
+
+**Versions: what identifies a lab version?** A hash of the files the learner
+uses, recorded with every health run and shown on the published lab.
+Human-friendly version numbers can sit beside it, but decisions key on the hash.
+If you cannot say which hash a class used, you cannot decide between rollback
+and fix forward.
+
+**Promotion: how much evidence before prod?** A fixed number of consecutive
+passing runs on the same version in beta, chosen once and applied to every lab.
+This guide's example uses three. Lower it for labs with long histories of
+stability if you must, but never promote a version that has no passing run of
+its own.
+
+**Emergencies: what may skip the wait?** Restoring a version that already passed
+in prod, and pulling a lab. Both should be one command with a recorded reason. A
+new fix does not skip the wait; if speed matters, run its beta passes back to
+back rather than nightly. GitHub environments can add a required reviewer to the
+prod step if your team wants a named approver.
+
+**Pulling a lab: what do learners and instructors see?** A clear unavailable
+notice in the catalog with the date and a contact, not a missing page. Notify
+every instructor with a scheduled delivery of that lab, from a list the pipeline
+can query. Treat a lab pulled for more than a few weeks as a candidate for
+[retirement](content-retirement.md).
+
+**Authors: how strict should the gate be for new writers?** As strict as for
+anyone, with error messages written for a writer, not an engineer. Each rule
+should say what to do instead, for example declaring what to wait for rather
+than sleeping. Publish the rules in the [style guide](style-guide.md) so they
+are learned before the gate rejects anything.
+
+**Delivery copies: what about labs copied into an LMS or a partner's catalog?**
+Publish them from the same versioned package and record which version each
+destination holds. A copy that drifts from the pipeline is an unmonitored lab.
+[LMS administration](lms-administration.md) and [partner
+documentation](partner-documentation.md) cover the destinations.
+
+**Ownership: who owns a lab in prod?** A named content owner per lab, recorded
+in its metadata, who decides on pulls and fixes. The platform team owns the
+pipeline and the harness. When nobody can be named, the lab is already on its
+way to retirement and the catalog should say so.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the two failures from step 6. "Both labs went
@@ -321,6 +430,24 @@ no lab catalog is published through such a pipeline here, so the
 [demonstrated](../demonstrated.md) page records the concept as partial. In
 your own work, the sign is that an instructor's report of a broken lab can be
 answered with a version number and a decision, the same day.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Canarying Releases](https://sre.google/workbook/canarying-releases/), Alec
+  Warner and Štěpán Davidovič, The Site Reliability Workbook, Google and
+  O'Reilly, 2018. Partial, time-limited deployment with comparison against a
+  control, and when to roll back. The model behind beta and prod channels.
+- [Semantic Versioning 2.0.0](https://semver.org/), Tom Preston-Werner, undated.
+  The short specification most version numbers follow, including the rule that a
+  released version is never modified. Read it for the immutability rule even if
+  you key lab versions on hashes.
+- [Managing environments for
+  deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments),
+  GitHub Docs, GitHub, undated. Required reviewers, wait timers and branch
+  restrictions on a deployment environment: the GitHub features for putting a
+  human or a delay in front of prod.
 
 ## Related
 

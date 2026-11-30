@@ -23,6 +23,72 @@ asked most recently. The output is a ranked list with a stated basis, and
 crucially a **retire** column, which most documentation backlogs do not have.
 Where an assistant answers from the corpus, [AI answer quality](ai-answer-quality.md) is one more input to the ranking.
 
+## Overview
+
+A documentation team always has more possible work than time. The product ships
+continuously, every release opens gaps, support escalates confusing pages,
+engineers ask for new guides, and the existing corpus ages whether anyone
+touches it or not. Prioritization is the practice of choosing from that
+unbounded queue on stated evidence, so that the few things done this week are
+the ones that help the most readers, and so the choice can be explained to the
+people whose requests waited.
+
+**The default without a method is to serve the most recent or most senior
+request.** That heuristic is not foolish: senior people often know things the
+data does not. Its cost is that nobody can say why one item beat another, the
+loudest channel shapes the corpus, and work that prevents future problems never
+wins against a request with a name attached.
+
+**The methods come from product management.** Scoring frameworks such as RICE
+(reach, impact, confidence, effort) and weighted shortest job first, which
+divides a cost of delay by the size of the job, all make the same move: estimate
+value, estimate effort, rank by the ratio, and write down the basis.
+Documentation teams have adapted these for years, sometimes by scoring each
+backlog item on how important the reader's task is and how much the content
+affects success at it. The specific formula matters less than having one that is
+visible and argued with.
+
+**Documentation adds one action that product backlogs rarely have: retire.** A
+product team that stops investing in a feature still ships it; a documentation
+team that stops maintaining a page leaves a liability in search results and in
+[retrieval](rag.md) indexes. That is why this page treats the output as three
+verbs, build, fix and retire, and why [retiring content](content-retirement.md)
+is downstream of it. Without the third verb, every prioritization exercise only
+adds work.
+
+**The inputs are measurements, each biased in a known way.** Page views measure
+demand and say nothing about satisfaction. [Support
+deflection](support-deflection.md) and [repeat questions](repeat-questions.md)
+show real failures, but only among people who asked. [Search log
+analysis](search-log-analysis.md), especially searches that find nothing, shows
+gaps in the reader's own words, at low volume.
+[Freshness](freshness-monitoring.md) shows risk, not harm. Where an assistant
+answers from the docs, [AI answer quality](ai-answer-quality.md) shows which
+questions the corpus cannot support. Good prioritization combines several and
+knows which way each one leans.
+
+**The method has real limits.** Scores are precise arithmetic on imprecise
+inputs, and they cannot see avoided future cost, so tooling and retirement
+always score low. Evidence describes the readers and pages you already have, so
+it underweights launches, which is why [release readiness](release-readiness.md)
+work is better given its own reserved capacity than squeezed into the scored
+list. A score treated as a verdict hides judgment; a score treated as a prompt
+for disagreement exposes it, and the recorded overrides are the most useful part
+of the artifact.
+
+**The strongest prioritization move is often not choosing between items.** When
+several backlog items share a cause, fixing the cause once beats triaging each
+item. Four tickets about four stale pages are one [freshness
+monitoring](freshness-monitoring.md) task; three questions about the same setup
+step are one [quickstart](quickstarts.md) fix. That is [the systems
+mindset](systems-mindset.md) applied to a backlog.
+
+**For a documentation team, prioritization is also how the team is seen.** A
+ranked list with a basis column turns requests into a shared decision, makes
+saying no a matter of showing tradeoffs, and gives managers a reason to fund
+work whose value is hard to see. [Docs as product](docs-as-product.md) describes
+the wider stance this belongs to.
+
 ## How this applies to your role
 
 Measurement exists to feed one decision. You measure outcomes such as
@@ -211,6 +277,62 @@ A scoring function that is treated as a decision is worse than no scoring
 function, because it launders judgment as arithmetic. Treated as a prompt for
 disagreement, it is useful.
 
+## Building it for real
+
+The golden path ranks a handful of items with clean inputs, one decision maker
+and no history. A real backlog has hundreds of items, inputs that disagree,
+stakeholders who outrank you, and a product that changes before the ranking is
+finished. These are the questions that come up, with the answer this guide would
+give.
+
+**Cadence: how often should the backlog be ranked?** Rank fully once a quarter
+and adjust weekly. The quarterly pass sets the basis and the reserved capacity;
+the weekly look only moves items whose evidence changed, such as a ticket spike
+or a failing check. Reranking everything every week produces churn, and readers
+gain nothing from a list that reorders itself.
+
+**Capacity: how should time be split across kinds of work?** Reserve it in fixed
+shares before scoring. A reasonable starting split is about half for the scored
+backlog, a quarter for launch work tied to the release calendar, and the rest
+for maintenance and retirement. Adjust the shares from what last quarter
+actually consumed, not from what was planned.
+
+**Inputs: what do you do when the evidence disagrees?** Prefer the input closest
+to a reader failure. A support ticket, a failed [time to first
+success](time-to-first-success.md) test or a wrong AI answer outranks a page
+view count, which outranks a staleness date. When two strong inputs disagree,
+the disagreement is itself the finding, and a short investigation belongs on the
+backlog.
+
+**Stakeholders: how do you handle a senior request that scores low?** Show the
+comparison, not a refusal. Put the request next to the item it would displace,
+each with its basis and effort, and ask the requester to choose. If they choose
+theirs, do it and record the reason in the override column; that record is what
+keeps the next conversation honest.
+
+**Small requests: does every typo fix need scoring?** No. Set a threshold, such
+as under an hour of work with no review risk, below which items are done as they
+arrive or batched weekly. Scoring them costs more than doing them, and a fast
+path for small fixes keeps engineers sending them.
+
+**Ownership: who has the final say on the order?** The documentation lead owns
+the ranking, and the product owner can override it with a recorded reason.
+Shared ownership of the list means nobody owns it. Publishing the list where
+requesters can see it does more for trust than any meeting.
+
+**Retirement: how do you get retirement work done when it never scores well?**
+Give it a standing share of capacity and a policy, not a score. [Content
+lifecycle](content-lifecycle.md) criteria decide which pages are candidates; the
+reserved time decides that some of them actually go each quarter. Report the
+pages retired next to the pages written, so the work is visible.
+
+**Measuring the method: how do you know prioritization is helping?** Compare the
+top items you shipped last quarter against the signal that put them there. If
+repeat questions on a topic fell after the fix, or zero-result searches stopped,
+the ranking chose well. If nothing moved, either the input was wrong or the fix
+was, and both are worth knowing before the next quarter's ranking. [Docs
+analytics](docs-analytics.md) supplies the before and after.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with an override and with retire.
@@ -297,6 +419,30 @@ and carries the reason.
 **Why it does not commit.** A ranked backlog is a snapshot of an argument. The
 value is in having held the argument and recorded the exception,
 and that is a document in someone else's planning tool.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [RICE: Simple prioritization for product
+  managers](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/),
+  Sean McBride, Intercom, 2018. The origin of the reach, impact, confidence and
+  effort score, with a clear warning that the score informs the decision rather
+  than making it.
+- [WSJF](https://framework.scaledagile.com/wsjf), Scaled Agile, last updated 2026.
+  The weighted shortest job first method, which divides cost of delay by
+  job size; useful for thinking about launch work, where waiting has a cost a
+  ticket count cannot show.
+- [How do You Prioritize Content Work? Here's What We Did for Team Foundation
+  Content](https://devblogs.microsoft.com/devops/how-do-you-prioritize-content-work-heres-what-we-did-for-team-foundation-content/),
+  Allen Clark, Microsoft, 2011. A documentation team's worked example of scoring
+  a large content backlog by task importance and content impact, then reviewing
+  the ranking by hand.
+- [Managing large documentation
+  projects](https://idratherbewriting.com/learnapidoc/docapis_managing_doc_projects.html),
+  Tom Johnson, I'd Rather Be Writing, 2026. Practical advice from an API
+  documentation writer on ranking projects against strategy, breaking them into
+  small tickets and fitting them to sprint capacity.
 
 ## Related
 

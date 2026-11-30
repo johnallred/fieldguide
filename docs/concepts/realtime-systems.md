@@ -24,6 +24,69 @@ dropped frame, and the user sees a stutter rather than a delay.
 That one property changes which numbers matter, and it is the thing documentation
 in this domain most often gets wrong.
 
+## Overview
+
+Most software is judged by whether its answer is right and, separately, by how
+fast it arrives. Real-time software folds the two together: an answer that
+arrives after its deadline is a wrong answer. Graphics, physics simulation,
+audio, robot control and sensor processing all work this way. For a
+documentation person coming from web services or APIs, this is the domain where
+the habits that served well, such as quoting averages and calling a system fast,
+actively mislead readers.
+
+**The problem real-time design solves is predictability, not speed.** A renderer
+at 60 Hz has about 16.6 ms to produce each frame. A motor controller might have
+a millisecond or less to compute its next command. Neither benefits much from
+being faster on average; both suffer badly from being late occasionally. So
+real-time engineering is about bounding the worst case: knowing how long the
+work takes at most, leaving headroom, and keeping anything unpredictable off the
+critical path.
+
+**The field distinguishes how much a missed deadline costs.** In a hard
+real-time system, such as flight control, a miss is a failure that may be
+unsafe. In a firm system, such as video playback, the late result is simply
+thrown away. In a soft system, such as an interface animation, lateness degrades
+the experience without breaking it. The distinction comes from real-time
+scheduling research and decides what documentation should promise: a guarantee,
+or a description of how the system degrades.
+
+**General-purpose operating systems are built for the opposite goal.** Linux,
+Windows and macOS schedule for overall throughput and fairness, which means any
+thread can be delayed by other work, interrupts, page faults or power
+management. The golden path below shows the result: identical work on a shared
+machine missed between a quarter and four fifths of its deadlines across runs.
+Real-time work narrows that variance with real-time kernels such as Linux's
+PREEMPT_RT, dedicated cores, locked memory, priority settings and code that
+avoids allocation in its hot path. Tools such as cyclictest exist to measure how
+late the scheduler wakes a thread, because that latency is part of every budget.
+
+**Graphics engines and simulators manage the same problem with structure.** A
+typical game loop separates a fixed simulation step, which keeps physics stable
+and reproducible, from rendering, which runs as often as the hardware allows and
+interpolates between steps. That pattern explains settings readers will meet in
+[robotics simulation](robotics-sim.md) and [USD-based tools](usd-omniverse.md):
+physics rates, rendering rates and what happens when the simulation cannot keep
+up. It also explains why the [GPU](gpu-computing.md) work in a frame has to be
+scheduled and measured against the same budget as the CPU work.
+
+**What limits real-time claims is measurement.** A worst case observed in
+testing is not a guaranteed bound; it is only the worst case that happened to
+occur. Timing depends on the hardware, the kernel, the background load and the
+configuration, so numbers measured on one machine rarely transfer to another.
+Formal worst-case execution time analysis exists for hard systems, and it is
+expensive enough that most products rely on measurement with margin instead.
+
+**This matters to documentation because timing is part of the specification.** A
+page that says a feature is real-time without stating the deadline, the miss
+rate and the conditions of measurement has made a claim nobody can check. The
+useful documentation here states budgets in milliseconds, gives tail percentiles
+and maximums, says what happens when a deadline is missed, and names the kernel,
+hardware and configuration the numbers depend on. The same discipline about
+percentiles applies to [inference serving](inference-serving.md), where a
+deadline is a service-level target instead of a frame. A writer who understands
+why the median hides failure here will ask better review questions everywhere
+else.
+
 ## How this applies to your role
 
 This matters because the metric conventions a documentation writer brings from web services
@@ -236,6 +299,61 @@ something the kernel does not offer, and this is why real-time work reaches for
 | Say what degrades when the deadline is missed | Leaving the failure mode implicit |
 | Name the required kernel or configuration | Implying stock hardware suffices |
 
+## Building it for real
+
+The golden path runs one Python loop on one shared machine and shows the
+statistics a page should publish. Documenting a real-time product means timing
+claims on specific hardware, safety-relevant behavior, configuration readers
+must apply themselves, and numbers that change with every driver and kernel.
+These are the questions to answer.
+
+**Timing claims: what must a published number include?** The deadline, the miss
+rate over a stated run length, the p99 and maximum, and the full measurement
+conditions: hardware, operating system and kernel, configuration, background
+load and duration. A timing figure without its conditions is not reproducible,
+and a reader cannot tell whether their system should match it.
+
+**Hard, firm or soft: how should the docs say which one applies?** State it
+explicitly at the top of the relevant page, along with what the system does on a
+miss: drop the frame, hold the last command, stop safely or degrade. Never use
+the word real-time without that sentence. Readers integrating with
+safety-relevant systems need the failure behavior more than the typical timing.
+
+**Safety: who reviews content about timing failures?** Anything describing
+behavior on a missed deadline, a watchdog, an emergency stop or a fallback mode
+is reviewed by the engineer who owns that behavior, and by safety or compliance
+staff where the product has them. The writer does not paraphrase safety behavior
+from memory or from a demo; the wording comes from the specification and is
+checked against it.
+
+**System configuration: how do you document tuning readers must do?** As a
+checklist with a verification step for each item: the kernel variant, core
+isolation, CPU frequency settings, memory locking and priority. Each item says
+how to confirm it took effect. Tuning a reader cannot verify becomes a support
+ticket that starts with "did you set it?"
+
+**Benchmarks: how do you keep published timings honest over time?** Run the
+timing tests in CI on the reference hardware, store the results with their
+configuration, and regenerate the published table from them. When a driver or
+kernel update moves the numbers, the page changes in the same release. See
+[documentation CI](documentation-ci.md) and [freshness
+monitoring](freshness-monitoring.md).
+
+**Reproducing samples: what should a sample report about its own timing?** Every
+sample that has a deadline prints its miss count and tail latency at the end of
+a run, not only its output. That lets a reader see at once whether their machine
+meets the requirement, and it gives support a number to ask for.
+
+**Frame budgets: how do you document the cost of features?** Give each feature's
+cost in milliseconds on named hardware, alongside the total budget at the
+supported refresh rates, so readers can add costs up. A percentage of frame time
+is only useful if the page says which frame time.
+
+**Terminology: how do you keep timing words consistent?** Define latency,
+jitter, deadline, frame time and miss in the [style guide](style-guide.md) and
+use them the same way everywhere. Engineering teams use these words loosely, and
+a page that mixes them makes a precise claim impossible to read.
+
 ## Explaining it to your team
 
 **Lead with the definition, because it is the whole thing.** "A real-time
@@ -293,6 +411,26 @@ What is absent is the domain's actual engineering: no real-time kernel, no
 graphics pipeline, no frame profiler, no hardware timing. The
 [demonstrated](../demonstrated.md) page records this as the statistics rather
 than the systems work.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Real-time preemption](https://docs.kernel.org/core-api/real-time/index.html),
+  Linux kernel documentation, undated (7.4.0-rc5 documentation). The kernel
+  developers' guide to how PREEMPT_RT works and how real-time kernels differ
+  from stock ones. Read the theory of operation and hardware sections for what
+  the configuration in a product's tuning guide is really doing.
+- [Cyclictest](https://wiki.linuxfoundation.org/realtime/documentation/howto/tools/cyclictest/start),
+  Linux Foundation real-time Linux wiki, last modified August 2023. How the
+  standard tool measures scheduling latency, and why its maximum is not a
+  guaranteed worst case. Useful whenever a product's requirements cite
+  cyclictest results.
+- [Game Loop](https://gameprogrammingpatterns.com/game-loop.html), Robert
+  Nystrom, from Game Programming Patterns, undated chapter (site copyright 2009
+  to 2021). A clear explanation of fixed simulation steps, variable rendering
+  and what happens when a frame runs long. The best short introduction to the
+  loop structure behind graphics engines and simulators.
 
 ## Related
 

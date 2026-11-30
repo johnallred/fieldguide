@@ -30,6 +30,74 @@ which one wins.
 `context` tier means the goal is to follow a conversation and know what you do
 not know, not to ship scene code.
 
+## Overview
+
+A film shot, a factory model or a robot's test world is not one file. It is
+hundreds or thousands of assets made by different people in different tools:
+geometry from one application, materials from another, animation, lighting,
+layout and per-shot fixes from others. The hard problem is not storing those
+pieces but combining them, so that each team can change its own part without
+overwriting anyone else's. OpenUSD, Universal Scene Description, was built for
+exactly that problem, and Omniverse is NVIDIA's platform built on top of it.
+
+**USD came out of production, not a standards committee.** Pixar developed it as
+the core of its own 3D pipeline, where every authoring and rendering application
+reads and writes it, and released it as open source. Its documentation describes
+the goal as assembling many assets into sets, scenes and shots, and editing them
+non-destructively as overrides. Since then it has spread from film into games,
+architecture, manufacturing and simulation. The Alliance for OpenUSD, founded by
+Pixar, Adobe, Apple, Autodesk and NVIDIA and affiliated with the Linux
+Foundation, now works on standardizing it.
+
+**The central idea is composition.** A USD scene, called a stage, is built from
+layers. Each layer states opinions about prims, the objects in the scene
+hierarchy, and their attributes. Composition arcs such as sublayers, references,
+payloads, inherits, variant sets and specializes say how layers and assets are
+brought together. When opinions disagree, USD resolves them in a fixed strength
+order and the strongest wins. The original files are never changed. That is what
+lets a studio override a vendor's asset, or a simulation team adjust a robot
+model, while the source keeps receiving updates.
+
+**This is also where readers get lost.** The format itself is simple to read,
+especially in its text form. The resolution rules are not guessable, and some
+run opposite to the layering systems developers already know, as the golden path
+below demonstrates with sublayer order. Most support questions about USD are
+therefore resolution questions: why an override is ignored, why a value changed
+when a file was added, why a scene differs between two machines.
+
+**Omniverse adds applications and live collaboration on top.** Omniverse Kit is
+NVIDIA's framework for building applications and extensions over USD, with its
+own renderer, scripting and user interface layers. Connectors keep other tools
+in sync with an Omniverse scene. [Isaac Sim](robotics-sim.md) is one application
+built on Kit, which is why robotics documentation at NVIDIA inherits USD's
+vocabulary. The boundary matters: a reader's problem may belong to OpenUSD,
+which has its own open documentation, or to the NVIDIA platform, which has its
+own versions and requirements.
+
+**USD is usually compared with interchange formats that move data but do not
+compose it.** FBX and OBJ carry geometry and some animation from one tool to
+another. glTF is a compact format for delivering finished assets to viewers and
+the web. None of them has USD's model of layered, non-destructive overrides,
+which is why USD is chosen for pipelines and simulation, and the others remain
+common for transfer and delivery. Many tools import and export several of them.
+
+**What limits USD is the cost of its power.** Composition is expressive enough
+that a large scene's behavior can only be understood with tools that show where
+each value came from. Loading heavy assets needs deliberate use of payloads.
+Schemas and versions differ between applications, so a file that works in one
+tool can lose information in another. And the vendor platforms around USD move
+faster than the core, with their own hardware needs, such as the
+[GPU](gpu-computing.md) requirements of RTX rendering.
+
+**For documentation, the opportunity is to explain the model before the API.**
+Accurate reference material for each arc already exists. What readers lack is
+the resolution order stated plainly, the counter-intuitive cases demonstrated,
+and the debugging calls that show where a value came from. A writer who can
+build a three-file example and print its resolution can produce the page most
+USD documentation sets are missing, and can help readers in
+[real-time](realtime-systems.md) and simulation tools that sit on the same
+foundation.
+
 ## How this applies to your role
 
 This matters because USD underpins a growing share of simulation and graphics tooling, and
@@ -220,6 +288,60 @@ separate documentation sets and separate failure modes.
 Every row is a resolution question, which is the argument for leading the
 documentation with resolution.
 
+## Building it for real
+
+The golden path composes three small text layers with the open-source library on
+one machine. Documenting a USD-based product means the OpenUSD core and a vendor
+platform with different version numbers, large binary assets, schemas that
+differ between tools, and GPU requirements for anything that renders. These are
+the questions to answer.
+
+**Versions: which USD version does the product use, and does it matter?** Always
+state both the OpenUSD version and the platform version, because applications
+embed their own USD builds and behavior differs between releases. Publish a
+matrix of product release against bundled OpenUSD version. A sample written
+against standalone `usd-core` may not run unchanged inside a vendor application.
+
+**Upstream changes: who tracks OpenUSD releases?** Assign an owner to read each
+OpenUSD release's notes and glossary changes and check the docs against them.
+Composition rules, schemas and terminology do evolve, and a page that describes
+an older ordering or arc list will quietly become wrong. Record the OpenUSD
+version each conceptual page was checked against.
+
+**Sample assets: how do you ship them?** Keep teaching examples in `.usda` text
+so they can be read and diffed in review, store heavy production assets
+separately with pinned versions, and record each asset's license and origin. A
+sample whose asset lives at a moving URL breaks without any change to its code.
+
+**Reproducing samples: how does a reader confirm they got the right result?**
+Every sample ends by printing the resolved values it is about and, where it
+matters, the property stack showing which layer won. That turns "it looks wrong"
+into a comparison a reader and support can both make. See [code-sample
+validation](code-sample-validation.md).
+
+**Hardware requirements: when do they apply?** Composition and scripting with
+the core library run on ordinary machines; rendering and simulation in the
+vendor platform need specific GPUs and drivers. Say on each page which of the
+two it needs, so readers learning the model are not told they need hardware they
+do not.
+
+**Schemas: how do you document custom ones?** Treat each schema like an API:
+generate its reference from the schema definition, document which applications
+understand it, and say what happens when a tool that does not know the schema
+opens the file. Silent data loss between tools is the failure to warn about.
+
+**Diagrams: how do you show composition?** Show the layer stack and arcs as a
+generated or text-based diagram that lives with the example, as [diagrams as
+code](diagrams-as-code.md) describes, and pair it with the printed resolution. A
+hand-drawn diagram of composition drifts from the example the first time anyone
+edits it.
+
+**Terminology: whose vocabulary wins?** OpenUSD's own glossary, for anything
+that exists in the core. Use the platform's terms only for platform features,
+and define both in the [style guide](style-guide.md). Readers move between
+OpenUSD and vendor documentation constantly, and the same word meaning different
+things in each is a reliable source of confusion.
+
 ## Explaining it to your team
 
 **Lead with composition rather than the format.** "USD is a scene format and
@@ -272,6 +394,27 @@ Connector, no heavy asset, and no production pipeline, so this is familiarity
 with the composition model rather than experience of the product. The
 [demonstrated](../demonstrated.md) page records it that way, and `context` tier
 is the honest claim.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Introduction to USD](https://openusd.org/release/intro.html), OpenUSD
+  documentation, version 26.11, undated. The project's own explanation of what
+  USD is for, its origins in Pixar's pipeline and its model of non-destructive
+  overrides. Start here before any vendor documentation.
+- [USD Terms and Concepts](https://openusd.org/release/glossary.html), OpenUSD
+  documentation, version 26.11, undated. The authoritative glossary, including
+  every composition arc and the strength ordering. Check it whenever a page
+  states the resolution rules, because it reflects the current release.
+- [Omniverse Kit
+  Manual](https://docs.omniverse.nvidia.com/kit/docs/kit-manual/latest/index.html),
+  NVIDIA, last updated October 2026. The guide to Kit, the application framework
+  under Omniverse and Isaac Sim, and its parts such as the renderer, extensions
+  and scripting. Read it to see where the platform ends and OpenUSD begins.
+- [The Alliance for OpenUSD](https://aousd.org/), Alliance for OpenUSD, undated.
+  The standards body working on an OpenUSD specification, with its founding
+  members and working groups. Useful for following where the format is headed.
 
 ## Related
 

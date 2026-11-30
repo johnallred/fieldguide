@@ -29,6 +29,66 @@ building and no content marketing. It is mostly titles, descriptions, headings
 and URLs, done consistently, derived from a [content model](content-model.md)
 rather than hand-tuned per page.
 
+## Overview
+
+Most developers meet your documentation through a search result, not your home
+page. They type an error message, a symptom or a task, click whatever looks most
+likely, and land deep inside a site they have never navigated. Documentation SEO
+is the work of making that result yours, and making it look like the answer it
+is.
+
+**It is a narrow subset of a large field.** General SEO includes link building,
+content marketing and competition for commercial queries. Documentation needs
+almost none of that. Its problem is a vocabulary mismatch: pages are titled from
+the product's structure and searched from the reader's situation. Google's own
+SEO Starter Guide is a good baseline precisely because it is plain: descriptive
+titles, useful URLs, one canonical address per page, and content written for
+people.
+
+**The search engine assembles the result from your page, and it does not have to
+use what you wrote.** Google builds a result's title link from the `<title>`
+element, but also from headings, `og:title`, prominent text and the anchor text
+of links to the page. It rewrites titles that are boilerplate, inaccurate or
+half empty. Snippets come mainly from page content, and a meta description is
+used only when it summarizes the page better. Google sets no fixed length for
+either and truncates to fit the screen, which is why the reference's advice is
+to put the distinctive part first.
+
+**Canonicalization is the documentation-specific mechanism.**
+[Versioned](versioning.md) docs, trailing-slash variants and mirrored paths
+produce several URLs for one page, and they compete with each other. Google
+treats a redirect and a `rel="canonical"` link as strong signals and sitemap
+inclusion as a weak one, and combining them makes the preferred URL more likely
+to win. Getting this wrong does not lose a page; it splits its ranking across
+copies, usually in favor of an old version.
+
+**What no longer matters is as useful to know.** Google does not use the
+keywords meta tag. Duplicate content is not a spam violation, though it wastes
+crawling and confuses readers. And changes are slow: some show in hours, others
+take months, and Google suggests waiting weeks before judging an effect. That
+lag is the main reason documentation SEO has to be a build step derived from the
+[content model](content-model.md), not a per-page campaign.
+
+**It is converging with generative engine optimization.** Assistants that answer
+from the web, covered in [GEO](geo.md), reward the same things: a page that
+states its answer early, in the reader's words, with exact identifiers present
+as text. A good `summary` field improves the search snippet, the
+[llms.txt](llms-txt.md) entry and the [embedding](embeddings.md) at once, which
+is why this guide treats SEO and GEO as one task.
+
+**SEO has hard limits.** It cannot rank a page a crawler cannot read, which is
+[crawlability](crawlability.md). It cannot rank content that does not exist,
+which [search logs](search-log-analysis.md) reveal. And it has little influence
+over the authority of a domain, which a documentation team inherits rather than
+builds. Within those limits, the gains are real and cheap: titles, headings and
+summaries that use the words readers type.
+
+For a documentation team the payoff is distribution. Every page is a possible
+landing page, and the [metadata](metadata.md) already required for navigation
+and retrieval is most of what search needs. Wiring it into the HTML, and
+checking that the reader's vocabulary appears where it counts, turns an existing
+discipline into traffic.
+
 ## How this applies to your role
 
 Optimizing technical content for search (SEO and [GEO](geo.md)) and for [AI assistants](ai-assistants.md) is
@@ -346,6 +406,63 @@ fixes them.
 | Content refresh for its own sake | An `updated` date you bumped without changing anything is dishonest |
 | Long-form padding | A reference page should be exactly as long as the interface |
 
+## Building it for real
+
+The golden path generates head tags for a handful of pages and checks them
+against a short list of queries. A real documentation site has versions,
+thousands of generated pages, URLs that change, several languages and a feedback
+loop measured in weeks. These are the questions a team doing documentation SEO
+for real has to answer, with the answer this guide would give.
+
+**Versions: which URL should rank?** A stable, unversioned URL for the current
+version, with every versioned copy carrying a canonical link to it where an
+equivalent page exists. List only current URLs in the sitemap. Old versions stay
+readable and indexable for people who need them, but they stop competing with
+the page you want found. See [versioning](versioning.md).
+
+**Generated reference: what do you do with thousands of near-identical pages?**
+Generate a distinct title and description for each from the specification, using
+the operation's purpose rather than its path. Merge tiny pages, such as one per
+enum, into their parent. A page with nothing on it but a heading should not be
+published as a separate URL. See [API reference
+generation](api-reference-generation.md).
+
+**Migration: how do you move URLs without losing ranking?** Permanent redirects
+from every old URL, in one hop, kept indefinitely, with internal links updated
+to the new URLs and the sitemap regenerated in the same release. Then watch
+impressions for the moved pages for several weeks before calling it done. Most
+lost ranking in [content migrations](content-migration.md) comes from redirects
+that were dropped later.
+
+**Measurement: how do you know it is working?** Use Search Console's queries and
+pages reports. Many impressions with few clicks means the title or snippet is
+wrong; a query you expected and never see means the page lacks the words.
+Compare four-week windows, not days, because of the lag. Feed the query list
+into the vocabulary check.
+
+**Error messages: how do you rank for them?** Put the literal text of each
+common error on the page that fixes it, in a heading or the first paragraph.
+Where the product has an error catalog in source, generate a troubleshooting
+entry from it so new errors get pages without anyone remembering. This is the
+highest-value action on this page.
+
+**Community answers: what if a forum thread outranks your page?** Do not fight
+it. Make sure your page states the fix in the same words, link to it from the
+thread if you can, and fix the documentation gap the thread exposes. A
+third-party answer ranking well is a signal the official page was missing or
+unclear.
+
+**Localization: how do translated pages rank?** Give each language its own URL,
+mark the versions as alternates of each other, and translate the title and
+summary rather than only the body. A translated page with an English title tag
+ranks for neither audience. See [localization](localization.md).
+
+**Ownership: who maintains it?** The documentation team, through the build and
+review, not a marketing SEO tool. The title and summary are required fields,
+reviewed like prose in [docs review](docs-review.md), and CI fails on missing or
+duplicate descriptions. Marketing may own the domain; the docs team owns whether
+its pages are findable.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the vocabulary mismatch,
@@ -401,6 +518,27 @@ against real queries, plus one before-and-after page.
 **How to tell it is working.** A vocabulary check driven by exported queries, a list
 of mismatched pages, and a measured before-and-after on one of them. Findability
 is being treated as measurable, and the mismatched pages start to rank.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [SEO Starter Guide: The
+  Basics](https://developers.google.com/search/docs/fundamentals/seo-starter-guide),
+  Google Search Central, updated 2025. The plain baseline, including what Google
+  ignores and how long changes take to show.
+- [Influencing Title Links in Google
+  Search](https://developers.google.com/search/docs/appearance/title-link),
+  Google Search Central, updated 2025. Where result titles come from, when
+  Google rewrites them, and how to write ones it keeps.
+- [How to Write Meta
+  Descriptions](https://developers.google.com/search/docs/appearance/snippet),
+  Google Search Central, updated 2026. How snippets are chosen, why identical
+  descriptions across a site are wasted, and which pages to describe first.
+- [How to Specify a Canonical with rel="canonical" and Other
+  Methods](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls),
+  Google Search Central, updated 2026. The canonicalization signals and their
+  relative strength, which is the core of SEO for versioned documentation.
 
 ## Related
 

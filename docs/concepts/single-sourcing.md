@@ -30,6 +30,62 @@ The reason it is worth a page of its own is that reuse introduces a failure
 mode that copied prose does not have. A duplicated paragraph goes stale. A
 broken include can make a page disappear, and the build may not mention it.
 
+## Overview
+
+A fact written in five places will eventually be true in four of them.
+Single-sourcing is the discipline of writing it once and having every page that
+needs it point at that one copy, so a change happens in one place and reaches
+every reader. It is less about saving keystrokes than about making inconsistency
+impossible by construction.
+
+**It grew up in structured authoring.** Technical publishing teams producing
+manuals for many product variants needed reuse long before docs-as-code existed,
+and standards such as DITA built it into the markup. In DITA 1.3, an OASIS
+standard from 2015, an element with a `conref` attribute is a placeholder for
+content defined elsewhere, and `conkeyref` adds a level of indirection through
+keys defined in a map. Lightweight-markup toolchains later copied the idea in
+simpler forms: Asciidoctor's include directive, reStructuredText's includes and
+substitutions, and the snippets extension used with [MkDocs](mkdocs.md).
+
+**The mechanisms differ in what they reuse.** Includes reuse a block of text,
+variables reuse a value, and generation reuses a whole page structure from data,
+as the reference table sets out. A fourth mechanism, conditional text, keeps
+variants for different products or audiences in one source and filters them at
+build time. It is powerful and the hardest to review, because the source no
+longer reads like any page a reader will see.
+
+**The cheapest reuse is a link.** Before including a block on five pages, ask
+whether four of them could link to the one page that owns it. A link keeps one
+copy, needs no tooling and shows the reader where the fact lives. Inclusion is
+for content the reader genuinely needs in place, such as a prerequisite or a
+warning inside a procedure.
+
+**Reuse changes how failures look.** Duplicated text fails slowly and visibly:
+copies drift and someone eventually notices a contradiction. Reused text fails
+quickly and sometimes silently. What happens when an include target is missing
+depends on the tool. Asciidoctor warns and leaves an unresolved-directive line
+in the output. The snippets extension only fails the build if `check_paths` is
+turned on, and it is off by default. The same edit can therefore break forty
+pages, or none visibly.
+
+**Reuse also changes what non-rendering consumers see.** Anything that reads
+source rather than built output, such as a retrieval pipeline, a linter or a
+translation tool, sees the directive instead of the text unless it expands
+includes itself. In an [agent-ready](agent-ready-content.md) corpus, that makes
+include expansion part of the pipeline, not a rendering detail.
+
+**The limits are about meaning.** Single-sourcing assumes two passages are the
+same thing. Facts, values and procedures often are. Explanations usually are
+not, because the right framing depends on the reader and the page. Forcing them
+together produces parameterized fragments that serve no page well.
+
+For documentation teams, single-sourcing is the main lever on the cost of
+[localization](localization.md), on [multi-platform
+parity](multi-platform-parity.md) and on consistency across a large corpus. It
+turns content into something closer to code, with the benefits and the
+obligations: dependencies, integrity checks and a [content
+model](content-model.md) that says what may be shared.
+
 ## How this applies to your role
 
 Rarely by name. It is here because so many goals in this work depend on it: a
@@ -232,6 +288,65 @@ The last row is the one that makes generation trustworthy. Generating pages is
 easy; the hard part is guaranteeing that the committed output matches what the
 generator produces today, and that is a `--check` mode plus a CI step.
 
+## Building it for real
+
+The golden path measures duplication in one corpus and shows a missing include
+passing silently. A real team has shared fragments used by dozens of pages,
+several versions, translators, reviewers who see one-line diffs and retrieval
+pipelines that read source. These are the questions a team doing reuse for real
+has to answer, with the answer this guide would give.
+
+**Choosing: which mechanism for which content?** Variables for values such as
+versions, product names and limits. Generation for anything with a regular
+structure and a data source, such as reference pages and matrices. Includes for
+short procedures, prerequisites and warnings that must appear in place.
+Everything else gets a link. Measure duplication first, and adopt only the
+mechanism the measurement justifies.
+
+**Layout: where do shared fragments live?** In one directory outside the
+navigation, excluded from the site's search index and from any page list, with a
+short header comment naming the owner. Generate a where-used report from the
+sources so anyone editing a fragment can see which pages it lands on.
+
+**Review: how does a reviewer see the real change?** Make CI list every page
+affected by a changed fragment or variable, and link the [preview
+deployment](preview-deployments.md) for each. A one-line diff that changes forty
+pages should not look like a one-line change in [review](docs-review.md).
+
+**Integrity: what stops a broken reference shipping?** Turn on the strictest
+setting each tool has, such as `check_paths` for snippets or warnings-as-errors
+for Sphinx, in the same commit that introduces the mechanism. Then also scan the
+built output for leftover directive text, because some tools report a missing
+include without failing.
+
+**Variation: what happens when one page needs a different version?** Copy the
+fragment and let the two diverge. Allow at most one simple parameter, such as a
+product name; once a fragment needs conditions, it has stopped being one thing.
+Conditional text is worth its cost only for genuinely parallel products, with a
+build of every variant in CI.
+
+**Source consumers: how do retrieval and linting see reused text?** Expand
+includes and substitute variables before anything reads the content, using the
+same code as the site build, and fail if an expansion fails. Add a test that no
+directive syntax appears in the retrieval artifacts. See [chunking](chunking.md)
+and [content and data transformation](content-data-transformation.md).
+
+**Translation: how does reuse interact with localization?** Translate each
+fragment once and reuse the translation, which is where reuse saves the most
+money. Keep variables to values that do not change grammar, such as version
+numbers; a product name substituted into a sentence may need a different article
+or case in another language. See [localization](localization.md).
+
+**Versions: is a fragment shared across documentation versions?** No. Fragments
+are versioned with the docs that include them. A prerequisite true for version 3
+may be false for version 2, and a fragment shared across versions forces one of
+them to be wrong. See [versioning](versioning.md).
+
+**Generators: who maintains them?** Treat a generator as software with an owner,
+tests and a `--check` mode that fails CI when committed output differs from what
+it produces today. A generator nobody owns turns into the hand-edited pages it
+was built to replace.
+
 ## Explaining it to your team
 
 **Lead with measurement.** "I measure duplication before adopting a mechanism.
@@ -288,6 +403,23 @@ Moving the values into the explanation page also lifted the retrieval
 evaluation's hit@1 from 65% to 70%. This guide's own generation is the
 generation example: sixteen generated pages from one registry, with
 `fieldguide build --check` failing in CI when committed output is stale.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Conref
+  overview](https://docs.oasis-open.org/dita/dita/v1.3/os/part1-base/archSpec/base/conref-overview.html),
+  DITA Version 1.3 Part 1: Base, OASIS, December 2015. The structured-authoring
+  model of content reuse, including indirect references through keys, which most
+  lightweight tools reinvent in part.
+- [Snippets](https://facelessuser.github.io/pymdown-extensions/extensions/snippets/),
+  PyMdown Extensions documentation, Isaac Muse, undated. The include mechanism
+  this page uses, and the `check_paths` option that makes a missing snippet fail
+  the build.
+- [Includes](https://docs.asciidoctor.org/asciidoc/latest/directives/include/),
+  Asciidoctor Docs, undated. The AsciiDoc include directive, and what happens
+  when a target is missing or marked optional.
 
 ## Related
 

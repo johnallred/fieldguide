@@ -28,6 +28,67 @@ automated."
 That boundary is not fixed. It moves every time you make an artifact
 executable, and the golden path below moves it.
 
+## Overview
+
+A documentation change is usually read closely by exactly one other person
+before it reaches every reader. Review is that reading. It exists to catch what
+the author could not see in their own work: a wrong claim, a missing step, a
+page that answers a question nobody asked. For most teams it is also the only
+place where an experienced writer's judgment touches a contributor's draft,
+which makes it as much about teaching as about catching errors.
+
+**Docs review grew out of code review.** Once [docs as code](docs-as-code.md)
+put documentation in the same repositories and pull requests as software, it
+inherited the same review tools: diffs, inline comments, required approvals and
+automatic reviewer assignment through files such as CODEOWNERS. Research on code
+review at Microsoft found that defect finding is the reason people give for
+reviewing, yet reviews deliver fewer defects than expected and more knowledge
+sharing and team awareness. Docs review shows the same pattern, and planning for
+it is more honest than pretending review is a safety net.
+
+**A review has three kinds of reader looking at three kinds of problem.** A
+technical reviewer, usually the engineer who built the feature, checks that the
+page is true: the steps work, the values are right, the behavior described is
+the behavior shipped. A writer or editor checks that the page is usable: it is
+the right type of page, in the right place, written for the right audience,
+consistent with the [style guide](style-guide.md). A peer or product owner
+checks that it is wanted: the page should exist and does not duplicate another.
+Many teams merge these roles into one person and lose the distinctions without
+noticing.
+
+**The central design decision is what to leave to machines.** Every mechanical
+check a reviewer performs, such as link validity, terminology, heading case or
+sample correctness, is done better by [link checking](link-checking.md), [prose
+linting](prose-linting.md) and [sample validation](code-sample-validation.md).
+Each mechanical item left on a checklist spends attention that the judgment
+questions need. The golden path below shows that the boundary also moves: a step
+order that seems to need product knowledge becomes a failing test once the steps
+are executable.
+
+**Review has structural limits that no diligence fixes.** A reviewer reads a
+diff, so they see what changed and miss what is absent. They read source, so
+they cannot see a defect that appears only in the rendered page; [preview
+deployments](preview-deployments.md) narrow that gap. They read one page, so
+they miss corpus-level problems such as a third page saying the same thing.
+These limits are why review sits inside [documentation CI](documentation-ci.md)
+rather than replacing it.
+
+**Teams choose between blocking and non-blocking review.** Blocking review holds
+a change until approval, which is safer and slower and turns reviewers into a
+bottleneck at release time. Non-blocking review lets a change merge and reviews
+it afterward; GitLab's documentation process allows a technical writer's review
+after merge in defined cases and says docs reviews must not block merges.
+Google's code review guidance offers a useful standard for either model: approve
+a change once it clearly improves the whole, even if it is not perfect, and mark
+optional comments as nits.
+
+**For documentation work, review is where accuracy is decided.** Most
+documentation errors are not typos; they are claims that were true when an
+engineer said them and are not true now. A review that asks the engineer to
+confirm the behavior, and asks the writer whether the reader's question is
+answered, catches the defects readers actually complain about. That is a narrow
+job, and keeping it narrow is what makes it work.
+
 ## How this applies to your role
 
 Pull request review belongs with Git and CI, as part of the same workflow. That
@@ -209,6 +270,59 @@ The second row is a sequencing decision with real leverage. A reviewer who
 opens a pull request with a red build spends their attention triaging CI
 failures. Make CI pass first, and human review starts where machines stop.
 
+## Building it for real
+
+The golden path plants two defects in one page and shows which a machine can
+catch. Running review across a team and a corpus raises questions about who
+reviews, how fast, against what standard, and what happens when review is
+skipped.
+
+**Assignment: who reviews which pages?** Use a CODEOWNERS file so the owning
+writer and the owning engineering team are requested automatically on every
+change to their paths. Require one approval from the writer for new pages and
+structural changes, and one from an engineer for any change to a procedure, a
+value or a code sample. Do not require both for typo fixes.
+
+**Blocking: should review gate the merge?** Block on technical review for
+anything that changes what a reader will do. Allow writer review to happen after
+merge for small changes and release-week pressure, as GitLab does, but track
+post-merge reviews as issues so they are not forgotten.
+
+**Speed: how fast must review be?** Set a target of one working day for a first
+response, and measure it. Slow review is the main reason engineers stop sending
+documentation changes and start writing docs elsewhere. If the target is missed
+often, the fix is more reviewers or fewer required approvals, not reminders.
+
+**Standards: what does a reviewer check?** Keep a pull request template with the
+judgment questions only: should this page exist, is it true, is it the right
+type of page, does it answer the reader's question. Everything else belongs in a
+gate. Label each comment as blocking or optional so authors know what must
+change.
+
+**Technical accuracy: how do you get engineers to review well?** Ask a specific
+question rather than "please review": "Does step 3 still work on version 4?"
+Give them a [preview deployment](preview-deployments.md) link so they read the
+page as a reader sees it. For anything executable, prefer a [cold-start
+test](coldstart-testing.md) to a reviewer's memory. [Working with
+engineers](working-with-engineers.md) covers the relationship side.
+
+**Recurring comments: what do you do with feedback you keep giving?** Count it.
+Any comment a reviewer makes more than a few times becomes a lint rule, a
+template field or a style guide entry, so the next reviewer does not have to
+make it. This is how the checklist shrinks over time.
+
+**Generated and AI-drafted content: does it need different review?** Review it
+against its source, not just for readability. A fluent draft from a model or a
+generator can be confidently wrong, so the technical reviewer checks every claim
+that a reader would act on, and [hallucination
+guardrails](hallucination-guardrails.md) catch what is checkable before a human
+sees it.
+
+**Measuring: how do you know review is working?** Track time to first review,
+the share of changes merged without review, and defects reported by readers that
+a reviewer should have caught. The last number is the one that tells you whether
+the judgment questions are being asked.
+
 ## Explaining it to your team
 
 **Lead with the boundary, not the checklist.** "I treat review as the stage
@@ -256,7 +370,7 @@ repositories demonstrates review process, which is recorded on the
 [demonstrated](../demonstrated.md) page, and process is genuinely hard to
 see from outside a team. What to look for instead is a specific history: a checklist
 item you deleted, the gate you built to replace it, and one defect that got
-through review anyway and what you added afterwards. This guide's own answer to
+through review anyway and what you added afterward. This guide's own answer to
 the last part is the fence defect in seven pages and the render check that now
 prevents it.
 
@@ -291,6 +405,31 @@ What a repository can show is the result of the exercise: checks that exist
 because a reviewer got tired of making the same comment. Several in this
 project exist for exactly that reason, which is the nearest thing to evidence
 available here.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Expectations, Outcomes, and Challenges of Modern Code
+  Review](https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/),
+  Alberto Bacchelli and Christian Bird, Microsoft Research, ICSE 2013. The study
+  that found review yields fewer defects than people expect and more knowledge
+  sharing. Useful evidence when someone treats review as the safety net.
+
+- [The Standard of Code
+  Review](https://google.github.io/eng-practices/review/reviewer/standard.html),
+  Google, undated. A short statement of when to approve a change and how to
+  separate required comments from nits. It transfers directly to docs.
+
+- [Workflows](https://docs.gitlab.com/development/documentation/workflow/),
+  GitLab documentation, undated. A working example of a large docs review
+  process: who reviews what, what code reviewers do not need to check, and when
+  review may happen after merge.
+
+- [About code
+  owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners),
+  GitHub Docs, undated. How to request reviewers automatically by path and
+  require code owner approval before merge.
 
 ## Related
 

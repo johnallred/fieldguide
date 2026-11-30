@@ -28,6 +28,67 @@ usually fails on the other two: pages that should have been retired are
 copied faithfully, and pages people still read disappear because nobody
 mapped their URL.
 
+## Overview
+
+Documentation rarely starts in the system it ends up in. It starts in a wiki
+because anyone can edit one, or in a CMS because marketing already had one, and
+it moves when the team wants review, versioning and builds that a wiki cannot
+give. Content migration is that move done deliberately: deciding what happens to
+every page, converting the pages that survive, and keeping every old address
+leading somewhere useful.
+
+**The problem a migration solves is not the format.** Teams usually describe a
+migration as "getting off Confluence" or "moving to Markdown", which makes the
+converter sound like the project. The real problem is a corpus nobody has looked
+at as a whole for years, carrying duplicates, abandoned drafts and pages that
+were true three releases ago. A migration is the one time every page has to be
+touched, which makes it the cheapest moment to decide which pages deserve to
+exist.
+
+**A migration has three parts, and they fail in different ways.** The *inventory
+and audit* list every page with its traffic and give each one a decision:
+migrate, merge or retire. The *conversion* turns the old format into
+[Markdown](markdown.md) or another source format and cleans up what the
+converter leaves behind. The *redirect map* sends each old URL to its final
+destination. Conversion failures are visible on the new site and get fixed.
+Audit failures are quieter: stale pages copied faithfully into a new home.
+Redirect failures are invisible to the team and land on every reader who arrives
+from a bookmark, a support ticket or a search result.
+
+**The practice draws on two older disciplines.** Content strategy supplied the
+inventory and audit, with the habit of judging each page against reader needs
+and evidence of use. Web operations supplied the site move: permanent
+server-side redirects, one hop to the final destination, and monitoring old URLs
+after the switch. Search engines publish guidance for site moves because a
+careless one costs a site its search traffic, and documentation readers depend
+on search more than on navigation. [SEO for docs](seo-for-docs.md) and
+[crawlability](crawlability.md) cover that side.
+
+**Teams choose among a few approaches.** A *lift and shift* converts everything
+and audits later, which is fast and usually means the audit never happens. An
+*audit first* migration decides before converting, which is slower to show
+progress and produces a smaller, cleaner corpus. A *rewrite* treats the old site
+as source material only and authors the new corpus against a [content
+model](content-model.md), which is right when the old structure is the problem.
+Most real migrations mix them: audit first for the high-traffic core, rewrite
+the sections whose structure is broken, and convert the long tail in bulk with a
+residue check.
+
+**The limits are mostly about time and evidence.** Traffic data tells you what
+people read, not what they need, so a rarely visited page about a dangerous
+operation may still deserve to move. Converters lose information when the source
+format is richer than the target, so rich tables, macros and embedded content
+need hand work. Fixed switch-off dates compress the audit, which is why the
+order of work matters more than the tools.
+
+**For a documentation team, a migration is a chance to start the [content
+lifecycle](content-lifecycle.md) cleanly.** Every page that arrives in the new
+[docs as code](docs-as-code.md) repository can arrive with an owner, a state and
+a review date. Every page that does not arrive is one fewer to maintain.
+[Retiring content](content-retirement.md) covers the third decision in depth,
+and [link checking](link-checking.md) keeps the rewritten internal links honest
+after the move.
+
 ## How this applies to your role
 
 This matters because a move to docs-as-code is often the first large project in this kind
@@ -243,6 +304,66 @@ Opened and checked on 2026-11-23:
 [mkdocs-redirects](https://github.com/mkdocs/mkdocs-redirects),
 [Nielsen Norman Group: content inventory and auditing](https://www.nngroup.com/articles/content-audits/).
 
+## Building it for real
+
+The golden path audits eight invented pages, with traffic already in a table and
+a converter's output already on disk. A real migration involves thousands of
+pages, an export that fights back, several teams with opinions, and a switch-off
+date someone else chose. These are the questions that come up, with the answer
+this guide would give.
+
+**Scale: how do you audit a corpus too large to read?** Sort by traffic and
+decide in tiers. Pages with no visits in the last year and no inbound links get
+a bulk retire decision that owners can appeal within a fixed window. The top
+fifth of pages by traffic gets a human decision each. The middle gets converted
+in bulk and flagged for review in the new [content
+lifecycle](content-lifecycle.md).
+
+**Freeze: what happens to edits made in the old system during the migration?**
+Declare a content freeze on the old system for the shortest window you can
+manage, usually days, not weeks. Before it, run the export repeatedly so the
+conversion is a rehearsed script. If a freeze is impossible, record each page's
+last modified time at export, and rerun the conversion for pages edited after it
+before switching off.
+
+**Conversion quality: how do you know the converted pages are right?** Automate
+the residue check and run it in [documentation CI](documentation-ci.md) on every
+converted file, failing on leftover macros, raw HTML and links to the old host.
+Then compare a sample by eye against the old pages, choosing the pages with
+tables, code and images, because those are where converters lose the most.
+Rebuild complex tables by hand rather than patching the output.
+
+**Redirects: where does the redirect map live, and for how long?** In the
+repository, as data, reviewed like code, and loaded into the web server or CDN
+as permanent redirects. Keep it indefinitely; the cost is a few lines per page,
+and the old links live in tickets and other people's sites for years. Test it
+after switch-off by replaying old URLs from analytics and server logs.
+
+**Old system: when do you switch it off?** After redirects are live and
+verified, not before. Make the old system read-only first, with a banner
+pointing to the new site, for a period long enough for teams to notice what they
+missed. Then switch it off, and watch not-found errors on old paths for a month.
+
+**Permissions: what happens to restricted pages?** Inventory permissions with
+the content, because a wiki often holds internal and customer content side by
+side. Anything restricted needs its access rule decided before conversion, and
+most of it belongs in a separate internal site, not behind a flag in the public
+one. [Security documentation](security-documentation.md) and [partner
+documentation](partner-documentation.md) cover the boundaries.
+
+**Ownership: who decides a page's fate when its author is gone?** The area
+owner, with a default. Publish the audit spreadsheet, give each area owner a
+deadline, and state that undecided pages with low traffic will be retired and
+the rest migrated as is. Silence then has a known result, and the migration does
+not wait on the slowest team.
+
+**Machine readers: does a migration affect search and AI answers?** Yes, and it
+is checked the same way. Search engines and [RAG](rag.md) indexes both hold the
+old URLs, so submit the new sitemap, keep redirects permanent, and reindex any
+retrieval system from the new source in the same release. Verify with
+[findability](findability.md) checks on the queries that drove the most traffic
+before the move.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with traffic, not page counts. "We have eight
@@ -255,7 +376,7 @@ off the wiki breaks nobody's bookmark."
 later".** You can, and later rarely comes. Every page that crosses the
 migration unexamined is a page someone now maintains under version control,
 with review and CI on every change. Deciding before converting costs one
-column in a spreadsheet; deciding afterwards costs a pull request per page.
+column in a spreadsheet; deciding afterward costs a pull request per page.
 
 **The tradeoff to name.** A thorough inventory and audit is slow, and the
 pressure to show the new site working pushes against it. For a small corpus,
@@ -289,6 +410,28 @@ and its output is the output quoted here. The corpus is invented and the drill
 does not run a converter, so the [demonstrated](../demonstrated.md) page
 records the concept as partial. In a real migration, the sign is that
 not-found errors from old URLs stay flat after the switch-off.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Site Moves and
+  Migrations](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes),
+  Google Search Central, last updated 2026. The search engine's own checklist
+  for moving URLs: building the mapping from sitemaps, logs and analytics,
+  permanent server-side redirects, and what to monitor afterward.
+- [Pandoc User's Guide](https://pandoc.org/MANUAL.html), pandoc project,
+  undated. The reference for the converter most migrations use, including its
+  list of wiki input formats and its warning that converting from a richer
+  format loses information.
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html), R.
+  Fielding, M. Nottingham and J. Reschke (editors), IETF, 2022. The standard
+  that defines the redirect status codes; section 15.4 explains why 307 and 308
+  exist alongside 301 and 302.
+- [Content Inventory and Auditing
+  101](https://www.nngroup.com/articles/content-audits/), Anna Kaley, Nielsen
+  Norman Group, 2020. How to build the inventory and run the audit that decide
+  each page's fate before anything is converted.
 
 ## Related
 

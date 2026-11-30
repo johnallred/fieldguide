@@ -33,6 +33,66 @@ Policies answer "may this request happen". They cannot answer "how many" or
 the lab's own resources, such as the harness's records, out of the learner's
 reach.
 
+## Overview
+
+Every hands-on cloud lab hands a stranger the keys to a real account. The
+learner needs enough access to create, break and delete things, because that is
+what the lab teaches, and not enough to escalate privileges, spend without
+limit, damage the lab's own tooling or leave the account unusable for the next
+person. Learner sandbox guardrails are the layered controls that hold that line.
+They matter to documentation teams because a lab is only as safe as the account
+it runs in, and the account's rules are as much a part of the lab as its steps.
+
+**The layers exist because no single control answers every question.** In AWS,
+an identity policy on the learner's role grants what the lab needs. A
+permissions boundary on the same role caps what any identity policy can ever
+grant, including on roles the learner creates. A service control policy caps the
+whole account from the organization above it. All three must allow a request,
+and an explicit deny anywhere wins. Quotas and budgets cover what policies
+cannot express: how many resources and how much money.
+
+**The idea is old; the shape is specific to cloud accounts.** Least privilege
+predates the cloud by decades. What the cloud adds is that the dangerous
+permissions are often reasonable ones in combination. Passing a role to a
+service that runs code turns a narrow permission into the role's full power.
+That is why this page insists on testing a requirement list, what a learner must
+and must never do, against the policies rather than reading statements one at a
+time.
+
+**There are several ways to supply the fence.** The lightest is a shared account
+with careful roles and naming, which is what most first labs use. Stronger
+isolation gives each learner or class a dedicated account in a sandbox
+organizational unit, with service control policies applied to the whole unit and
+accounts cleaned and reused afterward. AWS publishes a solution, Innovation
+Sandbox on AWS, that packages this pattern with spend thresholds, account
+recycling and action limits. Commercial lab platforms do the same behind their
+own interfaces, and the design questions do not go away because someone else
+answers them.
+
+**The deployer is the gap most sandboxes miss.** The tooling that deploys a lab
+usually holds far more power than the learner, and by default the AWS CDK
+deploys through an execution role with administrator access. If a lab asks the
+learner to deploy, or lets the learner assume or pass the deployer's roles, the
+guardrails on the learner's own role stop very little. The [ephemeral
+environment](ephemeral-environments.md) harness and the learner share an
+account, so both identities belong in the review.
+
+**The limits are visibility and friction.** Policy evaluation tools model the
+logic but not every case; AWS's own policy simulator does not send real requests
+and notes that results can differ from live behavior. Budgets notice spend after
+it happens, so the forecast alert matters more than the actual-spend one. And
+every guardrail produces denials, many of which say nothing about the rule
+behind them, so an over-tight fence fails learners on legitimate steps and lands
+the cost on an instructor.
+
+**For documentation work, guardrails are part of the content contract.** The
+requirement list is written in the lab's terms and belongs beside the lab, where
+[lab publishing](lab-publishing.md) can check it before a version ships. The
+patterns are standards worth encoding once and validating everywhere, which is
+the approach of [security documentation](security-documentation.md). And because
+a region deny means something different in another partition, [isolated-region
+labs](isolated-region-labs.md) need the same list reread for their target.
+
 ## How this applies to your role
 
 This matters because a lab that gives learners too little fails on step three, and a lab
@@ -257,6 +317,62 @@ Opened and checked on 2026-11-23:
 - AWS, [Customize AWS CDK bootstrapping](https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping-customizing.html): the default `AdministratorAccess` execution policy and `--cloudformation-execution-policies`.
 - coldlab at commit 1fca32e: `bootstrap/oidc-role.yaml`, `bootstrap/budget.yaml`, `infra/app.py`.
 
+## Building it for real
+
+The golden path evaluates invented policies against invented requests with a
+simplified model, and makes no AWS call. A real program has many labs, many
+learners at once, deployers with administrator power, budgets that alert after
+the fact and instructors who field every denial. These are the questions to
+answer, with the answer this guide would give.
+
+**Isolation: shared account or account per learner?** An account per learner or
+per class for anything beyond a single small lab, grouped in a sandbox
+organizational unit with service control policies on the unit. Shared accounts
+make one learner's mistake everyone's problem and make cleanup a matching
+exercise. Use a shared account only while a lab is being written.
+
+**Requirements: where does the must and must-never list live?** In the lab's
+repository, next to the lab document, versioned with it. Write the must-never
+half first, starting with privilege escalation, the lab's own records, billing
+and the audit trail. Test both halves on every change, with the policy simulator
+in CI and a sandbox account before release.
+
+**The deployer: how do you keep learners away from administrator power?**
+Replace the CDK's default execution policy with a scoped one, and never let a
+learner role pass or assume deployer roles. If the lab requires learners to
+deploy, deploy through a role whose boundary is the learner's boundary. Treat
+any path from learner to administrator as a release blocker.
+
+**Spend: what stops a runaway bill?** A monthly budget per account with a
+forecast alert, quotas on the expensive services the lab never needs, and a
+budget action that applies a deny policy at a threshold. Budget actions can run
+automatically or wait for approval; for learner accounts, let them run
+automatically. Nobody approves at night.
+
+**Denials: how does a learner know a guardrail stopped them?** Document the
+guardrails in the lab, in learner terms, and put the likely denial messages in a
+troubleshooting section. Give instructors a one-page list of what the fence
+blocks and why. A denial nobody can explain costs more class time than the risk
+it prevented.
+
+**Cleanup: what happens when the session ends?** Delete everything the learner
+created, verify against the services, and only then return the account to the
+pool. Use the teardown checks from [ephemeral
+environments](ephemeral-environments.md), not a tag query alone. An account that
+fails verification goes to quarantine, not back to the next learner.
+
+**Monitoring: what do you watch while learners are active?** The audit trail,
+protected by the service control policy, with alerts on denied attempts to touch
+IAM, the trail or billing. A burst of such denials is a learner exploring,
+usually harmless and worth knowing about. Review the list after each delivery
+and feed real attempts back into the must-never list.
+
+**Ownership: who maintains the guardrails?** A platform or security owner for
+the boundary, service control policies and budgets shared across labs; the lab's
+author for its identity policy and requirement list. Changes to shared layers
+need a run of every lab's requirement list, because a tightened boundary breaks
+labs nobody edited.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with step 2's counts and the two gaps. "The
@@ -302,6 +418,34 @@ calling AWS, and no learner has used a sandbox built this way here, so the
 [demonstrated](../demonstrated.md) page records the concept as partial. In your
 own work, the sign is that a lab's access-denied failures are the ones you
 planned, and that the budget's forecast alert is the only cost surprise.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [IAM policy testing with the IAM policy
+  simulator](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html),
+  AWS Identity and Access Management User Guide, Amazon Web Services, undated.
+  How to test identity policies, boundaries and SCPs against actions, and where
+  simulated results can differ from live ones. Read the limits section before
+  trusting a green result.
+- [Configuring budget
+  actions](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-controls.html),
+  AWS Cost Management User Guide, Amazon Web Services, undated. Budget
+  thresholds that apply a deny IAM policy or an SCP, or target instances,
+  automatically or after approval. The control that turns a budget alert into a
+  fence.
+- [Innovation Sandbox on AWS: solution
+  overview](https://docs.aws.amazon.com/solutions/latest/innovation-sandbox-on-aws/solution-overview.html),
+  AWS Solutions Implementation Guide, Amazon Web Services, May 2025. A packaged
+  pattern for temporary sandbox accounts with spend thresholds, account
+  recycling and action limits. Useful for comparing your design with a published
+  one.
+- [Policy evaluation
+  logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html),
+  AWS Identity and Access Management User Guide, Amazon Web Services, undated.
+  The rules that decide a request across identity policies, boundaries and SCPs.
+  The model the golden path simplifies.
 
 ## Related
 

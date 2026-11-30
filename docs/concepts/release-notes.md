@@ -26,6 +26,62 @@ Both are documentation with an unusually exact reader. Someone is about to
 upgrade and wants to know one thing: will it break, and if so, what do they
 change? Everything in a good entry serves that question.
 
+## Overview
+
+Release notes are read by someone deciding whether to upgrade, usually under
+time pressure, and often after something has already broken. They want to know
+whether the release affects them and, if so, what to change. A changelog is the
+accumulated history of those answers. Both are documentation with a sharper test
+than most pages: a missing line can cost a reader a failed deploy.
+
+**The modern conventions separate commits from changes.** Keep a Changelog,
+created by Olivier Lacan, argues that using a commit log as a changelog is a
+mistake because commits are full of noise: merges, vague titles, documentation
+tweaks. A commit records a step in the code's history; a changelog entry records
+a difference that matters to users, which may span many commits. Its categories
+and its `Unreleased` section, covered in the reference, follow from that idea.
+
+**Two other specifications connect the pieces.** Conventional Commits gives
+commit messages a structure that machines can read, including an explicit marker
+for breaking changes. Semantic Versioning gives the version number a meaning, so
+a major bump signals an incompatible change. Together they let tooling compute
+the next version from the commits, which is what makes the version check in the
+golden path possible.
+
+**There are three ways to produce notes.** *Commit-driven* tools such as
+release-please parse Conventional Commits, open a release pull request, and on
+merge update the changelog, bump the version, tag the release and create a
+GitHub release. *Fragment-driven* tools such as towncrier and Changesets ask
+each change to carry its own small note, written when the change is made, and
+combine the notes at release. *Hand-written* notes, assembled at release time,
+give the most control and depend most on memory.
+
+**Each approach puts the writing at a different moment.** Commit-driven notes
+are written by whoever wrote the commit message, usually for a reviewer.
+Fragment-driven notes are written by the author of the change, at the time, for
+a user, which is the best moment for accuracy. Hand-written notes are written by
+someone at the end, for the reader, which is the best moment for framing and the
+worst for completeness. Fragments also avoid the merge conflicts that a single
+shared changelog file creates on a busy repository.
+
+**Generated notes stop short of the reader.** Any generator can list what
+changed. None can tell a refactor from a visible change by how a user
+experiences it, and none can write the instruction a breaking change needs. That
+is why this page generates a draft and then checks the edited notes against the
+commits, rather than trusting either alone.
+
+**The limits are upstream.** Every approach depends on change authors marking
+changes honestly. A breaking change committed as a fix passes every automated
+rule and still breaks users. So the reliability of release notes is set partly
+in code review, which is an engineering practice, not a documentation one.
+
+For documentation teams, release notes are where [release
+readiness](release-readiness.md) becomes visible to users. They connect to
+[versioning](versioning.md), since a major version usually needs versioned docs,
+and to [terminology drift](terminology-drift.md), since renamed options outlive
+their old names. And the version number itself is the most widely read line of
+documentation in any release.
+
 ## How this applies to your role
 
 This matters because release notes are the page most likely to be read at the exact moment
@@ -216,6 +272,64 @@ Opened and checked on 2026-11-23:
 [Semantic Versioning 2.0.0](https://semver.org/),
 [GitHub: automatically generated release notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes).
 
+## Building it for real
+
+The golden path checks one release of one package against its commits. A real
+project has many contributors, several packages or products, security fixes with
+disclosure rules, readers with different jobs, and notes published in more than
+one place. These are the questions a team has to answer, with the answer this
+guide would give.
+
+**Timing: when are notes written?** When the change is made, as a fragment or an
+`Unreleased` line in the same pull request, required by a CI check for any
+user-facing change. At release, someone edits the collected entries for the
+reader. Writing notes from memory at release time is how fixes go missing.
+
+**Authorship: who writes and who edits?** The engineer who made the change
+writes the first draft, because they know what changed. The documentation team
+edits for the reader before release, because they know who is upgrading. The
+documentation team owns the final text and the decision about what is
+user-facing.
+
+**Breaking changes: what does an entry need?** What broke, who is affected, and
+the exact change to make, with before and after values. For a major release,
+link a migration guide in the docs. Where possible, deprecate in one release and
+remove in a later one, so the first notice is a warning and not a failure.
+
+**Monorepos: one changelog or many?** One per published package, generated from
+per-change notes that say which packages they affect, the approach Changesets is
+built around. Readers upgrade packages, not repositories, and a combined log
+makes each of them read everyone else's changes.
+
+**Security fixes: how much do you say, and when?** Coordinate with the
+disclosure process. Publish the fix under `Security` with the advisory or CVE
+identifier and the affected versions once the advisory is public, and say what
+to upgrade to. Do not describe exploit details before a fixed version is
+available; see [security documentation](security-documentation.md).
+
+**Distribution: where do notes appear?** In the repository changelog, the GitHub
+release, the documentation site and any feed, all generated from one source.
+Copying notes by hand into four places is the classic
+[single-sourcing](single-sourcing.md) failure, and the copies disagree within a
+release or two.
+
+**Continuous delivery: what if there are no versions?** Use dated entries,
+published at a regular cadence, with the same categories. Breaking changes still
+need advance notice and an instruction, and for a hosted service that means
+announcing a date, since readers cannot choose not to upgrade.
+
+**Corrections: what if the notes were wrong?** Fix them in place and add a dated
+correction line saying what changed. Silent edits to published notes undermine
+the one property readers rely on, which is that the record is the record. If the
+error was a missing breaking change, announce the correction where the release
+was announced.
+
+**Docs links: how do notes connect to the documentation?** Every new or changed
+feature links to its updated docs page, and the release readiness gate checks
+that those pages exist in the version being released. Notes that describe a
+feature the docs do not yet cover send readers to search for something that is
+not there.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the reader's question. "Someone upgrading
@@ -268,6 +382,25 @@ added since 0.1.0 is named under `Added`, which is the change a returning
 reader most needs to find. In your own releases, the sign is that upgrade
 questions after a release are about edge cases, not about changes the notes
 never mentioned.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Olivier Lacan,
+  version 1.1.0, 2019. Short and opinionated; the section on why commit logs
+  make bad changelogs is the argument behind this page.
+- [towncrier](https://towncrier.readthedocs.io/en/stable/), Towncrier
+  contributors, documentation for version 26.9.0, undated. The news-fragment
+  approach: one small file per change, combined into release notes, with no
+  shared file to conflict over.
+- [Release Please](https://github.com/googleapis/release-please), googleapis on
+  GitHub, undated. The commit-driven approach: release pull requests built from
+  Conventional Commits that update the changelog and version and create the
+  release.
+- [Changesets](https://github.com/changesets/changesets), the changesets
+  organization on GitHub, undated. Versioning and changelogs for monorepos,
+  where each change declares how it should be released.
 
 ## Related
 

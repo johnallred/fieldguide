@@ -30,6 +30,67 @@ The thing most people get wrong, including experienced writers, is where
 reStructuredText ends and [Sphinx](sphinx.md) begins. The golden path draws the
 line precisely.
 
+## Overview
+
+In the early 2000s, Python had no agreed way to mark up a docstring, so every
+tool that tried to turn docstrings into documentation invented its own.
+reStructuredText was the answer: a plain-text format that reads naturally in
+source, parses without ambiguity and can be extended. It is the format Python's
+own documentation grew up on, and it remains the default markup of
+[Sphinx](sphinx.md).
+
+**It is a deliberate revision of earlier formats.** The Docutils project
+describes it as a reworking of StructuredText and Setext, two lightweight
+markups that came before it. PEP 287, written by David Goodger in 2002, proposed
+it as a standard for docstrings and PEPs. Its rationale named the failings of
+the earlier formats: incomplete syntax, surprising results, buggy parsers and no
+way to escape markup. reStructuredText fixed those and added an extension
+mechanism.
+
+**That extension mechanism is the heart of the language.** A directive is an
+explicit block, written with two dots and a name, that takes arguments, options
+and a body. A role is the inline equivalent, written as a name in colons before
+backquoted text. Docutils ships a modest set of both, including admonitions,
+images, includes and tables of contents. Any tool built on Docutils can register
+more, and that is exactly what Sphinx does.
+
+**The language and the tool are different things, and the golden path measures
+the line.** Docutils is the reference implementation and turns a single file
+into HTML, LaTeX or other formats. Sphinx builds a whole project on top of it
+and adds the parts people think of as RST: cross-references between documents,
+the `toctree` that defines the page tree, code highlighting options, version
+annotations and domains that give Python, C++ and JavaScript symbols their own
+namespaces. A file that uses those parts is a Sphinx file written in
+reStructuredText.
+
+**The payoff is checked structure.** A typed cross-reference names a symbol
+rather than a URL, so the build knows when its target disappears. Substitutions
+and includes give [single-sourcing](single-sourcing.md) without a plugin. Field
+lists and directives carry metadata that tools can read. For [generated API
+reference](api-reference-generation.md) in Python, this is why Sphinx and
+reStructuredText have stayed the default for two decades.
+
+**Against the alternatives, it is the capable, unfamiliar choice.**
+[Markdown](markdown.md) is what contributors already know, but its extensions
+differ per tool and it has no native directive model. AsciiDoc, covered on the
+[Antora](antora.md) page, has similar power with a different syntax and a
+smaller Python presence. MyST, a Markdown flavor from the Executable Book
+Project, keeps Sphinx's roles and directives in Markdown syntax, which takes
+away most of the reason to choose reStructuredText for new pages.
+
+**Its limits are about people more than capability.** Inline markup has rules
+about spacing and punctuation that surprise writers, indentation is significant,
+and errors can be rendered into the page without failing the build, as step 3
+shows. Editors, linters and AI tools handle it less well than Markdown. A new
+contributor usually needs a primer before a first edit.
+
+**For documentation work, the important skill is reading an existing corpus.**
+You will rarely start a reStructuredText project, but Python, scientific and
+infrastructure projects are full of them. Knowing which constructs are the
+language and which are Sphinx tells you how hard a migration would be, what
+would be lost, and whether adding MyST alongside the existing files is the
+cheaper path. That judgment is worth more than fluency in the syntax.
+
 ## How this applies to your role
 
 Documentation estates are often "Markdown/RST", and the reason is almost
@@ -211,6 +272,63 @@ migration discussion than an opinion about which syntax is nicer. It lets a Sphi
 accept Markdown without giving up the capability that made Sphinx worth using,
 so the migration question stops being all-or-nothing.
 
+## Building it for real
+
+The golden path runs one file through two tools. A real reStructuredText corpus
+has hundreds of files, contributors who learned Markdown first, a build that
+must not publish errors and, usually, a debate about migrating. These are the
+questions a team has to answer, with the answer this guide would give.
+
+**Build strictness: what should fail CI?** Every warning. Build with Sphinx's
+warnings-as-errors flag and nitpicky mode, and fix the backlog once rather than
+allowing a baseline. Add a check that the built HTML contains no
+`system-message` blocks, because that is the failure the golden path shows
+docutils publishing silently. Put both in [documentation
+CI](documentation-ci.md).
+
+**New content: Markdown or reStructuredText?** For a Sphinx project, let
+contributors write new pages in MyST Markdown and keep existing reStructuredText
+as it is. Both feed the same build, cross-references and domains. Do not mix
+formats within one page, and say in the [style guide](style-guide.md) which
+format a new page uses.
+
+**Migration: when should you convert the corpus?** Rarely, and never wholesale
+through a generic converter. If the motivation is contributor friction, MyST
+answers it without conversion. If the motivation is leaving Sphinx, classify
+every directive and role first, as the reference table does, and plan a
+replacement for each before converting anything; treat it as a [content
+migration](content-migration.md).
+
+**Contributors: how do you lower the friction?** Give them a short page of the
+constructs your project uses, with copyable examples, and editor support for
+live preview. Lint in CI so mistakes surface as a line number rather than a
+broken page. Most friction comes from a few rules, such as inline markup needing
+surrounding whitespace, so name them.
+
+**Cross-references: how do you keep them healthy?** Use labels and typed roles
+for every internal reference, never hand-written URLs to your own pages. With
+nitpicky mode on, a moved symbol fails the build. For external links, run a
+scheduled [link check](link-checking.md), because Sphinx's own link checker is
+slow enough that it rarely belongs on every pull request.
+
+**Docstrings: who owns the API reference?** The engineers who write the code,
+with a docs reviewer on changes to public APIs. Agree on one docstring style,
+document it, and lint it. Treat the generated pages as the product of code
+review, not as something writers polish after the fact; see [generated API
+reference](api-reference-generation.md).
+
+**Machine readers: what do search and AI tools get?** The built HTML or a text
+build, not the source. Raw reStructuredText contains directives, roles and
+substitutions that a [chunking](chunking.md) pipeline will not resolve. Sphinx
+can produce plain text output, which is a cleaner input for a [RAG](rag.md)
+index than scraped HTML.
+
+**Tooling versions: what changes break the build?** Docutils and Sphinx upgrades
+both can, along with theme and extension updates. Pin all of them in a lock file
+and upgrade on a branch with a [preview deployment](preview-deployments.md).
+Read the Sphinx changelog for deprecations before a major upgrade, because
+warnings-as-errors turns each one into a failure.
+
 ## Explaining it to your team
 
 **Lead with the boundary.** "Most of what people call RST is Sphinx. The
@@ -255,6 +373,27 @@ page counts it among the concepts declined, because adopting it here would be
 for show. What travels instead is the boundary
 itself: knowing that `:ref:` and `versionadded` are Sphinx rather than
 reStructuredText is a small thing that saves a migration from a wrong estimate.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [PEP 287: reStructuredText Docstring
+  Format](https://peps.python.org/pep-0287/), David Goodger, Python Enhancement
+  Proposals, 2002. The proposal that made reStructuredText a Python standard.
+  Read the rationale for why earlier plain-text formats were not good enough.
+- [Markup Syntax and Parser Component of
+  Docutils](https://docutils.sourceforge.io/rst.html), Docutils project, 2025.
+  The home page for reStructuredText within Docutils, the reference
+  implementation, with links to the primer, quick reference and cheat sheet.
+- [reStructuredText
+  Primer](https://www.sphinx-doc.org/en/master/usage/restructuredtext/basics.html),
+  Sphinx developers, Sphinx 9.3 documentation, undated. The language as Sphinx
+  teaches it, with notes on where Sphinx changes or extends Docutils behavior.
+- [Overview](https://myst-parser.readthedocs.io/en/latest/), MyST Parser
+  documentation, Executable Book Project, version 5.2, 2026. The Markdown flavor
+  that brings Sphinx roles and directives to Markdown, and the usual alternative
+  to converting a corpus.
 
 ## Related
 

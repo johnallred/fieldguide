@@ -491,7 +491,7 @@ corrections, and one from a bad interview comes back rewritten.
 | A page the expert approved with few edits | The interview captured the right things |
 | A documented failure mode nobody had written | You got tacit knowledge, not a restatement |
 | A second interview that was shorter | You learned what to ask |
-| An expert who volunteers things afterwards | The hardest signal to fake |
+| An expert who volunteers things afterward | The hardest signal to fake |
 | A question you stopped asking, and why | The questions improve or they are a script |
 
 **Why it does not commit to a repository.** The page commits; the interview does

@@ -18,11 +18,70 @@ tags: [edu, supporting]
 The part of this job that happens in other people's meetings. Advocacy in the
 sense this page means is not conference talks and not evangelism: it is
 arranging that documentation is produced as part of shipping, by the people who
-built the thing, rather than reconstructed afterwards by someone who did not.
+built the thing, rather than reconstructed afterward by someone who did not.
 The cheapest win is usually [API reference generated from source](api-reference-generation.md), because it ships with the code without anyone having to remember it.
 
 The operative phrase is **ships with**. Everything else in the sentence
 describes who you have to work with to make that true.
+
+## Overview
+
+Every product team eventually discovers that its documentation describes an
+older product. Features ship on the engineering schedule, documentation follows
+on the writers' schedule, and the gap between the two is where readers get lost.
+Developer advocacy, in the sense this page uses, is the work of closing that gap
+by changing who writes what and when, so that documentation becomes part of
+shipping rather than a follow-up task.
+
+**The word "advocacy" usually means something else.** In most companies a
+developer advocate gives talks, writes blog posts and represents developers to
+the product team. This page borrows the word for the internal half of that job:
+advocating, inside the company, for the reader who will meet the feature next
+month. The external half has its own concept, [publishing in
+public](publishing-in-public.md). The two share a skill, which is persuading
+engineers and product managers to change how they work without having authority
+over them.
+
+**The approach grew out of docs-as-code and engineering practice.** Write the
+Docs describes [docs as code](docs-as-code.md) as documentation that uses the
+same tools and workflows as software, with writers embedded in product teams and
+developers often producing the first draft. Google's *Software Engineering at
+Google* makes the same argument from the engineering side: there will never be
+enough technical writers, so documentation has to fit inside the workflows
+engineers already use, with owners, review and freshness dates. The Scrum Guide
+supplies the last piece, the *definition of done*: work that does not meet it is
+not part of the increment. Put together, documentation becomes a condition of
+done, enforced where the tests are.
+
+**The mechanism has three parts.** The first is a division of authorship: the
+engineer who built a capability writes what it does and the first example,
+reference detail is generated from source, and the docs role writes what needs
+comparison across features. The second is a gate that checks, in [documentation
+CI](documentation-ci.md), that each capability is named where readers look and
+has a tested example. The third is the relationship work that gets the gate
+accepted, which the golden path shows is mostly about not crying wolf.
+
+**The main alternative is a central queue, and it fails predictably.** A docs
+team that writes everything becomes a backlog measured on throughput against an
+inflow it does not control. Hiring more writers moves the backlog without
+removing it. Embedding a writer in each product team helps, but still leaves a
+transcription step between the engineer's knowledge and the page. Gating without
+a division of labor is the opposite failure: engineers get a red build and no
+idea what good looks like.
+
+**The limits are real.** A gate can check that a capability is named and that
+its example runs. It cannot check that the page explains when to use the
+capability, which still needs a person who sees across features. Gates also
+decay: a check that flags working documentation will be disabled, and one that
+nobody owns will be ignored. The [release readiness](release-readiness.md)
+checklist is where the human items live.
+
+**For documentation teams this is the scaling decision.** It is the difference
+between a team that writes the docs and a team that makes sure the docs get
+written, tested and kept current. The second team is smaller relative to the
+product, spends its time on the content only it can write, and can show that new
+capabilities arrive documented. Working well with
+[engineers](working-with-engineers.md) is the daily practice behind it.
 
 ## How this applies to your role
 
@@ -247,6 +306,58 @@ thinner.
 | Reviewing every pull request for docs | Does not scale; gate it |
 | Persuasion | Mechanism outlives persuasion |
 
+## Building it for real
+
+The golden path builds a docs gate against one package with one author who
+agrees with the gate. A real rollout meets many repositories, teams with their
+own priorities, legacy features with no docs, and a release calendar nobody will
+pause for documentation. These are the questions to answer, with the answer this
+guide would give.
+
+**Rollout: do you gate every team at once?** No. Start with one willing team,
+run the gate in report-only mode for a few weeks, fix its false positives, then
+make it blocking for that team. Use their results to recruit the next team. A
+gate imposed on everyone at once meets every edge case at the same moment and
+gets an exemption list on day one.
+
+**Legacy: what about capabilities that shipped before the gate?** Baseline them.
+Record the current gaps in a checked-in allowlist so the gate blocks only new
+gaps, and give the allowlist an owner and a burn-down target. Requiring the
+whole backlog before anyone can merge guarantees the gate is turned off.
+
+**Escape hatch: who can bypass the gate?** Anyone, with a reason that is
+recorded. A labeled override in the pull request, reported weekly, keeps urgent
+fixes moving and shows where the gate is wrong. If one team overrides
+constantly, either the gate's granularity is wrong for them or the conversation
+is overdue; both are worth knowing.
+
+**Authorship: what if engineers will not write?** Make the first draft small and
+specific: what it does, one example that runs, in a template next to the code.
+Most resistance is to blank pages and style debates, not to writing three
+sentences. The docs role edits; it does not rewrite. [Templates and
+scaffolding](templates-scaffolding.md) carry most of this.
+
+**Review: who reviews engineer-written docs?** The docs role reviews for the
+reader, a peer engineer reviews for accuracy, in the same pull request as the
+code. Separate docs review after merge recreates the queue. [Docs
+review](docs-review.md) covers how to keep that review fast.
+
+**Product and release partners: how do docs get into the plan?** Put
+documentation items in the feature's definition of done at planning time, with
+an owner, the way the reference table lists them. Ask product managers for the
+"when to use it" framing before build starts; it is usually the same text as the
+feature's pitch.
+
+**Measurement: how do you show the partnership works?** Track the share of
+shipped capabilities that arrived with a named page and a tested example on
+release day, and the age of the allowlist. Those two numbers show the change in
+practice. Page views and satisfaction scores do not.
+
+**Ownership after launch: who keeps the docs current?** The team that owns the
+code owns its docs, recorded in a CODEOWNERS file or equivalent. The docs role
+owns shared artifacts such as [quickstarts](quickstarts.md) and navigation.
+[Freshness monitoring](freshness-monitoring.md) tells owners when to look again.
+
 ## Explaining it to your team
 
 **Lead with what "ships with" implies.** "A documentation team that writes
@@ -307,6 +418,22 @@ engineering team has been persuaded of anything, and the claims about how a
 proposal lands are reasoning from the gate's three wrong versions rather than
 from organizational experience. The [demonstrated](../demonstrated.md) page
 records that split.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Documentation](https://abseil.io/resources/swe-book/html/ch10.html), Tom
+  Manshreck, chapter 10 of *Software Engineering at Google*, published 2020. The
+  engineering case for treating documentation like code, with owners, review and
+  freshness dates, written for engineers rather than writers.
+- [Docs as code](https://www.writethedocs.org/guide/docs-as-code/), Write the
+  Docs, undated. The community's short definition of the workflow, including
+  developers writing first drafts and teams blocking merges that lack
+  documentation.
+- [The 2020 Scrum Guide](https://scrumguides.org/scrum-guide.html), Ken Schwaber
+  and Jeff Sutherland, November 2020. The source of the definition of done as a
+  commitment: work that does not meet it is not released.
 
 ## Related
 

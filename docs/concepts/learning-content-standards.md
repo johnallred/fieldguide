@@ -27,6 +27,70 @@ from inside the LMS and can send a grade back.
 They solve different problems, and most confusion about them comes from
 treating them as competing versions of one thing.
 
+## Overview
+
+Training content rarely lives where it is made. A course is authored in one
+tool, delivered through an LMS someone else runs, and reported on by a third
+system the author never sees. Learning content standards are the agreements that
+make that possible: how content is packaged, how it is launched, and how what
+the learner did comes back as data. For a documentation team building courses or
+labs, they decide whether a package imports cleanly, whether progress survives a
+closed browser and whether anyone can use the tracking data afterward.
+
+**SCORM came first and is still the common denominator.** The U.S. Department of
+Defense's ADL initiative created it around 2000, released SCORM 1.2 in 2001, and
+published SCORM 2004 4th Edition in 2009 as its last release. It defines a
+zipped package with a manifest and a JavaScript API between content and the LMS,
+with a fixed data model. Almost every LMS imports SCORM 1.2, which is why it
+remains the safe choice for a self-paced course going into a platform you do not
+control. Its limits come from the same design: the content must run inside the
+LMS's browser window, the data model is small and the data stays in the LMS.
+
+**xAPI separated tracking from the LMS.** Instead of a fixed data model inside a
+browser session, it records statements of the form actor, verb, object, sent to
+a Learning Record Store from anything: an app, a simulation, a lab environment.
+The ADL repository for the specification now points readers to version 2.0,
+maintained through IEEE. That freedom has a cost: xAPI says how to record
+activity, not how an LMS should launch content or decide completion, and two
+systems using different verbs for the same thing produce data that cannot be
+combined.
+
+**cmi5 put the LMS back in for launch, and kept xAPI for data.** It is a profile
+of xAPI that specifies how an LMS launches content, which verbs the content must
+send and how completion is decided through moveOn rules. ADL now recommends xAPI
+and cmi5 for new e-learning acquisitions. In practice, cmi5 is the modern answer
+for LMS-launched courses whose data you want to own, with less LMS support than
+SCORM so far.
+
+**LTI solves a different problem: launching a tool that lives elsewhere.**
+Instead of uploading content into the LMS, an LTI 1.3 launch sends the learner
+to an external tool through a signed OpenID Connect message, and the tool can
+return a grade through Assignment and Grade Services. This is the natural fit
+for hands-on labs, which run in their own environments and cannot be zipped. The
+IMS Global Learning Consortium, which published LTI 1.3, renamed itself 1EdTech
+in 2022; older specification pages still carry the first name.
+
+**Most confusion comes from treating these as versions of one thing.** SCORM and
+cmi5 package content for an LMS to launch. xAPI records activity anywhere. LTI
+launches a tool hosted elsewhere. A single program often uses more than one:
+SCORM courses for compliance training, an LTI-launched lab for practice, xAPI
+statements from the lab to an LRS for analytics. Choosing well means asking
+where the content runs and who needs the data, not which standard is newest.
+
+**The limits are in the platforms, not the specifications.** LMSs implement
+standards partially and differently, so a package that validates can still
+misbehave in one platform. Suspend data limits, resume behavior and score
+reporting are common places where implementations diverge. And no standard makes
+the tracked data meaningful; whether a passed score means a skill was learned is
+a question for [assessment](assessment.md), not for the packaging.
+
+**For documentation work, standards are a build target like any other.** A
+package is an artifact the pipeline produces, and its defects can be caught by a
+checker in [documentation CI](documentation-ci.md) before an upload fails in
+front of an [LMS administrator](lms-administration.md). The habit is the same
+one [code-sample validation](code-sample-validation.md) applies to samples:
+check what you ship against the rules of the system that will run it.
+
 ## How this applies to your role
 
 This matters because the course or lab you build is only useful if the platform can launch
@@ -222,6 +286,61 @@ Opened and checked on 2026-11-23:
 - [LTI 1.3 core specification](https://www.imsglobal.org/spec/lti/v1p3) and [Assignment and Grade Services 2.0](https://www.imsglobal.org/spec/lti-ags/v2p0), 1EdTech.
 - Rustici Software, [SCORM run-time reference](https://scorm.com/scorm-explained/technical-scorm/run-time/run-time-reference/) and [SCORM glossary](https://scorm.com/scorm-explained/scorm-resources/glossary/).
 
+## Building it for real
+
+The golden path checks a few small, invented packages and messages against a
+handful of rules. Real delivery means many courses, several LMSs with different
+quirks, packages built by authoring tools you do not control, labs launched by
+LTI, and data someone wants in a report next quarter. These are the questions to
+answer, with the answer this guide would give.
+
+**Choosing: which standard should a new course use?** SCORM 1.2 if it must
+import into LMSs you do not control, cmi5 if you control the LMS and want the
+data, LTI 1.3 for labs and tools that run elsewhere. Do not pick SCORM 2004 for
+sequencing unless a customer requires it; its sequencing is the part LMSs
+implement least consistently.
+
+**Testing: how do you know a package works in a given LMS?** Validate it in CI
+against the specification rules, then import it into a test course in each
+target LMS and run it to completion, including closing and resuming. Keep a
+short per-LMS matrix of what passed. A specification checker finds defects; only
+the LMS finds its own quirks.
+
+**Authoring tools: what if the package comes from a tool you do not control?**
+Check its output the same way, on every export, because a tool update can change
+the package. Record the tool version with the package. When the tool produces a
+defect, fix it in the tool's settings rather than by editing the zip by hand, or
+the fix disappears on the next export.
+
+**xAPI vocabulary: who decides the verbs?** One owner for the organization's
+vocabulary, published as a list of verb and activity type IRIs with their
+meanings, and reuse of an existing published IRI where one fits. A new verb
+needs a reason. Without that discipline, the LRS fills with statements that
+cannot be compared, and the data never answers a question.
+
+**LTI security: what must the tool verify on every launch?** The signature on
+the launch token against the platform's published keys, the issuer, the
+audience, the deployment, the nonce and the expiry. Reject anything else. Treat
+the platform's registration details as configuration under change control, and
+rotate the tool's keys on a schedule.
+
+**Grades: what does the lab send back?** One score per line item, sent when the
+lab's own checks pass, with the lab's record of why. Keep the authoritative
+result in the lab and the LMS gradebook as a copy. Decide in advance what a
+retry does to a sent score, and write it in the lab for learners.
+
+**Versions: what happens to learners mid-course when a package changes?** Most
+LMSs treat a replaced package as new content, and learner progress can reset or
+mismatch. Version packages immutably, publish a new version for new enrollments,
+and let in-flight learners finish on the old one. [Lab
+publishing](lab-publishing.md) uses the same rule for labs.
+
+**Data ownership: where should tracking data end up?** In a store you control,
+not only in the LMS. With SCORM that means an export routine; with xAPI and cmi5
+it is the LRS. Agree on retention and personal data handling with the LMS owner
+first, because learning records are personal data and [docs
+analytics](docs-analytics.md) rules apply.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with what each one is for. "SCORM is a package an
@@ -270,6 +389,30 @@ from the specifications; it has not been run against a real LMS, LRS or LTI
 platform, so the [demonstrated](../demonstrated.md) page records the concept as
 partial. In your own work, the sign is that package imports and statement
 uploads stop failing in production because they fail in CI first.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Sharable Content Object Reference Model
+  (SCORM)](https://adlnet.gov/past-projects/scorm/), Advanced Distributed
+  Learning (ADL), undated. SCORM's history from 2000 to the 2004 4th Edition,
+  and ADL's current recommendation of xAPI and cmi5 for new work. The best short
+  account of where SCORM stands.
+- [xAPI-Spec](https://github.com/adlnet/xAPI-Spec), ADL on GitHub, undated. The
+  1.0.3 specification in full, with statement, agent and verb rules, and a
+  pointer to the current version 2.0. Read the data document before designing
+  statements.
+- [cmi5 Specification Profile for
+  xAPI](https://github.com/AICC/CMI-5_Spec_Current/blob/quartz/cmi5_spec.md),
+  AICC, Quartz 1st Edition, June 2016. How an LMS launches content, the verbs
+  content must send and the moveOn rules for completion. The specification
+  behind every rule in the cmi5 rows of the reference table.
+- [Learning Tools Interoperability Core Specification
+  1.3](https://www.imsglobal.org/spec/lti/v1p3), IMS Global Learning Consortium,
+  final release April 2019. The launch, message and security model for
+  connecting an LMS to an external tool. Read it with the Assignment and Grade
+  Services specification if your lab sends grades.
 
 ## Related
 

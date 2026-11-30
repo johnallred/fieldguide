@@ -34,6 +34,70 @@ runs, and services that every commercial region offers and a given isolated
 region may not. None of these fails where the lab was written. All of them
 fail on arrival somewhere else.
 
+## Overview
+
+Most lab authors never see an AWS region outside the commercial partition, and
+most of the regions they never see are the ones where training is hardest to
+deliver. Government, sovereign and classified customers run in partitions that
+are separate by design: separate accounts, separate ARNs, sometimes separate
+DNS, and in some cases no route to the public internet. A lab that works
+everywhere its author has tried can fail on its first step there. This concept
+is the practice of finding those failures before anyone ships the lab, and of
+being clear about which part of the lab system can follow it.
+
+**Partitions are the reason a lab cannot simply be copied.** A partition is a
+group of regions with its own ARN prefix and its own accounts; credentials and
+roles never cross between partitions. GovCloud (US) is the best known example:
+AWS describes it as isolated regions for sensitive U.S. government workloads,
+with administrative access limited to U.S. citizens. China has its own partition
+and endpoint suffix. AWS's SDK also lists isolated partitions with endpoint
+suffixes that are not under `amazonaws.com`, and AWS markets classified regions
+accredited for secret-level data. You will rarely get an account in the
+strictest of these, which is why this page works from documentation and scans
+rather than deployments.
+
+**The failures fall into three kinds, and each needs a different fix.**
+Literals, such as a partition prefix, an endpoint, a region or an account ID,
+have portable forms: CloudFormation's `AWS::Partition` and `AWS::URLSuffix`
+pseudo parameters, SDK endpoint resolution, and variables set once. Run-time
+downloads, such as `pip install` or `curl` during a lab, have no substitute and
+must move into the lab image or a mirror inside the target, which is the same
+discipline [reproducible environments](reproducible-environments.md) apply
+locally. Missing services are a design question: rewrite the step or do not
+publish there.
+
+**The lab and its tooling are separate portability problems.** A lab document
+and its template are text and can be made portable with modest effort. The
+harness that tests the lab nightly usually depends on hosted
+[CI](documentation-ci.md) runners, a public identity provider and packages
+fetched on every run, none of which may reach an isolated region. That is the
+most useful finding the golden path produces, and the one most often missed: a
+lab can be ready to publish somewhere it cannot yet be monitored, so its
+[ephemeral environment](ephemeral-environments.md) record would stop at the
+boundary.
+
+**The alternatives are porting by trial and building strict from the start.**
+Porting by trial means deploying, failing, fixing and repeating, with each round
+trip needing someone who has access to the target. Writing every lab to the
+strictest target costs effort on labs that will never leave a commercial region.
+The page's middle position, cheap rules enforced everywhere and expensive
+decisions deferred until a lab is requested elsewhere, is closer to how
+[multi-platform parity](multi-platform-parity.md) handles one product on several
+platforms.
+
+**The limits are evidence and access.** A scan finds patterns, not behavior. It
+cannot tell you that a service available in the target behaves differently
+there, that a feature ships later, or that a policy in the customer's account
+blocks a call. Service availability changes, so a target list is a snapshot with
+a date. And the final proof, a run inside the target partition, needs an account
+and often a person with clearance that a documentation team does not have.
+
+**For documentation work, the value is moving the cost earlier.** Rules like "no
+partition literals" and "no downloads at lab time" belong in the [lab
+publishing](lab-publishing.md) gate, where they cost a commercial lab nothing.
+They decide whether a later request to deliver in a new region takes an
+afternoon of reading a list or a month of failed deploys.
+
 ## How this applies to your role
 
 This matters because labs for isolated or government regions are written by people who
@@ -249,6 +313,58 @@ Opened and checked on 2026-11-23:
 - AWS, `botocore` 1.44.10, `botocore/data/partitions.json`: the partitions the SDK knows, with their DNS suffixes, including the isolated partitions in the table above.
 - coldlab at commit d38115f: `lab/sqs-retry/lab.md`, `infra/`, `bootstrap/oidc-role.yaml` and `.github/workflows/`, scanned with the drill and read.
 
+## Building it for real
+
+The golden path audits one invented lab against an invented service list and
+scans one real repository without deploying it. Doing this for a real target
+means a catalog of labs, a service list that changes, a customer whose account
+you cannot see and a harness that has to follow the lab or admit it cannot.
+These are the questions to answer, with the answer this guide would give.
+
+**Which rules belong in every lab: what should the gate enforce for labs that
+will never leave a commercial region?** Partition, endpoint and account
+literals, and run-time downloads. They are cheap to fix at authoring time and
+expensive to find later. Leave service availability out of the general gate,
+because it depends on a target nobody has named yet.
+
+**Service lists: where does availability come from, and how fresh is it?** From
+the provider's published list for the specific target region, saved with the
+date you read it, and rechecked before each delivery. Never infer availability
+from the partition, since regions within one partition differ. A missing service
+is a decision recorded in the lab's [metadata](metadata.md), not a comment in a
+ticket.
+
+**Dependencies: how does a lab get its packages with no route out?** Bake them
+into the lab image or workspace, pinned by version and hash, and test the lab
+with networking to public indexes blocked. If the target supplies a mirror,
+document which one and test against a copy of it. A lab that needs the internet
+to start is not ready for an isolated region.
+
+**Testing in the target: who runs the lab there, and how?** Someone with an
+account in the target partition, with a harness that runs on infrastructure
+inside it and an identity the target trusts. Until that exists, label the lab as
+scanned, not tested, in the target. Do not reuse a commercial-region health
+record as evidence for another partition.
+
+**Hand-off: what do you give the team that delivers it?** The audit output, the
+fixed lab, the list of services it needs, the dependency bundle with hashes, and
+a short runbook for a first dry run. Write the runbook for an instructor with
+access you do not have, using the habits in [workshops](workshops.md) and
+[release readiness](release-readiness.md).
+
+**Variants: one lab with branches or one lab per target?** One lab with
+variables, as long as the differences are values. Once a target needs a
+different step, because a service is missing or works differently, fork that lab
+into a variant with its own owner rather than adding conditionals the learner
+has to read. [Single-sourcing](single-sourcing.md) covers when shared content
+stops paying for itself.
+
+**Security review: what does the customer need to approve?** Assume the target's
+security team reviews every resource and permission the lab uses before a
+learner sees it. Ship a plain list of resources, managed policies and network
+access alongside the lab, and keep it generated from the template so it cannot
+drift; [security documentation](security-documentation.md) covers the format.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with step 5's result. "The lab is nearly portable:
@@ -298,6 +414,29 @@ and its output is the output quoted here. Nothing was deployed outside a
 commercial region, so the [demonstrated](../demonstrated.md) page records the
 concept as partial. In your own work, the sign is that a request to publish a
 lab in a new region starts with a list rather than a first failed deploy.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [What Is AWS GovCloud
+  (US)?](https://docs.aws.amazon.com/govcloud-us/latest/UserGuide/whatis.html),
+  AWS GovCloud (US) User Guide, Amazon Web Services, undated. Who GovCloud is
+  for, how it is isolated and which compliance regimes it addresses. Start here
+  before writing a lab for a government customer.
+- [Get AWS values using pseudo
+  parameters](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/pseudo-parameter-reference.html),
+  AWS CloudFormation User Guide, Amazon Web Services, undated. The reference for
+  `AWS::Partition`, `AWS::URLSuffix` and the other values that replace literals
+  in a template.
+- [partitions.json](https://github.com/boto/botocore/blob/develop/botocore/data/partitions.json),
+  botocore, AWS on GitHub, undated. The SDK's own data on partitions and their
+  DNS suffixes, including the isolated and sovereign ones. The most direct
+  answer to "which partitions exist?".
+- [AWS Secret Cloud](https://aws.amazon.com/federal/secret-cloud/), Amazon Web
+  Services, updated 2026. AWS's description of its classified region and who it
+  serves. Useful context for how far from a commercial account a lab may have to
+  travel.
 
 ## Related
 

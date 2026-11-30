@@ -476,8 +476,7 @@ Each source was opened and checked on 30 November 2026.
   developers. The official site: tutorial, usage guide, extension reference and
   changelog. The tutorial is the right first hour; the usage guide is where you
   live afterward.
--
-  [Configuration](https://www.sphinx-doc.org/en/master/usage/configuration.html),
+- [Configuration](https://www.sphinx-doc.org/en/master/usage/configuration.html),
   the Sphinx developers. Every `conf.py` setting, including `nitpicky`,
   `nitpick_ignore` and `suppress_warnings`, with the warning codes you need to
   adopt strict mode gradually.

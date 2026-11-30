@@ -458,12 +458,12 @@ history of predictions against outcomes.
 
 **What you need.** No special tooling. A model, a log, and several months. The
 instrument is a written prediction made *before* each delegated task, which is
-the part that cannot be reconstructed afterwards and the reason this cannot be
+the part that cannot be reconstructed afterward and the reason this cannot be
 demonstrated retrospectively.
 
 **What you would run.** Before handing any task to a model, write down one line:
 what you expect it to get right, what you expect to have to fix, and how you
-will check. Afterwards, record what actually happened. Thirty entries is enough
+will check. Afterward, record what actually happened. Thirty entries is enough
 to be interesting.
 
 ```
@@ -489,7 +489,7 @@ you cannot verify are the ones to refuse regardless of how capable the tool
 looks.
 
 **How you would know it had failed.** A log where you were right every time is
-a log written afterwards; genuine prediction produces surprises at a decent
+a log written afterward; genuine prediction produces surprises at a decent
 rate. A log with no refusals means the judgment is not being exercised, only
 the tool. And if every entry's check is "I read it and it looked fine", the
 exercise has recorded confidence rather than accuracy, which is the thing it

@@ -37,7 +37,7 @@ rule.
 itself.** The GPT-3 paper in 2020 showed that a large model could take on a new
 task from a description and a few examples, with no retraining. That made the
 prompt the main way to program a model, and a vocabulary grew around it quickly.
-A 2024 survey of the field catalogued 58 distinct prompting techniques. Most of
+A 2024 survey of the field cataloged 58 distinct prompting techniques. Most of
 them are variations on a few ideas: say what you want precisely, show examples,
 give the model room to reason, and structure the output.
 

@@ -27,6 +27,67 @@ Publishing is nearly free once a build exists. Previews are where the real
 decisions are, and most of them are about permissions and [search engines](seo-for-docs.md)
 rather than about building.
 
+## Overview
+
+Docs-as-code moved documentation into pull requests, and with it came an old
+problem in a new place. A reviewer looking at a Markdown diff sees changed
+lines, not a page. They cannot see a broken table, a misplaced image, a sidebar
+that lost an entry or a sentence that reads badly in context. Preview
+deployments fix that by building every pull request into a real site at its own
+URL, so review happens on the thing readers will see.
+
+**The pattern is standard on hosting built for front-end teams.** Documentation
+teams use it widely because their sites are static and cheap to build. Netlify,
+for example, builds a deploy preview whenever a pull request is opened against a
+connected repository and gives it a URL named after the pull request number. The
+same pattern now exists on most static hosts and can be built by hand in CI.
+
+**A preview system has four parts.** A build that runs on every pull request,
+the same build production uses. Somewhere to host the output at a predictable
+URL. A way to tell reviewers the URL, usually a bot comment or a status check on
+the pull request. And cleanup, so that previews of closed pull requests stop
+being served. Publishing to production is the same pipeline run on the default
+branch, with a different destination and stricter permissions.
+
+**Most of the real decisions are about trust, not building.** A preview builds
+code that a contributor wrote, and on a public repository that contributor may
+be a stranger. CI systems withhold secrets from fork pull requests for that
+reason. GitHub's security lab has described how the obvious workaround, a
+privileged trigger that checks out the fork, hands an attacker the repository's
+credentials. The safe design, covered in the reference table, separates an
+unprivileged build from a privileged publish.
+
+**The other decisions are about who can see a preview.** An unapproved draft on
+a public URL can be indexed and quoted as if it were official. Google's guidance
+is that a `noindex` rule, as a meta tag or response header, keeps a page out of
+results only if crawlers are allowed to fetch it, which is why the golden path
+uses a tag rather than `robots.txt`. Some hosts add a `noindex` header to
+previews by default, and Netlify's documentation still recommends password
+protection for anything sensitive.
+
+**Previews are one option among several.** Building locally works for authors
+but not for reviewers who do not run the toolchain. Uploading the built site as
+a CI artifact needs no hosting but makes reviewers download a zip. A shared
+staging site shows the combined state of many changes, which is useful before a
+release and useless for reviewing one pull request. A per-pull-request preview
+is the only option that gives each reviewer a link to exactly the change under
+review.
+
+**Its limits are cost and drift.** Each preview is a build and some storage, and
+large sites with many open pull requests pay for both. A preview that is
+configured differently from production, with another base URL, analytics or
+search index, can hide problems that appear only after merge. And a preview
+shows one change in isolation, so conflicts between two approved changes still
+surface on the default branch.
+
+**For documentation work, previews are a review tool first.** They are what make
+review by product managers, support staff and subject-matter experts real, and
+they are how a writer checks layout and navigation without a local build. They
+also feed other checks: [link checking](link-checking.md), accessibility audits
+and visual comparisons all work better against a deployed site than against
+source. See [docs review](docs-review.md) and [documentation
+CI](documentation-ci.md) for where they fit.
+
 ## How this applies to your role
 
 Publishing is part of the pipeline. The reason it belongs in a
@@ -253,6 +314,67 @@ GitHub Pages hosts one site per repository and adding a real preview means
 adding a second host. That is recorded as a partial demonstration rather than
 written up as a complete one, which is the honest state.
 
+## Building it for real
+
+The golden path builds one preview of a two-page site and fixes its indexing. A
+real preview system serves many contributors at once, some of them outside the
+organization, on a host that costs money and a site that may be large. These are
+the questions a team has to answer, with the answer this guide would give.
+
+**Forks: how do you preview a contributor's pull request safely?** Build in an
+unprivileged `pull_request` workflow with no secrets and upload the output as an
+artifact. Publish it from a separate `workflow_run` workflow that never executes
+contributor code and treats the artifact's contents as untrusted. If you cannot
+build that, use a host that sandboxes fork previews itself, or fall back to
+artifacts with no URL.
+
+**Credentials: what can the deploy job touch?** Only the preview destination.
+Use a separate token or role for previews that cannot write to production, set
+the workflow's default permissions to read-only, and raise them per job. Pin
+third-party actions to a commit SHA, as GitHub's own guidance recommends; see
+[GitHub Actions](github-actions.md).
+
+**Visibility: who may see a preview?** For a public product, anyone with the
+link, with `noindex` on every page and a response header if the host supports
+it. For anything unreleased or internal, put previews behind the host's password
+protection or single sign-on. Never rely on an obscure URL to keep a draft
+private.
+
+**Lifecycle: when does a preview disappear?** When its pull request closes, by
+an automated job, with a scheduled sweep as a backstop for missed events. Keep a
+short retention period for artifacts too. A preview that outlives its pull
+request is an unapproved page with no owner; see [content
+retirement](content-retirement.md).
+
+**Parity: how close to production is the preview?** As close as the build
+allows: the same generator version, configuration and plugins, differing only in
+base URL, `noindex` and analytics. Use a preview-only configuration file that
+inherits from production, as the golden path does, so the differences are listed
+in one place and reviewed.
+
+**Machine consumers: should previews feed search and AI indexes?** No. Point
+site search, [RAG](rag.md) ingestion and [llms.txt](llms-txt.md) generation at
+production only, and exclude preview hosts explicitly. An index that ingests
+drafts will answer from text nobody approved.
+
+**Scale: what happens when the site gets large?** Build time and storage become
+the cost. Cache dependencies and generator caches between runs, and for
+versioned or translated sites build only the version or locale a pull request
+touches. Make the full build a merge-time job; see [versioning](versioning.md)
+and [localization](localization.md).
+
+**Review: how do reviewers find what changed?** Put the preview link in a pull
+request comment that lists the changed pages, each linked directly. A reviewer
+given the site home page will not find the edited paragraph. Where you can, add
+a visual diff of the changed pages; it catches layout changes that text review
+misses.
+
+**Failure: what if the preview does not build?** Then the pull request is not
+reviewable, and the check should block merge. Make the failure message point at
+the file and line, and keep the preview step after the fast checks in
+[documentation CI](documentation-ci.md), so most errors surface before the slow
+build.
+
 ## Explaining it to your team
 
 **Lead with review, not deployment.** "Previews are how review by
@@ -299,6 +421,30 @@ is none.
 **How to tell it is working.** A publish job that is gated
 on the default branch and scoped with `permissions:`, and an answer to the fork
 question that does not involve `pull_request_target` checking out the head.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Keeping your GitHub Actions and workflows secure Part 1: Preventing pwn
+  requests](https://securitylab.github.com/resources/github-actions-preventing-pwn-requests/),
+  Jaroslav Lobačevski, GitHub Security Lab, 2021. The original explanation of
+  why a privileged trigger that checks out a fork is dangerous, and the
+  two-workflow pattern that replaces it.
+- [Secure use
+  reference](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions),
+  GitHub Docs, undated. GitHub's current guidance on token permissions, risky
+  triggers, untrusted input and pinning actions. The checklist to review a
+  preview workflow against.
+- [Block Search indexing with
+  noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing),
+  Google Search Central, updated December 2025. How the meta tag and the
+  response header work, and why blocking a page in `robots.txt` stops a crawler
+  from seeing `noindex`.
+- [Deploy Previews](https://docs.netlify.com/site-deploys/deploy-previews/),
+  Netlify, updated November 2026. A purpose-built preview service described end
+  to end, including its default `noindex` header and its advice to
+  password-protect sensitive previews.
 
 ## Related
 

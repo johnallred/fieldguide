@@ -28,6 +28,73 @@ The question this concept answers is what to write once and what to write per
 platform, and how to know that every claim about a platform has been checked
 on that platform.
 
+## Overview
+
+Many products are now reached through more than one front door. A developer can
+call the vendor's own API, or reach the same capability through a cloud
+marketplace that hosts it under its own identity system, names and limits. The
+capability is the same; almost everything a tutorial touches is not.
+Multi-platform parity is the practice of documenting such a product so that each
+reader learns what is true on their route, and so that every claim about a
+platform has been checked on that platform.
+
+**The problem is not new, but its shape is.** Technical writers have long
+documented one product across operating systems, editions and hardware variants.
+Structured authoring standards such as DITA formalized this as conditional
+processing, or profiling: content is tagged by platform, audience or product,
+and a build filters or flags it for each output. What changed with cloud
+distribution is that the differences are no longer cosmetic. Authentication,
+resource identifiers, regions, request formats, quotas, billing and the set of
+available features can all differ, and some features are simply absent on some
+routes.
+
+**The core decision is what to write once and what to write per platform.**
+Concepts, explanations and most of a tutorial's reasoning are shared.
+Authentication, identifiers, endpoints and limits are per platform. Between
+those lie the features that exist on some routes and not others, which need a
+visible delta on every page that covers them.
+[Single-sourcing](single-sourcing.md) supplies the mechanism for shared text;
+this page is about where single-sourcing stops paying and separate content
+starts.
+
+**There are four common mechanisms, each with a fit.** *Build-time conditions*,
+such as the [Sphinx](sphinx.md) `only` directive or DITA profiling, produce a
+separate site per platform and suit large, stable differences. *Linked tabs*,
+such as those in Material for [MkDocs](mkdocs.md), keep one page with
+per-platform panels and remember the reader's choice across the site, which
+suits short deltas. *Separate pages* per platform, linked to shared concept
+pages, suit cases where the differences outweigh the shared text. A *capability
+matrix* lets readers compare routes before they choose. Mature documentation
+sets use all four.
+
+**The part that makes parity real is verification.** A matrix of what each
+platform supports is only useful if it is the single source the pages and checks
+read from, and a sample's claim to work on a platform is only true if it has
+passed there. That makes this concept a sibling of [code sample
+validation](code-sample-validation.md): the same samples, run on more than one
+route, with the results recorded against the matrix.
+
+**The alternatives are cheaper and fail predictably.** Writing for the
+first-party API and adding a note that other routes may differ is honest but
+leaves cloud readers to discover the differences through errors. Leaving
+platform documentation entirely to each cloud provider spreads the content
+across sites the product team does not control, and it goes stale on the
+provider's schedule. Both shift cost from the documentation team to support.
+
+**The limits are cost and direction.** Running every sample on every platform
+needs credentials, accounts and budget on each cloud. Differences usually run
+one way: the first-party route gets features first and platforms catch up later.
+So most deltas describe something missing, and each one goes stale the day the
+platform adds it. Parity deltas need [freshness
+monitoring](freshness-monitoring.md) like any other claim.
+
+**For a documentation team, parity is an audience problem as much as a technical
+one.** Readers on a cloud platform follow the same pages exactly and file the
+same tickets when they fail. Treating each route as an audience, with its own
+verified path through the content, is the same discipline that [partner
+documentation](partner-documentation.md) and [versioning](versioning.md) apply
+along other axes.
+
 ## How this applies to your role
 
 This matters because the reader on a cloud platform reads the same page as everyone else
@@ -240,6 +307,66 @@ Opened and checked on 2026-11-23:
 [Sphinx directives: `only`](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html);
 [Material for MkDocs: content tabs](https://squidfunk.github.io/mkdocs-material/reference/content-tabs/).
 
+## Building it for real
+
+The golden path checks invented platforms against an invented matrix, with no
+real accounts and no cloud bills. Real parity work involves several clouds with
+their own release schedules, credentials that expire, features that arrive
+without notice, and readers who never say which route they are on. These are the
+questions that come up, with the answer this guide would give.
+
+**Source of truth: where does the capability matrix live, and who updates it?**
+In the documentation repository, as data, with one owner per platform. Populate
+it from each platform's own documentation and from your own test runs, never
+from memory. Generate the published comparison table and the per-page deltas
+from that file, so pages and table cannot disagree.
+
+**Change detection: how do you find out a platform added or removed a feature?**
+Watch each platform's release notes and changelog on a schedule, and run the
+per-platform sample suite nightly, not only on documentation changes. A sample
+that starts passing where the matrix says unsupported is the cheapest signal
+that a delta has gone stale. [Release notes](release-notes.md) on your own side
+should name the platforms each new feature reaches.
+
+**Test accounts: how do you run samples on every platform without leaking
+credentials?** Use a dedicated test account per cloud, authenticated from CI
+through each provider's short-lived federation, such as OIDC, rather than stored
+keys. Cap spending on each account and run only the samples that touch platform
+differences on every change, with the full suite nightly. [Security
+documentation](security-documentation.md) covers why samples must model the same
+practice.
+
+**Structure: when should a delta become a separate page?** When the per-platform
+text in a section exceeds the shared text, or when a platform needs steps rather
+than a note. Tabs work for a different identifier or an extra flag. A different
+authentication flow or a missing feature with a workaround deserves its own
+page, linked from the shared one.
+
+**Reader routing: how does a reader see the content for their platform?** Ask
+once and remember it. Linked tabs or a platform selector that persists across
+pages serve most readers; search results and AI answers need the platform in
+[metadata](metadata.md) so they can filter. Never make the first-party route the
+silent default on a page that platform readers also land on.
+
+**AI answers: how do assistants avoid mixing platforms?** Tag every chunk with
+the platforms it applies to and filter on the reader's platform at retrieval.
+Shared text gets every platform tag; deltas get only their own. An assistant
+that merges a first-party code sample with a cloud platform's authentication
+produces exactly the error this page exists to prevent. [RAG](rag.md) covers the
+metadata filtering.
+
+**Ownership: who owns a platform's documentation when the platform team is a
+partner?** Your team owns everything on your site, including the deltas. Link to
+the platform's own documentation for its console, billing and identity setup,
+and do not copy it. Agree with each platform's partner team on a channel for
+advance notice of changes, and record the contact beside the matrix.
+
+**Prioritization: which platforms and features get full parity first?** The ones
+most readers arrive on, measured from analytics and support tickets, for the
+features they use most. Full parity across every route is rarely affordable. A
+matrix that states which combinations are verified and which are not is better
+than an implied promise that everything works everywhere.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the reader who follows the page exactly. "A
@@ -289,6 +416,30 @@ invented and nothing calls a real cloud, so the
 [demonstrated](../demonstrated.md) page records the concept as partial. In your
 own docs, the sign is that support tickets from cloud-platform users stop
 saying the documentation does not work for them.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Claude on Amazon Bedrock
+  (bedrock-runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy),
+  Anthropic, Claude Platform Docs, undated. A real per-platform page that shows
+  the full range of differences: cloud credentials, different model identifiers,
+  regional endpoints, and a long list of features not available on that route.
+- [Conditional processing
+  (profiling)](https://docs.oasis-open.org/dita/dita/v1.3/os/part1-base/archSpec/base/condproc.html),
+  OASIS, DITA 1.3 specification, 2015. The structured authoring standard's model
+  for filtering and flagging content by platform, product and audience at build
+  time, a useful vocabulary even for teams that never use DITA.
+- [Directives](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html),
+  the Sphinx developers, Sphinx documentation, undated. The `only` directive and
+  its tag expressions, with the important limit that it controls content but not
+  sections or labels.
+- [Content
+  tabs](https://squidfunk.github.io/mkdocs-material/reference/content-tabs/),
+  Martin Donath, Material for MkDocs, undated. How linked tabs carry a reader's
+  platform choice across every page on the site, the lighter alternative to
+  separate builds.
 
 ## Related
 

@@ -28,6 +28,68 @@ copy-pasted code in any organization. A sample is read as a recommendation, so
 an insecure sample propagates the insecurity into every project that follows
 the [quickstart](quickstarts.md).
 
+## Overview
+
+Documentation teaches patterns, and readers copy them. A code sample on an
+official page is read as the vendor's recommendation, pasted into a project, and
+then copied again from that project into the next one. When the sample disables
+certificate checks, embeds a credential or pipes a download into a root shell,
+the documentation has taught an insecure habit at scale. Security documentation,
+as this page uses the term, is the practice of encoding the security rules that
+samples and instructions must follow into checks that run, so that the
+documentation cannot quietly teach the wrong thing.
+
+**The evidence that copied code carries its flaws is strong.** A 2017 study by
+Fischer and colleagues found security-related snippets from Stack Overflow in
+about 15 percent of the 1.3 million Android apps it examined, and almost all of
+those apps contained at least one insecure snippet. Official documentation
+carries more authority than a forum answer, so the same mechanism applies with
+more force. The cost of an insecure sample is not one bad line; it is every
+project that followed the page while it was live.
+
+**The approach borrows from two traditions.** From application security it takes
+the idea of scanning: secret scanners, static analysis rules and pre-commit
+hooks that refuse known-bad patterns before they merge. From [docs as
+code](docs-as-code.md) it takes the idea that a standard written as prose
+drifts, while a standard written as a check holds. The result is a [custom
+linter](custom-linters.md) for documentation samples,
+[templates](templates-scaffolding.md) that produce secure patterns by default,
+and a [guided workflow](guided-workflows.md) that routes what a rule cannot
+judge to a named reviewer.
+
+**The work has three layers.** *Rules* catch known-bad patterns in samples:
+disabled TLS verification, credential-shaped literals, world-writable
+permissions, public storage ACLs, secrets in URLs. *Defaults* make the secure
+pattern the easy one, through templates, snippets and sample apps that already
+use environment variables, short-lived credentials and pinned versions. *Review*
+covers what no pattern can: whether the architecture a page recommends is sound,
+and whether a warning is placed where a reader will see it before the risky
+step.
+
+**The usual alternative is a security page for authors.** It lists good
+practices and asks writers to follow them. It fails for the same reason any
+unenforced [style guide](style-guide.md) rule fails: authors are busy, reviewers
+miss things, and nobody notices a violation until a customer or a researcher
+does. A security review of every page by the security team is the other
+alternative, and it does not scale past a small corpus.
+
+**The limits are worth stating exactly.** A pattern linter checks samples, not
+advice; a page can pass every rule while recommending an insecure design in
+prose. Rules written with the wrong case sensitivity or too narrow a pattern
+match nothing and report success, which is why each rule needs a fixture that
+must fail. And secure samples are longer than insecure ones, which puts this
+work in tension with [quickstarts](quickstarts.md) and [time to first
+success](time-to-first-success.md). This guide resolves that tension in favor of
+the secure sample.
+
+**For documentation teams, this is also how to work with a security team.**
+Security engineers can supply policy and findings; turning them into rules for
+the docs pipeline is documentation work. Every finding on a docs page, converted
+into a rule, prevents the whole class from returning. The same move applies to
+the other standards a docs team carries, such as [release
+readiness](release-readiness.md), and to the guardrails in [learner
+sandboxes](learner-sandbox-guardrails.md).
+
 ## How this applies to your role
 
 This matters because a documentation site is a distribution channel for patterns.
@@ -265,6 +327,66 @@ The third row is the one that compounds. A security finding on a single page is
 worth fixing once; converted into a rule it is worth fixing forever, and that
 conversion is the part of the work nobody else will do for you.
 
+## Building it for real
+
+The golden path runs one linter over one planted quickstart. A real corpus has
+samples in a dozen languages, generated snippets, screenshots of terminals, and
+pages owned by teams who did not ask for a gate. These are the questions that
+come up when the rules meet the whole site, with the answer this guide would
+give.
+
+**Rollout: how do you introduce a security gate on an existing corpus?**
+Baseline first, then block. Run the rules over the whole corpus, record existing
+findings in a baseline file, and fail the build only on new findings. Then burn
+the baseline down area by area, highest traffic first. A gate that fails every
+build on day one gets disabled by day two.
+
+**False positives: how do you allow a pattern that is genuinely needed?** With
+an inline suppression that names the rule and gives a reason, reviewed like
+code. Some pages must show an insecure pattern, such as a page explaining why
+`verify=False` is dangerous. Never suppress by file or by directory, and report
+the suppression count, because a rising count means the rule or the authors need
+attention.
+
+**Real secrets: what happens if a live credential appears in a sample?** Treat
+it as an incident, not a lint finding. Revoke and rotate the credential first,
+then remove it from the page, then check the repository history and any
+published builds and caches. Run a secret scanner, such as GitHub secret
+scanning, on the docs repository as well as the product code, because docs repos
+are rarely in scope by default.
+
+**Languages: how far can regular expressions go?** Far enough for the common
+shell, YAML and configuration patterns, which are most of what quickstarts
+contain. When a rule needs to understand code structure, such as a TLS option
+set in a client constructor, move that rule to a static analysis tool like
+Semgrep and run it on extracted samples. [Code sample
+validation](code-sample-validation.md) already extracts them for testing.
+
+**Generated content: do the rules apply to API reference and generated
+samples?** Yes, at the generator. Lint the templates and the OpenAPI examples
+that feed [API reference generation](api-reference-generation.md), and run the
+same rules on the generated output in CI. Fixing a generated page by hand fixes
+it until the next build.
+
+**Ownership: who maintains the rule list?** The documentation team owns the
+linter; the security team owns the policy it encodes. Review the rule list with
+security twice a year and after every security finding on a docs page. Each rule
+should name the policy clause or finding it came from, so a disputed rule can be
+traced to its reason.
+
+**AI and agents: does this change when assistants answer from the docs?** It
+raises the stakes. An assistant or [coding agent](coding-agents.md) reproduces a
+sample faithfully and at volume, without the hesitation a human reader might
+have. Lint anything that feeds retrieval or [agent-ready
+content](agent-ready-content.md), including llms.txt files, with the same rules
+as the published pages.
+
+**Coverage: how do you know the rules still catch what they claim?** Keep a
+fixture file per rule containing examples that must fail and examples that must
+pass, and run them in CI on every change to the linter. The golden path's
+case-sensitivity miss is the reason: a rule that matches nothing reports a clean
+corpus, and only a fixture shows the difference.
+
 ## Explaining it to your team
 
 **Lead with blast radius.** "Documentation samples are the most copy-pasted
@@ -317,6 +439,30 @@ fixture, not a policy applied to a real corpus. What travels is the honest
 account of the miss, which is the more useful half. Six problems planted, five
 found, and the sixth hidden by a case-sensitivity bug in the rule written to
 catch exactly that.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Stack Overflow Considered Harmful? The Impact of Copy&Paste on Android
+  Application Security](https://arxiv.org/abs/1710.03135), Felix Fischer,
+  Konstantin Böttinger, Huang Xiao, Christian Stransky, Yasemin Acar, Michael
+  Backes and Sascha Fahl, 2017. The large-scale evidence that insecure code
+  samples travel into production apps; read the abstract and introduction for
+  the argument this page rests on.
+- [Secrets Management Cheat
+  Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html),
+  OWASP, undated. The reference for what secure credential handling looks like,
+  including detecting secrets before commit and preferring short-lived
+  credentials, which is what samples should model.
+- [Secret
+  scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning),
+  GitHub Docs, undated. How a hosted secret scanner covers repository history,
+  issues and wikis, and how custom patterns extend it to an organization's own
+  token formats.
+- [Write rules](https://docs.semgrep.dev/writing-rules/overview), Semgrep,
+  undated. The starting point for rules that need more than a regular
+  expression, written as YAML patterns that understand code structure.
 
 ## Related
 

@@ -27,6 +27,70 @@ Validity is a property of the document and has good tooling. Accuracy is a
 property of the relationship between the document and the running service, and
 has almost none.
 
+## Overview
+
+An HTTP API is a contract between the people who run a service and the people
+who call it, and for most of the web's history that contract lived in prose.
+Prose cannot be validated, cannot generate a client and drifts the moment
+someone changes the code. OpenAPI makes the contract a document that both people
+and tools can read, so that reference pages, client libraries, mock servers and
+tests can all come from one source.
+
+**It began as the Swagger Specification and is now a vendor-neutral standard.**
+The OpenAPI Initiative, under the Linux Foundation, maintains the specification,
+and the name Swagger now belongs to SmartBear's set of tools built around it.
+Version 3.1, published in February 2021, aligned its schemas with JSON Schema
+draft 2020-12 and added webhooks. Version 3.2 followed in September 2025; its
+text covers streaming content and HTTP methods beyond the classic fixed set. The
+golden path uses 3.1, which most tooling supports well.
+
+**An OpenAPI description has a few main parts.** The `info` block names the API
+and its version. `paths` lists each URL template and the operations on it, with
+parameters, request bodies and responses. `components` holds reusable schemas,
+parameters and security schemes, referenced with `$ref` so a definition is
+written once. Security requirements say how a caller authenticates. Tags group
+operations, which is usually what becomes the navigation of a generated
+reference site.
+
+**The ecosystem is the reason to use it.** A description feeds reference
+renderers, client and server generators, mock servers, linters and test tools.
+That reuse is what made it the default for REST. It is also why the description
+deserves the care of code: one wrong schema becomes wrong reference pages, wrong
+client types and a wrong mock at once.
+
+**How the description gets written decides how it fails.** The OpenAPI
+Initiative's own best practices recommend a design-first approach and a single
+source of truth, and they warn that a generated file edited by hand becomes a
+second source. Design-first gives the strongest guarantee and asks the most of
+the process. Generating from code annotations keeps shape in sync and documents
+bugs faithfully. Hand-written descriptions drift, as the reference table on this
+page ranks.
+
+**Validity and accuracy are different properties, and the golden path measures
+the gap.** Validators and linters check that a document is well formed and
+follows house style. Nothing in the standard toolchain checks that the running
+service behaves as described. That accuracy check, a contract test against real
+responses, is where documentation work on an API spends most of its effort.
+
+**It has alternatives for other kinds of API.** GraphQL publishes its own schema
+through introspection, gRPC describes services in Protocol Buffers, and AsyncAPI
+describes event-driven and message-based interfaces. For HTTP APIs in the REST
+style, OpenAPI has no serious rival. The OpenAPI Initiative's guide notes that
+the format cannot describe every possible HTTP API, which is another argument
+for designing within it rather than describing afterward.
+
+**Its limits are about meaning, not structure.** A description says what a
+request and response look like. It does not explain when to call an operation,
+in what order, or what a business error means; those belong in guides,
+[quickstarts](quickstarts.md) and [tutorials](tutorial-design.md). A generated
+reference with empty descriptions is valid, complete and nearly useless.
+
+**For documentation work, the spec is a page like any other.** It has an owner,
+a review process, a style guide and a decay rate. Writers who can read and edit
+it can fix descriptions where they live instead of patching a rendered page.
+Writers who can check it against the service can find the defects that no
+validator will.
+
 ## How this applies to your role
 
 Nobody may call it OpenAPI work. But reference
@@ -284,6 +348,68 @@ The mock server is underrated for documentation work. It lets a
 [cold-start tested](coldstart-testing.md), before the real service is
 available or without credentials.
 
+## Building it for real
+
+The golden path validates one small spec and checks one endpoint by hand. A real
+API has hundreds of operations, several teams changing them, versions in the
+field and readers who include both people and code generators. These are the
+questions a team has to answer, with the answer this guide would give.
+
+**Source of truth: where does the description live?** In the same repository as
+the service code, owned by the team that owns the service. Pick one source,
+either the spec or the code annotations, and never hand-edit generated output.
+The docs team reviews changes to descriptions and examples, not the schema
+mechanics.
+
+**Review: how do changes get checked?** Run validation and a
+[Spectral-style](custom-linters.md) ruleset on every pull request, as the CI
+table says. Add a breaking-change diff against the last released description,
+and require an explicit approval and a [release note](release-notes.md) for any
+removal, rename or new required field. A [preview
+deployment](preview-deployments.md) of the rendered reference lets a writer
+review the result rather than YAML.
+
+**Size: how do you keep a large description maintainable?** Split it into files
+along the URL hierarchy, put every shared schema in `components`, and bundle
+into one file at build time. Group operations with tags that match how readers
+think about the product, not how the code is organized; see [information
+architecture](information-architecture.md).
+
+**Accuracy: how do you catch drift at scale?** Run contract tests against a test
+environment on a schedule and after each deploy, not as a merge gate. Compare
+response fields, status codes and required properties for every operation that
+has a safe example request. Send findings to a queue with an owner, and track
+the queue's size as a quality measure.
+
+**Examples: how do you keep them correct?** Make every example validate against
+its schema in CI, and generate at least one example per operation from a real,
+sanitized response. Examples are what readers and code assistants copy, so a
+wrong example does more harm than a wrong description; see [code-sample
+validation](code-sample-validation.md).
+
+**Versions: how do you document more than one API version?** Keep one
+description per supported major version, published side by side, with a clear
+deprecation date on the old one. Within a major version, change only in
+backward-compatible ways. The [versioning](versioning.md) page covers how to
+present this to readers.
+
+**Security: what must never appear in a description?** Internal endpoints, real
+credentials, tokens or customer data in examples, and hostnames of private
+environments. Publish a filtered public description built from the full one
+rather than hiding operations by hand. Check examples for secrets in CI, as you
+would code.
+
+**Machine readers: who else consumes the spec?** Code generators, API clients,
+and increasingly AI agents and [MCP](mcp.md) servers that turn operations into
+tools. Publish the raw description at a stable URL and link it from the
+reference site. Write operation summaries and descriptions as if an agent will
+pick an operation from them, because one will.
+
+**Prose: where does everything the spec cannot say go?** In guides linked from
+each tag and operation. Authentication flows, pagination, rate limits and error
+handling need narrative pages; see [API integration](api-integration.md). The
+reference answers "what", and the guides answer "how" and "why".
+
 ## Explaining it to your team
 
 **Lead with the two properties.** "A spec can be valid and wrong. Validity has
@@ -330,6 +456,24 @@ page records. What travels is the distinction and the measurement behind it: a
 spec that validates cleanly while the service returns an undocumented field,
 and the honest note that one of the two findings is a heuristic rather than a
 violation.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [OpenAPI Specification v3.1.0](https://spec.openapis.org/oas/v3.1.0.html),
+  OpenAPI Initiative, 2021. The specification the golden path targets, including
+  the Schema Object's relationship to JSON Schema. The authority for any
+  argument about what a field means.
+- [OpenAPI Specification v3.2.0](https://spec.openapis.org/oas/v3.2.0.html),
+  OpenAPI Initiative, 2025. The current minor version, with streaming content
+  and additional HTTP methods. Check your tooling's support before adopting it.
+- [Best Practices](https://learn.openapis.org/best-practices.html), OpenAPI
+  Initiative, undated. Short, official advice on design-first work, a single
+  source of truth, source control and organizing large descriptions.
+- [What Is OpenAPI?](https://swagger.io/docs/specification/v3_0/about/),
+  SmartBear Software, undated. A plain introduction to the format and its
+  relationship to the Swagger tools, useful to hand to someone new to it.
 
 ## Related
 

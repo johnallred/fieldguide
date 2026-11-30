@@ -28,6 +28,63 @@ one attendee while the room moves on without them.
 Everything that makes workshop design different from writing a [tutorial](tutorial-design.md)
 follows from that constraint.
 
+## Overview
+
+A workshop puts a group of developers in a room, physical or virtual, for a
+fixed block of time, with someone present who can help when they get stuck. It
+is the most expensive way to deliver technical material per person, and it
+survives because it does something no page or video can: it lets you watch
+people try your material and fail, live, while you can still help them and learn
+from it.
+
+**Synchrony is the constraint that shapes everything.** Everyone starts together
+and ends together. The slowest attendee sets the pace, and an environment
+problem on one laptop strands that person while the room moves on. A
+[tutorial](tutorial-design.md) that takes an hour alone may take three in a
+room, because of setup, questions and the spread between the fastest and slowest
+finishers. Most workshop failures are a failure to budget for that spread, which
+is why the reference section starts with a time budget rather than with content.
+
+**The strongest body of practice comes from the Carpentries.** Software
+Carpentry began as a short course at US national laboratories and grew into a
+volunteer network running workshops worldwide; Greg Wilson's "Lessons Learned"
+paper describes what that scale taught them. Their instructor training, and
+Wilson's book *Teaching Tech Together*, codified habits that developer workshops
+now borrow: participatory live coding, in which the instructor types and
+attendees follow; going slowly and narrating each action; treating the
+instructor's own mistakes as teaching; and colored sticky notes so attendees can
+signal "done" or "stuck" without interrupting. These are formative
+[assessment](assessment.md) built into the room.
+
+**A workshop has four parts that have to work together.** The *environment* must
+be ready in minutes for every attendee, which in practice means a container, a
+pre-built package cache or a [hosted environment](ephemeral-environments.md), as
+the strategies table compares. The *material* is a written path that exists
+before any slides, so the handout outlives the day. The *pacing plan* includes
+checkpoints, stretch tasks for fast finishers and a planned point to move on.
+The *helpers*, enough that a stuck attendee waits a minute rather than ten,
+unblock individuals so the instructor can keep the room together.
+
+**Compared with the alternatives, workshops trade reach for signal.** A tutorial
+page or a [screencast](screencasts.md) reaches anyone, at any time, at no
+marginal cost. A workshop reaches a few dozen people once. In exchange it shows
+you exactly where people get stuck, which is why the reference table argues that
+the material most worth a room is the material that confuses people, not the
+material you are most comfortable teaching.
+
+**The limits are cost, scale and the conference calendar.** Each delivery costs
+a day of several people's time. Results do not transfer cleanly from one
+audience to the next. And because many workshops are booked for events, the date
+and abstract often exist before the content, which produces the characteristic
+failure of material scoped like a learning path and delivered as a sprint.
+
+**For documentation teams, the workshop is a research instrument as much as a
+teaching format.** Every place a room stalls is a defect in the underlying
+tutorial, quickstart or environment. Teams that record those stalls and fix the
+written material get better docs for every reader who never attends. Workshops
+also lead directly into [field enablement](field-enablement.md), where the
+people in the room are the ones who will run the next workshop.
+
 ## How this applies to your role
 
 Two reasons, and only one of them is about teaching.
@@ -266,6 +323,62 @@ mediocre, and the fifth is why the handout matters more than the slides.
 | Nobody asks anything | A planted checkpoint question, not an invitation |
 | The material exists only as slides | Write the path first |
 
+## Building it for real
+
+The golden path times one setup on a quiet cloud machine and does the arithmetic
+for one session. A real workshop program runs at conferences and customer sites,
+online and in person, with instructors who did not write the material and
+attendees on locked-down corporate laptops. These are the questions to answer,
+with the answer this guide would give.
+
+**Environment at scale: what do you give attendees?** A hosted environment per
+attendee for anything with more than a handful of dependencies, with a container
+image as the offline fallback. Pre-workshop setup instructions are fine as a
+bonus, never as the plan. Test the exact environment on the venue's network or a
+network like it, the day before.
+
+**Corporate laptops: what if attendees cannot install anything?** Assume some
+cannot. Browser-based environments avoid the problem; containers do not, because
+many managed machines block Docker. Say in the registration page what the
+workshop needs, and have spare hosted seats for the people it surprises.
+
+**Instructors who did not write it: how do you make the material deliverable by
+others?** Write an instructor guide alongside the attendee handout: timings per
+section, the known places people stall, what to cut if behind and the fix for
+each common error. Require a dry run, timed, by the new instructor before their
+first delivery. This is where workshops meet [field
+enablement](field-enablement.md).
+
+**Online delivery: what changes when the room is virtual?** Everything about
+visibility. You cannot see who is stuck, so replace sticky notes with a status
+channel or reaction emoji, run breakout rooms with a helper in each and check in
+at fixed points. Plan for shorter blocks and more breaks; attention fails sooner
+on a call.
+
+**Product changes: how do you keep workshop material current?** Keep it in a
+repository with the environment definition, and run the workshop's steps in CI
+on a schedule like any [code sample](code-sample-validation.md). Pin the product
+version the workshop teaches and say so on the first page. A workshop that broke
+since the last delivery is found by the CI job, not by the first attendee.
+
+**Cost: what does a hosted environment program cost, and how do you control
+it?** Per-attendee compute for the session length plus a buffer, which is
+usually small next to staff time. The real risk is environments left running, so
+create them with an expiry and tear them down automatically. Set a budget alert
+per event.
+
+**Accessibility: who does the default setup exclude?** Attendees using screen
+readers, magnification or keyboard-only navigation, and those on slow
+connections. Provide the handout as accessible text, not slides, check the
+hosted environment with a screen reader and avoid instructions that depend on
+color. [Accessibility](accessibility.md) covers the checks.
+
+**Measurement: how do you know a workshop worked?** Record where the room
+stalled and how many attendees reached each checkpoint, which the helpers can
+note during the session. Completion of the final task is the outcome; the
+post-session survey is useful for logistics and little else. Feed the stall
+points back into the written material within a week.
+
 ## Explaining it to your team
 
 **Lead with the arithmetic, because it is the thing nobody has done.** "A
@@ -322,6 +435,28 @@ workshop, so the claims about what needs a room are reasoning from the design
 rather than observation, and the [demonstrated](../demonstrated.md) page
 records workshops as a partial demonstration: the arithmetic in
 `drills/workshop_arithmetic.py`, with no room and no attendees.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Teaching Tech Together](https://teachtogether.tech/), Greg Wilson, Taylor &
+  Francis, 2019, free online. The practical handbook for people who teach
+  programming in workshops, written from Software Carpentry's experience; read
+  it before designing a first workshop.
+- [Software Carpentry: Lessons Learned](https://arxiv.org/abs/1307.5448), Greg
+  Wilson, arXiv, 2013, revised 2014. How a short training course grew into a
+  global workshop program, and what it learned about scale, volunteers and what
+  attendees actually needed.
+- [Instructor Training: Key
+  Points](https://carpentries.github.io/instructor-training/key-points.html),
+  The Carpentries, undated. The condensed curriculum for Carpentries
+  instructors, including live coding, formative assessment and how to open and
+  close a workshop.
+- [10 tips and tricks for instructing and teaching by means of live
+  coding](https://carpentries.org/blog/2016/04/tips-tricks-live-coding/), Lex
+  Nederbragt, The Carpentries blog, 2016. Concrete room habits, from font size
+  and pace to sticky notes as status flags.
 
 ## Related
 

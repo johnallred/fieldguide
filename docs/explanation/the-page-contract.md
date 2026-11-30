@@ -26,8 +26,10 @@ Overview, Building it for real and Further reading were added on 30 November
 2026. The first seven sections made every page strong on one exercise and thin
 on the rest of the subject: a reader could build a toy RAG pipeline and still
 not know what to do when a document changed, a run failed or two customers
-shared an index. They were piloted on the RAG page and are being written into
-the others in batches; `depth-pending.txt` lists the pages not yet done.
+shared an index. They were piloted on the RAG page and written into the others
+in batches the same day. While that ran, the pages not yet done were listed in
+`depth-pending.txt` and exempt from the new sections; the list emptied and was
+deleted, and the mechanism stays for the next time the contract grows.
 
 ## Why a fixed order rather than a suggested one
 
@@ -153,8 +155,9 @@ three with a sentence each saying what the reader will get.
 `fieldguide check` reads every page belonging to a concept whose status is past
 `planned` and checks:
 
-- all ten headings are present, matched as `## <exact text>` (pages listed in
-  `depth-pending.txt` are exempt from the three depth sections until written)
+- all ten headings are present, matched as `## <exact text>` (a page listed in
+  an optional `depth-pending.txt` is exempt from the three depth sections, and
+  the build fails if a listed page already has them)
 - a Further reading section links at least three outside sources
 - their positions in the file are in contract order
 - a page marked `complete` is at least 450 words

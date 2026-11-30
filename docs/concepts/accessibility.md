@@ -28,6 +28,69 @@ browser receives, and a Markdown source file cannot tell you whether your
 theme emitted a `lang` attribute or what heading level a generated page landed
 on.
 
+## Overview
+
+Documentation is read by people who cannot see the screen, cannot use a mouse,
+magnify the page to several times its size, or read in a second language. For
+those readers, an image with no text alternative is a hole in the page, and a
+heading structure that skips a level is a broken table of contents.
+Accessibility work makes sure the published page carries its meaning in a form
+that assistive technology can reach, not only in how it looks.
+
+**The standard everyone measures against is WCAG.** The Web Content
+Accessibility Guidelines, published by the W3C, organize their requirements
+under four principles: content must be perceivable, operable, understandable and
+robust. Each principle breaks down into testable success criteria at levels A,
+AA and AAA, and AA is the level most policies and contracts name. Version 2.2
+became a W3C Recommendation in December 2024. You do not need to memorize the
+criteria to do this work, but you should know that "accessible" means "meets
+these criteria," not "looks fine to me."
+
+**A docs site has three sources of defects, and each has a different owner.**
+The theme controls contrast, focus states, landmarks and the page language.
+Generators, such as the scripts that build index pages or learning paths,
+control heading structure across many pages at once. Authors control alternative
+text, link wording and table structure in what they write. A defect fixed in the
+wrong place comes back: patching generated output instead of the generator, or
+asking authors to work around a theme. That is why the golden path below fixes
+the generator and then adds a test.
+
+**Automation catches a floor, not a ceiling.** Tools can tell that an image has
+no `alt` attribute; they cannot tell whether the alt text says anything useful.
+Estimates of coverage vary with what is counted. The UK Government Digital
+Service planted barriers in a test page and found that even the best tool caught
+well under half, and that some barriers escaped every tool. Deque counts by
+volume of issues found in real audits and reports a higher share for its engine.
+Both readings support the same practice: run the automated gate on every build,
+and treat it as a regression check rather than an assessment.
+
+**Checking the built HTML is the choice that makes this work for docs.** A
+Markdown linter sees what the author typed. The reader's browser sees what the
+theme, the plugins and the generators produced, and that is where the `lang`
+attribute, the heading levels of generated pages and the empty anchor links
+live. The tradeoff is indirection: a failure points at a built file, and someone
+has to map it back to the source or template that produced it.
+
+**The alternatives each cover a different slice.** Prose linting with [custom
+linters](custom-linters.md) catches vague link text and missing alt text before
+a build, which gives authors faster feedback. Browser-based engines such as
+axe-core and pa11y run many more checks, including contrast, against a rendered
+page. Manual testing with a screen reader and keyboard, and testing with
+disabled users, finds the problems no rule can express, such as a confusing
+reading order or a [diagram](diagrams-as-code.md) whose meaning exists only in
+the picture. A mature program uses all of these; a team starting out gets the
+most from a built-HTML gate plus a short manual checklist in
+[review](docs-review.md).
+
+**For documentation teams, accessibility and machine readability are mostly the
+same work.** The heading structure a screen reader user navigates by is the
+structure [chunking](chunking.md) splits on and the structure a table of
+contents is built from. Alternative text is the only text a retrieval system has
+for an image. Descriptive link text helps a reader scanning a list of links and
+helps any tool that summarizes a page. Fixing accessibility defects therefore
+improves search, AI answers and navigation for everyone, which is usually the
+argument that gets the work funded.
+
 ## How this applies to your role
 
 Nobody will assign it to you as a task, and it applies to every page you ship
@@ -188,7 +251,7 @@ heading structure a screen reader can navigate.
 | Missing `alt` attribute | Whether the alt text is *useful* |
 | Heading levels skipping | Whether the heading structure reflects meaning |
 | Link text from a vague list | Whether link text makes sense in context |
-| Colour contrast ratios | Whether colour is the only carrier of meaning |
+| Color contrast ratios | Whether color is the only carrier of meaning |
 | Missing form labels | Whether the reading order is sensible |
 | No `lang` attribute | Whether a [diagram](diagrams-as-code.md)'s content is available another way |
 
@@ -231,6 +294,63 @@ earns its place in two situations: a build environment with no Node available,
 and a defect class specific to your own generated output, which is exactly the
 case here. A general tool would have found the heading skip too; writing it
 yourself is how you learn which of its findings matter.
+
+## Building it for real
+
+The golden path runs five checks once over one site, fixes the one defect it
+finds, and stops. A real program has to keep the gate useful as authors, themes
+and generators change, and has to answer for what the gate does not cover.
+
+**Scope: what should block a merge?** Block on the defects authors and
+generators control: missing alt attributes, skipped heading levels, empty or
+vague links, tables without header cells, and a missing page language. Report
+contrast and other theme findings to whoever owns the theme, but keep them out
+of the per-page gate. A gate that fails on things authors cannot fix gets
+switched off.
+
+**Tooling: hand-rolled checks or an engine like axe-core?** Use an engine as
+soon as your CI can run a headless browser, because it covers far more criteria
+and is maintained against WCAG. Keep a small hand-rolled script for defects
+specific to your own generators, and for environments with no browser. Run both
+on the built site, never on Markdown alone.
+
+**Existing debt: what do you do when the first run reports thousands of
+findings?** Group findings by rule and by template before anyone touches a page.
+Large counts almost always come from one theme setting or one generator, as this
+guide's own first full run showed. Fix those at the source, then record the
+remaining findings as a baseline and fail only on new ones, so the backlog
+shrinks without blocking every change.
+
+**Mapping back: how does an author find the cause of a failure?** Report the
+source file, not just the built path. Most generators can emit a source map or
+an edit URL in the page metadata; read it in the checker and print it beside
+each finding. Without that mapping, failures on generated pages land on authors
+who cannot fix them.
+
+**Images and diagrams: who writes the alternatives?** The author who adds an
+image writes its alt text in the same change, and [review](docs-review.md)
+judges whether it says what the image shows. For [diagrams as
+code](diagrams-as-code.md), keep a prose summary next to the diagram source,
+because a rendered SVG of boxes and arrows rarely carries its meaning in text.
+Decorative images get an empty `alt=""` on purpose, not by omission.
+
+**Manual testing: what happens beyond the gate?** Put a short checklist in the
+review template: keyboard-only navigation of a new interactive element, a screen
+reader pass over any new page type, and a reading-order check for complex
+layouts. Once or twice a year, pay for an audit or a session with disabled
+users, and turn their findings into checks where a rule can express them.
+
+**Compliance claims: what can the team say publicly?** Say that pages are
+checked automatically on every build and reviewed against a checklist, and name
+the WCAG level you target. Do not claim conformance on the strength of an
+automated gate. If your company publishes an accessibility statement, the docs
+team should know who owns it and feed it findings.
+
+**Ownership: who keeps the gate healthy?** The team that owns [documentation
+CI](documentation-ci.md) owns the checker, its baseline and its upgrades. Theme
+defects go to the theme owner with a deadline, and generator defects go to
+whoever maintains the generator, with a test that asserts the property, as the
+golden path does.
 
 ## Explaining it to your team
 
@@ -293,6 +413,33 @@ with nothing to announce, so a keyboard user crossing a forty-line sample
 pressed Tab forty times. Nothing linked to the anchors, and turning the setting
 off cleared every finding. A source-level check could not have seen it,
 because the links exist only in the built HTML.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Web Content Accessibility Guidelines (WCAG)
+  2.2](https://www.w3.org/TR/WCAG22/), W3C, Recommendation of 12 December 2024.
+  The standard itself: the four principles and every success criterion. Read
+  1.3.1 (Info and Relationships) and 2.4.6 (Headings and Labels) first, since
+  heading structure falls under them.
+
+- [Selecting Web Accessibility Evaluation
+  Tools](https://www.w3.org/WAI/test-evaluate/tools/selecting/), W3C Web
+  Accessibility Initiative, updated 13 May 2024. A short guide to what
+  evaluation tools can and cannot judge, and how to choose one. Useful when
+  someone asks whether the gate proves the site is accessible.
+
+- [What we found when we tested tools on the world's least-accessible
+  webpage](https://accessibility.blog.gov.uk/2017/02/24/what-we-found-when-we-tested-tools-on-the-worlds-least-accessible-webpage/),
+  Mehmet Duran, Government Digital Service, 2017. An experiment that planted
+  known barriers in a page and ran ten tools against it. The clearest evidence
+  for treating automation as a floor.
+
+- [axe-core](https://github.com/dequelabs/axe-core), Deque Systems, undated
+  repository page. The open-source engine behind many browser and CI
+  accessibility tools, with its rule list and integration options. Read it
+  before deciding how much to hand-roll.
 
 ## Related
 

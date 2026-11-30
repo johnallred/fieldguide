@@ -28,6 +28,65 @@ dependencies are pinned, and what your [CI](documentation-ci.md) reproduces.
 They look like infrastructure decisions and they are documentation decisions,
 because each one changes what your [quickstart](quickstarts.md) can honestly promise.
 
+## Overview
+
+Every tutorial makes a promise about where it starts. "From a clean environment"
+means the reader's machine, with whatever versions happen to be installed that
+day, will reach the same result the author did. Reproducible environments are
+the practice of making that promise true on purpose: choosing how isolated the
+reader's starting point is, deciding whether dependencies are pinned, and making
+CI reproduce the reader's setup rather than the author's. The decisions look
+like infrastructure. They are documentation decisions, because each one changes
+what a page can honestly claim.
+
+**The idea comes from software builds.** The Reproducible Builds project defines
+a build as reproducible when anyone can recreate bit-for-bit identical artifacts
+from the same source, environment and instructions. Documentation rarely needs
+bit-for-bit identity, but it needs the weaker property that matters to a reader:
+the same steps produce the same behavior. The causes of failure are the same in
+both worlds: something in the environment that nobody wrote down.
+
+**There are two independent controls: isolation and pinning.** Isolation decides
+what the reader's setup can see, from a virtual environment per project to a
+container to a whole hosted workspace. Pinning decides which versions are
+installed, from loose ranges that float with each release to lockfiles to image
+digests. They are independent, and conflating them is a common mistake. A
+container built from a floating tag is isolated and unpinned; Docker's own
+guidance notes that tags are mutable and that only a digest guarantees the same
+image.
+
+**The mechanisms differ by ecosystem and converge in shape.** Python has virtual
+environments and lockfiles from tools such as uv and Poetry; uv can refuse to
+run when its lockfile is out of date. Node keeps a `node_modules` per project
+and a lockfile. Nix and similar tools produce lockfiles as a consequence of how
+they build. Dev containers describe the whole workspace in a
+`devcontainer.json`, defined by an open specification so different tools can
+create the same environment from it. Each is the same promise expressed in a
+different ecosystem's terms.
+
+**The tradeoffs run against speed and freshness.** Stronger isolation means more
+for the reader to install before the first success, which [time to first
+success](time-to-first-success.md) measures. Strict pinning means a tutorial
+does not break when a dependency releases, and also does not pick up its fixes;
+every pin is a decision to update later, which nobody does unless something
+forces it. Loose pinning reverses both. The page's position is that whichever
+you choose should be chosen deliberately and tested in the state you documented.
+
+**The limits are what an environment cannot capture.** Operating system
+differences, hardware, network access, accounts and credentials sit outside most
+lockfiles. A dev container hides setup from the reader as much as it automates
+it, which is why it supplements written steps rather than replacing them. And CI
+that uses a warm cache tests the cache, so a periodic cold run is the only way
+to see what a new reader sees.
+
+**For documentation work, this is where a golden path becomes verifiable.** A
+[golden path](golden-paths.md) states what a reader can do; a reproducible
+environment makes it possible to check that statement automatically through
+[cold-start testing](coldstart-testing.md) in CI. The same habits carry into
+cloud labs as [ephemeral environments](ephemeral-environments.md) and into
+[workshops](workshops.md), where an environment that only works on the author's
+machine fails in front of a room.
+
 ## How this applies to your role
 
 Golden paths start "from a clean environment", and the word *clean* is doing a
@@ -211,6 +270,58 @@ pre-built environment is testing your cache, and when the cold-start check
 fails the temptation is always to make the environment more permissive, which
 converts the one check that finds this class of defect into one that cannot.
 
+## Building it for real
+
+The golden path compares isolation levels and pinning states for one small
+example on one machine. Real documentation has many samples in several
+ecosystems, readers on every platform, dependencies that release weekly and CI
+that is under pressure to be fast. These are the questions to answer, with the
+answer this guide would give.
+
+**Pinning: should samples pin their dependencies?** Yes, with a lockfile or
+exact versions, and with a scheduled job that updates the pins and runs every
+sample against the new set. Pinning without the update job lets samples rot
+quietly; floating without tests lets them break loudly. The job is what makes
+pinning a decision rather than a freeze.
+
+**Containers: tag or digest?** Digest for anything CI or a lab depends on, with
+a bot such as Dependabot opening pull requests that update the digest. Show the
+tag in prose so readers can follow along, and keep the digest in the file the
+tooling reads. A tag alone reproduces whatever it means today.
+
+**Isolation level: what should the reader be asked to create?** The lightest
+level that makes the sample work everywhere you support: a virtual environment
+for most language samples, a container when the setup involves system packages
+or services. Document that level in the [quickstart](quickstarts.md), and test
+at exactly that level.
+
+**Platforms: how do you cover readers on other operating systems?** Run the
+cold-start job on each platform you claim to support, at least weekly. When a
+step differs by platform, show both versions rather than a note. [Multi-platform
+parity](multi-platform-parity.md) covers how to decide which platforms to claim.
+
+**CI cost: how do you keep the checks fast?** Cache on pull requests and run a
+cold, cache-free job on a schedule and before releases. Fail the cold job loudly
+and treat it as the authoritative result. Never make the cold environment more
+permissive to get it passing; fix the instructions or the pins instead.
+
+**Dev containers: when should a repository ship one?** When setup is genuinely
+complex or contributors are on mixed platforms, and only alongside written
+steps. Pin its base image by digest, build it in CI, and run the same samples
+inside it that you run outside. A dev container nobody tests is one more
+environment that can drift.
+
+**Offline and restricted networks: what if the reader cannot reach public
+package indexes?** Provide a bundle or an image with dependencies included,
+pinned by hash, and test the sample with network access blocked. The same
+requirement appears for [isolated-region labs](isolated-region-labs.md), and
+solving it once serves both.
+
+**Ownership: who updates the environment?** The owner of each sample owns its
+pins; a platform owner owns shared base images and the update bot. Review update
+pull requests within a week, because a queue of unmerged pin updates is the same
+rot with extra steps.
+
 ## Explaining it to your team
 
 **Lead with the trade rather than the tooling.** "Reproducibility and time to
@@ -258,6 +369,29 @@ a reader would, which is level 2 in the table above and the right level for a
 pure-Python project. The honest limit, recorded rather than glossed: it would
 not catch a system-package dependency, and nothing in that repository needs
 one. Naming your isolation level and its blind spot is the habit to keep.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Definitions](https://reproducible-builds.org/docs/definition/), Reproducible
+  Builds, undated. The project's definition of a reproducible build and what it
+  requires of source, environment and instructions. The standard the
+  documentation version of this idea borrows from.
+- [Building best
+  practices](https://docs.docker.com/build/building/best-practices/), Docker
+  Docs, Docker Inc., September 2026. Why image tags are mutable, what pinning to
+  a digest buys and costs, and how to keep pins updated automatically. The
+  clearest explanation of the container row in the reference table.
+- [Development Container
+  Specification](https://containers.dev/implementors/spec/), containers.dev
+  (devcontainers project), undated. What a dev container definition contains and
+  how tools create an environment from it. Read it before treating a
+  `devcontainer.json` as setup documentation.
+- [Locking and syncing](https://docs.astral.sh/uv/concepts/projects/sync/), uv
+  documentation, Astral, October 2026. How a lockfile is created, when it is
+  considered out of date and how `--locked` turns a stale lockfile into an
+  error. A concrete model for pinning that CI can enforce.
 
 ## Related
 

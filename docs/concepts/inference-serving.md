@@ -26,6 +26,72 @@ the model, a runtime, a server and a health check shipped as a container with
 an endpoint. The documentation obligations follow from that being an operable
 service rather than a library.
 
+## Overview
+
+Training a model is a project; serving it is an operation that never ends. Once
+a model exists, other software needs to send it inputs and get answers back,
+reliably, at whatever rate requests arrive, within a time budget and at a cost
+someone has agreed to pay. Inference serving is the layer that makes that
+happen. For a documentation person it is where AI stops being research and
+becomes a service with uptime, capacity limits and configuration that readers
+must get right.
+
+**The problem it solves is putting an expensive, stateful computation behind an
+ordinary network interface.** A model is large, slow to load and usually tied to
+particular hardware. Applications want to call it like any other service: send a
+request, get a response. A serving system loads the model once, keeps it warm in
+memory, accepts requests over HTTP or gRPC, schedules them onto the hardware and
+returns results. Everything difficult about it lives between accepting a request
+and running it.
+
+**Batching is the central mechanism, and the central tradeoff.** Hardware such
+as a [GPU](gpu-computing.md) does far more work per second when it processes
+many inputs at once, so servers group requests into batches. That raises
+throughput but makes each request wait for others to arrive. Servers such as
+NVIDIA Triton use dynamic batching with a maximum queue delay, so a request
+never waits longer than a set bound. Generative models add a further twist:
+output arrives token by token, so newer servers batch at the level of each
+generation step, often called continuous or in-flight batching. The vLLM work on
+PagedAttention showed how much of the gain there depends on managing memory for
+the key-value cache, not just on scheduling.
+
+**The packaging has converged on microservices.** An inference microservice
+bundles a model, a runtime, a server, an API and health checks into a container
+that can be deployed, scaled and replaced like any other service. That makes
+deployment familiar to operations teams. It also means the documentation owes
+readers everything a service owes them: the API contract, the resource
+requirements, the startup behavior, the scaling characteristics and the meaning
+of each health probe. Kubernetes distinguishes a process that is alive from one
+that is ready for traffic, and a model server that has started but not loaded
+its weights is the textbook case.
+
+**Serving is usually compared with two alternatives.** Embedding the model in
+the application as a library avoids the network and the extra service, but it
+ties model updates to application releases and makes every application carry the
+hardware. Calling a hosted model API removes the operational work entirely, at
+the price of control over versions, data location and cost per call. Self-hosted
+serving sits between them, and teams usually choose it for data control, latency
+or cost at volume.
+
+**What limits a serving system is that its performance has no single number.**
+Throughput, per-request compute, median latency, tail latency, time to first
+token and cold-start time all measure different things, and improving one often
+worsens another. The golden path below shows batching raising throughput
+fourteenfold while raising the latency a request experiences twentyfold. Any
+honest characterization states a latency percentile at a stated arrival rate on
+stated hardware, and anything less is a partial claim.
+
+**This matters to documentation because readers deploy from the numbers you
+publish.** A reader who sizes a cluster from a throughput figure, or promises a
+latency from a compute-only figure, finds out in production. The most useful
+serving documentation therefore explains the tradeoffs and how to measure them,
+states configuration defaults and why they were chosen, and covers the
+operational facts research teams tend to omit: memory per replica, warm-up,
+readiness and the versions of the model, runtime and server. Those versions sit
+on the stack described in [reading an AI software stack](ai-stack.md), and the
+deadline-driven version of the same latency problem appears in [real-time
+systems](realtime-systems.md).
+
 ## How this applies to your role
 
 This matters because the thing a reader has to get right is a tradeoff, and tradeoffs are
@@ -192,6 +258,61 @@ dashboard blames the network.
 Preprocessing is the one to raise in a review. It runs per request, is usually
 single-threaded Python, and is absent from every published figure.
 
+## Building it for real
+
+The golden path sweeps one model on one CPU with a simulated arrival rate. A
+real inference service runs on shared GPUs, under bursty traffic, with several
+model versions, autoscaling and an on-call rotation. These are the questions
+documentation for it has to answer.
+
+**Performance figures: what must every published number carry?** The hardware,
+the model and its precision, the runtime and server versions, the batch
+configuration, the arrival rate or concurrency, and which percentile is
+reported. Prefer a curve to a point. Publish the load-generation script beside
+it, and refuse to publish a per-request compute time as latency.
+
+**Defaults: should the docs recommend a batch size or queue delay?** Recommend a
+starting point with the reasoning, then tell readers how to find their own knee
+with a short sweep. The right value depends on their model, hardware and
+traffic, so a default presented as optimal is a future support ticket.
+
+**Capacity planning: what does a reader need to size a deployment?** Memory per
+replica at the chosen batch size and sequence length, throughput per replica at
+the target latency, and cold-start time. Give a worked sizing example with the
+arithmetic shown. Without cold-start time, readers cannot tell whether
+autoscaling will keep up with their bursts.
+
+**Health and readiness: what should each probe mean?** Liveness means the
+process is not wedged; readiness means the model is loaded, warmed and able to
+meet its latency target. Document how long readiness takes for each model size,
+and what the server does with requests before then. Link to the orchestrator's
+own probe documentation rather than restating it.
+
+**API contract: how do you keep the reference accurate?** Generate it from the
+server's schema, as [OpenAPI](openapi.md) and [API reference
+generation](api-reference-generation.md) describe, and include the input shapes,
+data types, limits and error codes. The commonest integration failure is a shape
+or type mismatch, so every error response gets an example and a fix.
+
+**Model versions: how do readers know what they are calling?** Every response,
+log line and metric should identify the model version, and the docs should say
+how to pin one. When a model is replaced, publish what changed in behavior, not
+just the new name, in the [release notes](release-notes.md), and keep the old
+version's docs available until it is retired.
+
+**Monitoring: what should operators be told to watch?** Queue depth, tail
+latency, batch fill rate, GPU memory and utilization, error rate and cold
+starts. Document which of these predicts trouble first for this server, and what
+to change when it does. A dashboard without a runbook only tells someone when to
+worry.
+
+**Security: what does serving documentation owe on data handling?** State where
+inputs and outputs are logged, for how long, and how to turn that off. Say which
+endpoints need authentication and how. For generative endpoints, describe the
+input limits and filtering in place, and do not imply protections the server
+does not provide; [security documentation](security-documentation.md) covers the
+general practice.
+
 ## Explaining it to your team
 
 **Lead with the two numbers moving in opposite directions.** "An inference
@@ -243,6 +364,26 @@ no Triton or comparable server, no containers, no autoscaling, no real traffic
 and no tail-latency work under contention. The [demonstrated](../demonstrated.md)
 page records this as partial on that basis, and `context` tier is the honest
 claim.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Batchers](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/batcher.html),
+  NVIDIA Triton Inference Server documentation, undated. How Triton's dynamic
+  batcher forms batches and how the maximum queue delay bounds each request's
+  wait. The page's own tuning advice matches the sweep in the golden path.
+- [Efficient Memory Management for Large Language Model Serving with
+  PagedAttention](https://arxiv.org/abs/2309.06180), Woosuk Kwon et al., 2023.
+  The paper behind vLLM, explaining why memory for the key-value cache limits
+  batching for generative models. Read it to understand what continuous batching
+  servers are optimizing.
+- [Configure Liveness, Readiness and Startup
+  Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/),
+  Kubernetes documentation, last modified June 2026. The orchestrator's
+  definition of each probe, including startup probes for slow-starting
+  containers. Read it before documenting what a model server's health endpoints
+  mean.
 
 ## Related
 

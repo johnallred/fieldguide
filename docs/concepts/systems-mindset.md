@@ -358,7 +358,7 @@ corpus, producing dozens of warnings everyone learned to ignore, which left the
 corpus worse than before because now there was a check that meant nothing.
 
 **The tradeoff to name.** Every gate is permanent friction on everyone who
-contributes afterwards, and the people who pay it are not the people who
+contributes afterward, and the people who pay it are not the people who
 benefited from it. A check that saves you an hour a quarter and costs eleven
 contributors thirty seconds a day is a net loss that will never show up in any
 metric you look at. Gates need the same scrutiny as features, including the

@@ -28,6 +28,65 @@ product improvements. That is the right scope. The same report frequently calls 
 three, and routing it only to the documentation queue is how feedback gets
 answered without being used.
 
+## Overview
+
+Every documentation team collects feedback: a helpful-or-not widget, a support
+queue, issues on the samples repository, comments from a workshop. Very few
+teams can point to the changes that feedback caused. A developer feedback loop
+is the path from what a developer reported to what changed in the docs, the
+samples or the product, and the work this page describes is making that path
+short, correctly routed and visible to the person who reported.
+
+**The problem it solves is that instruments only see what someone thought to
+measure.** [Documentation analytics](docs-analytics.md), [search
+logs](search-log-analysis.md), CI gates and [time to first
+success](time-to-first-success.md) are all computed from artifacts. Each can be
+green while the experience is unusable, as the golden path shows with ten
+passing gates and one confused reader. Direct feedback is the one signal that
+reports a property nobody decided to check, which makes it rare, valuable and
+easy to waste.
+
+**The ideas come from usability research and product discovery.** Jakob
+Nielsen's argument that a handful of test users find most usability problems
+explains why a single report deserves attention: the first few readers expose
+most of what everyone after them will hit. His other well-known advice, to watch
+what users do rather than trust what they say, explains why a report has to be
+interpreted before it is acted on. Rob Fitzpatrick's *The Mom Test* makes the
+same point for product conversations: polite, vague answers mislead, and the
+useful question is about what someone actually did and expected.
+
+**A loop has four stages.** *Collection* captures the report with enough context
+to reproduce it: what the reader ran, on what, and what they expected.
+*Translation* decides what the report is evidence of, which, as the reference
+table shows, is often not what it names. "The docs are confusing" frequently
+means the product has no obvious entry point. *Routing* sends the finding to the
+queue that can fix it, which may be documentation, a sample, the product or more
+than one. *Closing* makes the change, records the report in the source and tells
+the reporter, ideally with a new check so the whole class of problem stays
+fixed.
+
+**Most teams stop at collection, or route everything to docs.** The first
+failure leaves a backlog of comments that nobody reads. The second produces
+documentation edits that work around product problems, which is cheaper this
+week and more expensive every week after. A loop that can send work to product
+needs an agreed path into the product team's planning; [developer
+advocacy](developer-advocacy.md) describes that partnership.
+
+**The limits are about supply and bias.** Direct feedback is scarce, because
+most readers who struggle leave without saying anything, and those who report
+tend to blame themselves and understate the problem. It is also
+unrepresentative: experts and the very frustrated write in more than everyone
+else. That is why the loop complements metrics rather than replacing them. A
+report tells you where to look; a [repeat-questions](repeat-questions.md) count
+or an analytics trend tells you how many people it affects.
+
+**For documentation work, the loop is what makes the other measurements
+trustworthy.** Each closed report that adds a check, such as a [cold-start
+test](coldstart-testing.md) of the second front door, turns a single reader's
+confusion into a permanent property of the corpus. Over time the gates come to
+measure what readers actually trip on, rather than what the team first guessed
+they would.
+
 ## How this applies to your role
 
 This matters because developer feedback is the only measurement in this
@@ -232,6 +291,59 @@ a reordered README; the lasting change is a check asserting that the first
 quick-start command after install produces something rather than reporting
 something.
 
+## Building it for real
+
+The golden path traces two reports from one known reader, through one maintainer
+who could change anything. A real program has thousands of readers, several
+intake channels, a product team with its own roadmap and reporters who expect an
+answer. These are the questions to answer, with the answer this guide would
+give.
+
+**Intake: how many channels should feed the loop?** As many as readers already
+use, merged into one triage queue. Page feedback widgets, support escalations,
+sample-repository issues, community forums and workshop notes all land in the
+same tracker with a source label. Asking readers to use your preferred channel
+loses most of the reports.
+
+**Triage: who reads raw feedback, and how often?** A named person on a weekly
+rotation, reading every item, not a sample. The rotation spreads the knowledge
+and prevents one person's interpretation from becoming the team's. An unread
+queue is worse than no widget, because it promises a response nobody gives.
+
+**Translation: how do you decide what a report is evidence of?** Reproduce it
+before labeling it. Run what the reader ran, note where you would have stalled,
+and ask the reporter what they expected if you can. Label the finding by cause
+(missing prerequisite, unfindable content, product gap, design disagreement),
+not by the page it names.
+
+**Routing to product: how does a product finding get acted on?** Through the
+product team's own intake, with evidence attached: the report, the reproduction
+and any count from [support deflection](support-deflection.md) or [search
+logs](search-log-analysis.md). Ask for a decision, not a fix, and record it. A
+product team that declines with a reason has still closed the loop; one that
+never answers needs an escalation path agreed in advance.
+
+**Volume: what do you do when there is too much feedback to handle?** Cluster
+before prioritizing. Group reports by cause, rank the clusters by readers
+affected and by how early in the journey they hit, and work the top of the list.
+[Docs prioritization](docs-prioritization.md) covers the ranking. One well-fixed
+cluster beats twenty individual replies.
+
+**Closing visibly: what does the reporter get back?** A reply naming what
+changed, or what did not and why, with a link to the commit or decision. Reply
+even when the answer is no. Readers who see their report land send another;
+readers who hear nothing stop reporting.
+
+**Privacy: what can you store from a report?** The content and enough context to
+reproduce it. Strip personal details, credentials and customer data before
+reports go into a shared tracker or into the source as a comment. Never copy a
+support ticket wholesale into a public issue.
+
+**Measurement: how do you know the loop works?** Track median time from report
+to closed decision, the share of reports routed outside documentation and the
+number of checks added because of a report. A loop that routes nothing to
+product, or adds no checks, is acknowledging feedback rather than using it.
+
 ## Explaining it to your team
 
 **Lead with the gate audit, because it is the strongest thing here.** "The first
@@ -299,6 +411,23 @@ claimed is a process. This is two events, one of them from a single reader, with
 no recurring intake, no triage policy and no second data point, and the
 [demonstrated](../demonstrated.md) page records developer feedback loops as
 having instances rather than a demonstrated practice.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Why You Only Need to Test with 5
+  Users](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/),
+  Jakob Nielsen, Nielsen Norman Group, 2000. The case for many small, repeated
+  studies over one large one, and why the first few readers reveal most of the
+  problems.
+- [First Rule of Usability? Don't Listen to
+  Users](https://www.nngroup.com/articles/first-rule-of-usability-dont-listen-to-users/),
+  Jakob Nielsen, Nielsen Norman Group, 2001. Why stated preferences and
+  self-reports are weak evidence, and why behavior should drive the fix.
+- [The Mom Test](https://www.momtestbook.com/), Rob Fitzpatrick, undated book
+  site. A practical guide to getting useful answers from polite people, by
+  asking about past behavior instead of opinions about ideas.
 
 ## Related
 

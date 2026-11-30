@@ -26,6 +26,65 @@ did not find it.
 The most useful single output is the zero-result list, which is a list, in
 readers' own words, of content you do not have.
 
+## Overview
+
+Every other signal on a documentation dashboard describes what readers did with
+the pages you have. A search query describes what they wanted before they found
+anything, in their own words, and it records the times they found nothing. That
+makes query logs the closest thing documentation has to readers telling you
+directly what is missing.
+
+**The practice is older than documentation sites.** Information retrieval
+research has studied query logs for decades, and Andrei Broder's 2002 paper "A
+taxonomy of web search" is a useful landmark: it argued that many searches are
+not requests for information at all, but attempts to reach a known place or to
+complete a task. Lou Rosenfeld's *Search Analytics for Your Site* (2011) brought
+the same thinking to ordinary site search, treating the log as a running
+conversation with readers and a source of content and navigation fixes.
+
+**The intent categories map onto documentation.** A reader typing a product name
+and "install" is navigating to a page they expect to exist. A reader pasting an
+error is trying to finish a task. A reader typing "how does caching work" wants
+an explanation. Each kind fails differently: a navigational query that fails
+means a missing or badly titled page, while a task query that fails often means
+the fix exists under different words.
+
+**Analysis has four stages.** *Collection* records the query, the number of
+results and, ideally, which result was clicked. *Normalization* lowercases,
+trims and groups variants so counts mean something. *Analysis* produces the
+lists that matter: zero-result queries, high-volume queries with low clicks,
+queries refined within a session, and words the corpus never uses. *Action*
+turns each finding into one of the responses in the reference tables. Most teams
+that collect logs stop after the first stage.
+
+**There are several logs, and they complement each other.** On-site search logs
+show readers already on your site. Hosted documentation platforms often include
+them; Read the Docs, for example, shows top queries with result counts over
+recent weeks. Search Console's performance report shows the queries that brought
+readers from Google, with impressions, clicks and position. Questions to an [AI
+assistant](ai-assistants.md) and support tickets add longer, fuller phrasings.
+Each covers readers the others miss.
+
+**Logs are compared with surveys, interviews and page analytics.** Surveys and
+interviews explain why, and logs cannot. Page analytics measure attention, and
+logs measure intent. The particular strength of a query log is that it is
+unprompted: nobody chose the question for the reader. Its weakness is that
+queries are short and stripped of context, so a query is evidence of a need, not
+a description of it.
+
+**The limits are real.** Documentation search volume is often small, so a month
+of logs may hold a handful of instances of any one query. Client-side search
+logs nothing at all. Query text is user-submitted and can contain secrets. And
+logs only describe readers who searched; people who gave up at the home page or
+went straight to a general search engine are absent. These are reasons to
+aggregate and combine sources, not reasons to skip collection.
+
+For documentation work, the decisive use is calibration. A [retrieval
+evaluation](retrieval-evaluation.md) set, a [findability](findability.md) audit
+and an [SEO](seo-for-docs.md) vocabulary check are all built on someone's idea
+of what readers ask. Query logs are the evidence that the idea matches readers,
+and without them no amount of internal measurement can say whether it does.
+
 ## How this applies to your role
 
 This matters because every other way of deciding what readers want is the author guessing.
@@ -231,6 +290,65 @@ them. [AI answer quality](ai-answer-quality.md) and repeat questions are each ev
 question set, and a question set without query data is the author's
 guess about readers, which is exactly the gap step 4 measures.
 
+## Building it for real
+
+The golden path works with a corpus, a built index and no real queries at all.
+Running search log analysis for real means collecting queries on a site that may
+not log them, protecting what readers paste, making sense of small numbers and
+turning findings into work that somebody does. These are the questions a team
+has to answer, with the answer this guide would give.
+
+**Collection: how do you log queries on a static site?** Send an analytics event
+from the search box with the query text, the result count and the position of
+any clicked result, and no user identity. That works with client-side search and
+costs a few lines. Move to hosted search with built-in analytics only if you
+need it for other reasons too.
+
+**Privacy: what do you keep, and for how long?** Scrub queries before storage
+with patterns for emails, tokens, keys and internal hostnames, keep raw queries
+for a short window such as 90 days, and keep normalized aggregates indefinitely.
+Exclude anything typed into authenticated or partner portals from shared
+reports. Write the policy down before the first export, not after the first
+leak.
+
+**Noise: what do you leave out?** Bot traffic, staff traffic and test queries.
+Staff search the docs differently from readers and in large numbers right after
+a release, so filter internal networks or authenticated staff sessions before
+counting. A zero-result list dominated by the team's own typos wastes the weekly
+review.
+
+**Small numbers: what if volume is low?** Aggregate over a longer window, a
+quarter rather than a week, and combine sources: on-site queries, Search Console
+queries, assistant questions and support ticket subjects in one list. Treat a
+single occurrence as a lead, not a finding, unless it names a missing concept
+outright.
+
+**Cadence and ownership: who reads the zero-result list?** A named person,
+weekly, on a rotation if the team is large, with a fixed outcome for each query:
+write, add words, fix titles, redirect or ignore with a reason. Findings go into
+the docs backlog with the query attached as evidence. A dashboard nobody is
+assigned to read is the commonest end state, so assign it.
+
+**Evaluation sets: how do logs feed them?** Sample real queries by frequency,
+keeping some rare ones, label the page each should retrieve, and add them to the
+golden set used in [retrieval evaluation](retrieval-evaluation.md) and [AI
+answer quality](ai-answer-quality.md). Refresh the sample each quarter, because
+vocabulary moves with the product and with [terminology
+drift](terminology-drift.md).
+
+**Assistant questions: are they the same as search queries?** Use the same
+pipeline, with stricter privacy, since questions are longer and include context
+people would not type into a search box. They are richer evidence of intent and
+closer to what [repeat-question analysis](repeat-questions.md) finds in support
+channels, so review them alongside the zero-result list rather than in a
+separate silo.
+
+**Measuring fixes: how do you know an action worked?** Track each fixed query:
+does it now return results, and does the expected page get the click? Track the
+overall zero-result rate too, but as a trend rather than a target, since the
+fastest way to lower it is to match more junk. A falling rate with rising
+refinements is a regression.
+
 ## Explaining it to your team
 
 **Lead with the asymmetry.** "Page views tell me what people found. Queries tell
@@ -288,6 +406,29 @@ are no queries, no zero-result list and no click-through data, and the one real
 reader question in step 4 arrived in conversation rather than through a search
 box. The [demonstrated](../demonstrated.md) page records the concept as partial:
 the retrieval side is demonstrated in `docpack`, and the log side is not.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [A taxonomy of web search](https://researchr.org/publication/Broder02), Andrei
+  Z. Broder, SIGIR Forum 36(2), 2002 (bibliographic record). The classic
+  argument that searches have goals other than information, which is the basis
+  of reading a query for intent.
+- [Search Analytics for Your Site: Conversations with Your
+  Customers](https://rosenfeldmedia.com/books/search-analytics), Louis
+  Rosenfeld, Rosenfeld Media, 2011. The practitioner's book on site search logs:
+  what to collect, how to analyze it and how to turn it into content and
+  navigation fixes.
+- [Search
+  analytics](https://docs.readthedocs.com/platform/stable/search-analytics.html),
+  Read the Docs, undated. A concrete example of documentation-platform search
+  analytics, what it records and how long it keeps it.
+- [Performance report (Search results): Overview and basic
+  setup](https://support.google.com/webmasters/answer/7576553), Google Search
+  Console Help, undated. The external half of the query picture: the queries
+  that bring readers to your docs from Google, with clicks, impressions and
+  position.
 
 ## Related
 

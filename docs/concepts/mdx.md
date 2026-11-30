@@ -28,6 +28,68 @@ The fact that matters more than the syntax: **MDX does not compile to HTML. It
 compiles to a JavaScript module.** Everything else on this page follows from
 that, including the one genuinely dangerous property.
 
+## Overview
+
+Markdown is good at prose and bad at anything that needs to behave. A tabbed set
+of code samples, a live request builder or a chart that reads from data cannot
+be written in Markdown, so teams used to paste HTML into pages or build those
+parts outside the docs. MDX solves that by letting a page import a component and
+use it as a tag inside ordinary prose, with the full power of a JavaScript
+framework behind it.
+
+**It started as a way to put JSX into Markdown and grew into a compiler.** The
+project's own documentation dates the format to 2018 and credits John Otander
+and Titus Wormer. MDX 2, in early 2022, was a rewrite: it made the parser follow
+CommonMark, started evaluating braces as JavaScript expressions, and dropped
+indented code blocks so that components could be nested by indentation. MDX 3,
+in late 2023, was a smaller step that raised the Node.js minimum and modernized
+the output.
+
+**The format has four parts layered on Markdown.** CommonMark covers the prose.
+JSX covers components and HTML-like tags. Expressions in braces put JavaScript
+values into the text, such as a version number. Import and export statements
+bring components and data into the page. Anything beyond CommonMark, such as
+tables, front matter or math, comes from plugins, so two MDX sites can accept
+different syntax.
+
+**Everything follows from the compilation target.** An MDX file becomes a
+JavaScript module that exports a component, and the page is whatever that
+component renders. That is why the golden path finds the compiler accepting an
+undefined component and emitting a runtime guard. It is also why some ordinary
+Markdown fails: JSX replaces HTML, so an HTML comment is a syntax error, and an
+angle-bracket autolink looks like a malformed tag. Bare `{` and `<` characters
+in prose have to be escaped for the same reason.
+
+**The alternatives each give up something different.** Plain
+[Markdown](markdown.md) with fenced directives or shortcodes, as in
+[MkDocs](mkdocs.md) extensions, gives a fixed set of rich blocks without a
+JavaScript toolchain. [reStructuredText](restructuredtext.md) and AsciiDoc have
+directives and macros that extend the format inside the generator, with stronger
+semantics and weaker interactivity. Markdoc, from Stripe, keeps tags declarative
+rather than executable, which trades power for safety and portability. MDX is
+the most flexible of these, and the only one where a page is a program.
+
+**Its limits are the costs of that flexibility.** The corpus becomes code:
+reviewers read JSX, components need owners, and upgrades of the compiler or the
+component library touch content. Pages tied to a component library cannot move
+to another [static site generator](static-site-generators.md) without a rewrite.
+Machine readers, whether a search indexer or a [chunking](chunking.md) pipeline,
+see either component source or whatever the component rendered, and neither is
+as clean as prose.
+
+**MDX is usually met through a generator.** [Docusaurus](docusaurus.md) treats
+it as the native page format, and other React and Vue site builders support it.
+The generator decides much of the behavior that matters: which plugins are on,
+which components are provided to every page without an import, and whether the
+build renders pages or only compiles them.
+
+**For documentation work, the question is what share of the corpus needs to
+behave.** A developer portal with interactive examples on a few dozen pages gets
+real value from MDX, and the rest of its pages can stay plain Markdown under the
+same generator. A corpus where every page is a component tree has traded
+portability and machine readability for a look. The useful policy is that facts
+live in prose, and components add interaction around them.
+
 ## How this applies to your role
 
 You meet it as an alternative to Markdown. In practice that means the
@@ -233,6 +295,62 @@ above rather than inherited from a migration guide.
 | A component replaces copy-pasted boilerplate on many pages | Pages are mostly unique |
 | Your audience is front-end developers | Your audience is anyone else |
 
+## Building it for real
+
+The golden path compiles six strings and builds one page. A real MDX corpus has
+hundreds of pages, a component library that changes, writers who are not React
+developers and machine readers that need text. These are the questions a team
+has to answer, with the answer this guide would give.
+
+**File extensions: should every page be MDX?** No. Keep pages as `.md` unless
+they use a component, and make `.mdx` the exception that a reviewer notices.
+Most integrations treat the two extensions differently, so plain pages stay
+plain Markdown, escape no braces and remain portable. The share of `.mdx` files
+is a direct measure of your lock-in.
+
+**Components: what belongs in the shared library?** Only components that more
+than a few pages need, each with an owner, a documented interface and an example
+page. One-off components written inline in a page are a review risk and should
+be rare. Provide common components to every page through the generator rather
+than through imports, so a rename is one change rather than hundreds.
+
+**Validation: how do you catch errors before readers do?** Make CI build and
+render every page, not just compile it; see [documentation
+CI](documentation-ci.md). If your generator does not pre-render, add a check
+that every capitalized tag in the corpus exists in the component library. Run
+[prose linting](prose-linting.md) with an MDX-aware parser, because a Markdown
+linter misreads JSX.
+
+**Migration: how do you move a Markdown corpus to MDX?** Do not convert files
+that do not need components. For those that do, run a script that finds HTML
+comments, autolinks, indented code blocks and bare braces and angle brackets,
+fix them in one reviewed change, and build. Treat it as a [content
+migration](content-migration.md), with a before and after comparison of rendered
+pages.
+
+**Upgrades: what happens when MDX or the component library changes?** Both are
+content changes. Pin the MDX version through the generator and upgrade on a
+branch with a [preview deployment](preview-deployments.md). When a component's
+interface changes, keep the old props working for a release, find every use with
+a search, and migrate them in one change.
+
+**Writers: who can edit an MDX page?** Anyone, if the components are documented
+and the build fails loudly. Give writers a short page of the available
+components with copyable examples, and put that page in the [style
+guide](style-guide.md). Do not expect writers to debug a JSX parse error; make
+the CI message point at the line.
+
+**Machine readers: what does an agent or a RAG pipeline see?** Decide it
+deliberately. Either render pages and extract text from the HTML, or export a
+plain Markdown version with components replaced by their text content. Keep
+facts in prose, not in component props, so they survive extraction; see
+[agent-ready content](agent-ready-content.md).
+
+**Security: can a page run arbitrary code?** Yes, so MDX from untrusted authors
+must never be compiled in a trusted build. Contributions from outside the team
+go through review like code. If you need user-authored rich content, use a
+declarative format whose tags cannot execute.
+
 ## Explaining it to your team
 
 **Lead with the compilation target.** "MDX compiles to a JavaScript module
@@ -293,6 +411,25 @@ claim that an undefined component reaches readers, and the second showed that
 is false for any generator that pre-renders. The page says what the compiler
 does and what a build does, separately, because conflating them is how the
 wrong advice gets published.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [What is MDX?](https://mdxjs.com/docs/what-is-mdx/), John Otander and Titus
+  Wormer, MDX documentation, 2018, modified 2025. The project's own description
+  of the format, including the list of Markdown features MDX does not support.
+  Read it before any migration.
+- [Troubleshooting MDX](https://mdxjs.com/docs/troubleshooting-mdx/), Titus
+  Wormer, MDX documentation, 2021, modified 2025. The common compile errors,
+  grouped by cause, with the fix for each. Useful as the reference to link from
+  a CI failure message.
+- [MDX 2](https://mdxjs.com/blog/v2/), Titus Wormer, MDX blog, 2022. The
+  announcement of the rewrite that defines the current syntax, including
+  evaluated expressions and the end of indented code blocks.
+- [MDX 3](https://mdxjs.com/blog/v3/), Titus Wormer, MDX blog, 2023. The smaller
+  release that most current generators are built on, with its breaking changes
+  listed.
 
 ## Related
 

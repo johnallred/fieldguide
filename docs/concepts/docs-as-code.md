@@ -23,7 +23,7 @@ opposite is documentation kept in a CMS, a wiki, or a shared drive, edited
 through a web form, and published by someone clicking a button.
 
 It is a workflow decision rather than a tooling decision, though it forces a
-long chain of tooling decisions afterwards.
+long chain of tooling decisions afterward.
 
 ## Overview
 

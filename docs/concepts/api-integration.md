@@ -486,8 +486,7 @@ Each source was opened and checked on 30 November 2026.
   Working Group, 2010, updated 2013. A short specification worth reading in
   full; its rule that a response carries either a result or an error, never
   both, is the protocol-level half of the two-channel problem.
--
-  [Tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools),
+- [Tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools),
   Model Context Protocol specification, version 2025-06-18. The error handling
   section defines protocol errors and tool execution errors flagged with
   `isError`, the exact distinction the golden path trips over.

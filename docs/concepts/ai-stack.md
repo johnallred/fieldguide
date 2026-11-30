@@ -28,6 +28,71 @@ The reason it needs a page is that the layers have independent version numbers
 and the compatibility rules between them are the single largest source of
 support load in this field.
 
+## Overview
+
+A trained model is a file of weights and a description of the computation that
+uses them. Getting from that file to a number on a screen takes several
+independent pieces of software, each written by a different team, released on
+its own schedule and versioned with its own numbers. The AI stack is the name
+for that chain. Knowing its shape is what lets a documentation person answer the
+question readers ask most: why does this sample not run on my machine?
+
+**The stack exists because no single project owns the path from model to
+metal.** Researchers build and train models in a framework such as PyTorch,
+TensorFlow or JAX, because frameworks make experimentation easy. Production
+systems want something else: fast, predictable execution on a particular kind of
+hardware. So a model is often exported to an exchange format such as ONNX,
+loaded by a runtime that is tuned for the target, which calls kernel libraries
+for the heavy arithmetic, which in turn depend on a driver and a toolkit such as
+[CUDA](gpu-computing.md). Each handoff is a contract between two projects, and
+each contract has a version.
+
+**ONNX is the clearest example of why the versions matter.** The ONNX
+specification versions two things separately. The IR version describes the file
+format itself and goes up only on a breaking change. The opset version describes
+which operators exist and what they mean, and it goes up whenever an operator is
+added or changed. A model records both, and a runtime declares which ranges of
+each it accepts. The golden path below shows what happens when the newest writer
+and the newest reader disagree about one of those numbers: a single-operator
+model that will not load.
+
+**The same pattern repeats at every layer.** A runtime is built against
+particular kernel library versions. A kernel library needs a minimum driver. A
+driver supports a range of hardware generations. NVIDIA's minor version promise,
+quoted in the reference section, needs five exceptions to be stated accurately,
+which shows how hard these rules are to simplify. A reader experiences all of
+this as one symptom, "the sample does not work", and the error text usually
+comes from whichever layer noticed first rather than the one that is wrong.
+
+**There are alternatives to a layered stack, and each moves the problem rather
+than removing it.** Running a model inside the framework it was trained in
+avoids the exchange format, but it ties deployment to the framework's release
+cycle and its heavier dependencies. Vendor containers bundle a tested
+combination of every layer, which is the most reliable way to run a sample and
+the least transparent about what was pinned. Hosted model APIs hide the stack
+entirely, so the version problem becomes the provider's, and the documentation
+problem becomes one of model names and deprecation dates instead. Those served
+systems are the subject of [inference serving](inference-serving.md).
+
+**What limits a documentation person here is depth, not access.** You do not
+need to write kernels or tune accelerators to do this work well. You need enough
+Python to install a pinned environment, run a sample, and check that its output
+is right rather than merely present. You also need the habit of reading release
+notes and compatibility tables for every layer a sample touches. The hard part
+is that the tables are scattered across projects, sometimes lag behind releases,
+and rarely agree on vocabulary.
+
+**This matters to documentation because version errors are the support load.** A
+tutorial that worked when it was written stops working when any layer under it
+moves, and nothing in the page changes to warn anyone. The durable artifacts in
+this domain are therefore unglamorous: a pinned requirements file, a
+tested-combinations table, a troubleshooting entry keyed to the exact error
+text, and a sample that asserts its output. Those come from [reproducible
+environments](reproducible-environments.md) and [code-sample
+validation](code-sample-validation.md) applied to a stack that changes faster
+than most. A writer who can read the stack can tell a reader which layer is
+wrong and what to change, which is the answer the reader came for.
+
 ## How this applies to your role
 
 This matters because whoever runs and validates AI samples will spend their first month on
@@ -222,6 +287,63 @@ simplified.
 [NVIDIA's minor version compatibility page](https://docs.nvidia.com/deploy/cuda-compatibility/minor-version-compatibility.html);
 the figures and carve-outs above are from that page, not from search results.)*
 
+## Building it for real
+
+The golden path reproduces one incompatibility between two packages on one
+CPU-only machine. Real documentation in this domain covers many samples, several
+hardware targets, readers on old and new versions, and a stack that moves every
+month. These are the questions a team documenting an AI stack has to answer.
+
+**Compatibility matrix: who owns it, and where does it live?** One team owns one
+matrix per product, generated from the CI runs that actually tested each
+combination, and published as a single page every sample links to. A
+hand-maintained table drifts within a release. If a combination was not run, it
+is not in the table, however likely it is to work.
+
+**Pinning: how tightly should a sample pin its dependencies?** Pin every layer
+exactly in the sample's requirements file or container tag, including the
+transitive packages that cause trouble, such as the exchange format library.
+State the tested combination at the top of the page. Readers can loosen pins
+themselves; they cannot reconstruct a combination you never recorded.
+
+**Newest versions: how do you find breakage before readers do?** Run every
+sample nightly against the newest release of each layer as well as the pinned
+set, and let the newest run fail without blocking publication. That run is an
+early warning, and each failure is either a bug to report upstream or a
+troubleshooting entry to write. Wire both runs into [documentation
+CI](documentation-ci.md).
+
+**Hardware: how do you document samples that need a GPU you cannot test on?**
+Say exactly what was tested, on what hardware and driver, and label everything
+else as untested rather than implying support. Get access to the real target for
+release testing, even if day-to-day runs use CPU. A sample that has never run on
+the hardware it names is a claim, not documentation; [GPU
+computing](gpu-computing.md) covers the driver side.
+
+**Output validation: what counts as a passing sample?** A sample passes when its
+output matches a stored reference within a stated tolerance, not when it exits
+cleanly. Store the reference with the sample, record which version produced it,
+and regenerate it deliberately when a version change moves the numbers. See
+[code-sample validation](code-sample-validation.md).
+
+**Error messages: where do troubleshooting entries go?** Key each entry to the
+exact error text a reader will paste into search, followed by the cause and the
+one-line fix. Put them on one searchable page per product, and file the same
+text upstream as a request to improve the message. The best fix is the one that
+makes the entry unnecessary.
+
+**Deprecations: how do you handle a version you no longer support?** Keep old
+samples reachable under their [versioned](versioning.md) docs with their pins
+intact, mark them unsupported, and remove them only on a published schedule.
+Deleting a working sample because a newer one exists breaks every reader on the
+older stack.
+
+**Benchmarks: should documentation publish performance numbers?** Only with the
+full configuration beside them: hardware, driver, every layer's version, batch
+size and precision. A number without its configuration is marketing. When the
+numbers come from another team, link to their source instead of copying them, so
+the page cannot quietly go stale.
+
 ## Explaining it to your team
 
 **Lead with the version problem, because it is the job.** "Running and
@@ -281,6 +403,26 @@ opening NVIDIA's own compatibility page, and is cited as reading rather than as
 experience: no CUDA, no GPU and no driver work happened on this machine. The
 [demonstrated](../demonstrated.md) page records the ONNX half as demonstrated
 and the accelerator half as not.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [ONNX Versioning](https://onnx.ai/onnx/repo-docs/Versioning.html), ONNX
+  project, undated (ONNX 1.24.0 documentation). The specification's own account
+  of IR versions and operator sets, with the table that maps each ONNX release
+  to its IR and opset numbers. Read it to understand the two axes in the golden
+  path.
+- [ONNX Runtime
+  compatibility](https://onnxruntime.ai/docs/reference/compatibility.html), ONNX
+  Runtime documentation, undated. The runtime's backward compatibility promise
+  and its release-by-release table of supported opsets and IR versions. A good
+  example of a compatibility page, and of how easily such a table falls behind
+  the releases.
+- [CUDA Compatibility](https://docs.nvidia.com/deploy/cuda-compatibility/),
+  NVIDIA, last updated November 2026. The guide to minor version and forward
+  compatibility between CUDA toolkits and drivers. Read it for the driver layer,
+  and for a model of how much of a compatibility page is exceptions.
 
 ## Related
 

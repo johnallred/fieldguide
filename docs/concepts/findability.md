@@ -28,6 +28,66 @@ The useful move is to stop treating search as a feature your generator
 provides and start treating the search index as an artifact you are
 responsible for. It is a file. You can open it.
 
+## Overview
+
+A reader who knows what they want, and cannot get to it, experiences the same
+thing as a reader whose page does not exist. Findability is the property that
+closes that gap. It covers every route from a need to a page, and on a
+documentation site the route most often taken, and least often checked, is the
+search box.
+
+**The idea comes from information architecture.** Peter Morville's *Ambient
+Findability* (2005) made the word common, arguing that being findable is a
+property you design for rather than a side effect of publishing. The related
+idea of information scent explains how readers move: before clicking, they judge
+from labels, snippets and context how likely a result is to answer them, and
+they follow the strongest scent. A result list with vague titles has no scent,
+however good the pages behind it.
+
+**On-site search has three parts, and only one of them is the engine.** The
+*index* decides what text is matchable: which fields go in, at what granularity,
+with what left out. The *ranking* decides order, and on most static docs sites
+that is lexical scoring with extra weight on titles and headings. The
+*presentation* decides whether the reader recognizes the right result: the
+title, the location and the snippet. Most teams tune the engine and inherit the
+other two from defaults, which is backward, because index content and result
+titles are where the failures on this page come from.
+
+**Lexical search matches words, not meaning.** A page about access tokens does
+not match a search for "API key" unless those words appear on it. Semantic
+search over [embeddings](embeddings.md) narrows that gap and opens another,
+since it can miss exact identifiers that keyword search catches. That is the
+same tradeoff [RAG](rag.md) faces, and the same hybrid answer applies. For a
+docs site, the cheapest fix is still putting the reader's words on the page,
+which is also what [SEO](seo-for-docs.md) asks for.
+
+**There are three ways to host search on a static site.** A client-side index,
+such as the lunr-based search in Material for [MkDocs](mkdocs.md), is one file
+every searching visitor downloads; it is private and works offline, and it grows
+with the corpus. A chunked static index, such as Pagefind, splits the index so a
+search loads only the parts it needs. A hosted search service moves the index to
+a server, adding analytics, synonym lists and permission filtering, at the cost
+of a vendor and of readers' queries leaving your site.
+
+**Navigation and search serve different readers.** [Information
+architecture](information-architecture.md) and navigation serve people who are
+browsing and do not yet know the vocabulary. Search serves people who know
+roughly what they want and can type it. A site needs both, and each covers the
+other's failure: search rescues a bad hierarchy, and a clear hierarchy rescues a
+reader whose words the index lacks.
+
+**Findability has hard limits.** It cannot surface content that does not exist,
+and it cannot match a word no page contains. Neither failure is visible from the
+search box, which returns results either way. The only direct evidence of both
+is what readers typed, which is why [search log
+analysis](search-log-analysis.md) is the natural next step after an index audit.
+
+For documentation work, the reason to treat the index as an artifact is that
+developers and [AI assistants](ai-assistants.md) now search the same corpus.
+Both depend on [metadata](metadata.md) reaching the index, on sensible
+[chunk](chunking.md) granularity and on headings that name what a reader would
+type. Fixing one usually fixes the other.
+
 ## How this applies to your role
 
 Documentation has to be discoverable by developers and by [AI assistants](ai-assistants.md), and
@@ -234,6 +294,68 @@ Material supports prebuilding and compressing the index, and beyond roughly a
 thousand pages the answer is a hosted search service rather than a client-side
 one. Knowing the crossover exists, and where yours sits, is the point.
 
+## Building it for real
+
+The golden path audits one site's built index, once, for one field. A real
+documentation site has several products and versions, an index that grows every
+release, readers whose vocabulary drifts from yours, and a search box that
+nobody is assigned to. These are the questions a team running search has to
+answer, with the answer this guide would give.
+
+**Engine choice: client-side, chunked static or hosted?** Start with the
+client-side search your generator ships, and measure the index size every
+release. When the download becomes noticeable on a slow connection, move to a
+chunked static index if you want to stay on static hosting. Move to hosted
+search when you need query logs, synonym lists or results filtered by
+permission, not before.
+
+**Versions: how should search treat several versions of the same page?** Scope
+results to the version the reader is viewing by default, with an explicit
+control to widen the search. Never mix versions in one unlabeled result list;
+two near-identical titles with different answers is worse than one result. See
+[versioning](versioning.md).
+
+**Vocabulary: where do synonyms live?** On the page first. Put a deprecated or
+common alternative name in the text once, where lexical search will find it, and
+record the mapping in the [style guide](style-guide.md). Use an engine-level
+synonym list only for terms that cannot reasonably appear on the page, and take
+its entries from search logs rather than from guesses.
+
+**Ranking: how much should you tune it?** Little. Weight titles and headings
+above body text, demote or exclude generated index pages and stubs, and stop
+there. Pin a result by hand only for a few high-volume queries, with a written
+reason and an owner, because pinned results go stale silently when pages move.
+
+**Testing: how do you know a change helped?** Keep a short list of real queries,
+each with the page that should come first, and run it against the built index in
+[CI](documentation-ci.md). Take the queries from logs where you have them. A
+hand-written list is a start, and [retrieval
+evaluation](retrieval-evaluation.md) explains why it is not a measurement until
+real queries replace it.
+
+**Several products: one search box or many?** One, across all public
+documentation, with the product as a filter and as a label on every result.
+Readers do not know which site holds the answer, and a search that only covers
+one property sends them to a general search engine instead.
+
+**Privacy: what happens to readers' queries?** Decide on purpose. A client-side
+index logs nothing, which is private and leaves you blind. A hosted service
+records queries on a vendor's servers, which needs a retention setting and a
+line in your privacy notice. Readers paste tokens and hostnames into search
+boxes, so store aggregates, not transcripts.
+
+**Ownership: who owns search quality?** The documentation team, with the index
+treated as a build output it is responsible for. The engine may belong to a
+platform team, but what goes into the index, how results are titled and which
+queries fail are content decisions. A search box with no owner degrades one
+release at a time.
+
+**Assistants: should search and the assistant share an index?** Share the
+corpus, the [metadata](metadata.md) and the section boundaries, and keep
+separate indexes tuned for each, since a person scanning results and a model
+reading passages want different units. Evaluate both against the same real
+questions so a fix to one is checked against the other.
+
 ## Explaining it to your team
 
 **Lead with the index as an artifact.** "I treat the search index as something
@@ -282,6 +404,29 @@ there too. The same defect existed in this guide, which is the part worth tellin
 wrote the page about metadata having no readers while shipping a field with no
 readers, and found it by auditing the index. Every page now carries its own
 description, with a gate proving it.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Ambient
+  Findability](https://www.oreilly.com/library/view/ambient-findability/0596007655/),
+  Peter Morville, O'Reilly Media, 2005. The book that made findability a design
+  goal. Read the opening chapters for the framing; the technology examples have
+  dated.
+- [Information Scent: How Users Decide Where to Go
+  Next](https://www.nngroup.com/articles/information-scent/), Raluca Budiu,
+  Nielsen Norman Group, 2020. A short explanation of information scent and
+  foraging, and why labels and snippets decide whether the right result gets
+  clicked.
+- [Setting up site
+  search](https://squidfunk.github.io/mkdocs-material/setup/setting-up-site-search/),
+  Material for MkDocs, Martin Donath, undated. The configuration of the
+  client-side index this page audits, including what it puts in
+  `search_index.json`.
+- [Pagefind](https://pagefind.app/), Pagefind project, undated (version 1.6.0
+  shown). A chunked static search index, and a concrete answer to what to do
+  when a single client-side index file gets too large.
 
 ## Related
 

@@ -26,6 +26,64 @@ system, and copies drift. Text makes it possible to check a diagram against
 the thing it describes, or to generate it from that thing, which a picture
 pasted from a drawing tool never allows.
 
+## Overview
+
+Most documentation diagrams start life in a drawing tool, get exported as an
+image and pasted into a page. From that moment they are frozen. The system they
+describe keeps changing, the source file sits on one person's laptop, and a
+reviewer of the next change cannot see that the picture is now wrong. Diagrams
+as code replaces the image with a short text description that a renderer turns
+into a picture at build or view time.
+
+**The approach came from developers who wanted diagrams to behave like code.**
+Graphviz showed early that a graph could be described as text and laid out
+automatically. PlantUML applied the idea to UML and other software diagrams.
+Mermaid, created by Knut Sveidqvist, made it native to Markdown and names the
+problem it set out to solve: "doc-rot". Adoption jumped when GitHub began
+rendering `mermaid` fenced blocks directly in Markdown files, issues and pull
+requests in 2022, because a diagram then needed no build step at all on the
+platform where most docs are reviewed.
+
+**There are three ways to get a diagram from text, and they differ in how much
+they prevent drift.** The first is hand-written text: an author writes Mermaid
+or PlantUML by hand, and the gain is that the diagram is diffable and reviewable
+with the change that affects it. The second is checked text: a script compares
+the diagram with the system it claims to show, such as a CI workflow or a
+service registry, and fails when they disagree. The third is generated text: the
+diagram is produced from the system's own configuration, so there is nothing to
+keep in sync. The golden path below walks from the first to the third.
+
+**The main parts are a language, a renderer and a place to render.** The
+language is the text syntax: Mermaid, PlantUML, D2, Graphviz's DOT and many
+others. The renderer turns that text into SVG, either in the reader's browser,
+as GitHub and Material for MkDocs do with Mermaid, or at build time with a
+command-line tool. Services such as Kroki put many diagram languages behind one
+HTTP API, which helps a site that needs several. The Reference section below
+compares the common choices.
+
+**Diagrams as code is about format; architecture models are about content.** A
+text format says nothing about what a diagram should show. Simon Brown's C4
+model fills that gap for software architecture with a fixed set of levels
+(system context, containers, components and code) and is deliberately
+independent of notation and tooling. Teams often pair the two: C4 decides what
+each diagram shows, and a text language keeps it in the repository.
+
+**The limits are layout and intent.** Automatic layout is good enough for
+pipelines and sequences and poor for dense architecture pictures, where a human
+would place boxes for meaning. Generated diagrams are only possible where the
+system has a machine-readable shape. A diagram that explains an idea rather than
+a configuration cannot be checked against anything, so for those the benefit is
+review and [accessibility](accessibility.md), not correctness.
+
+**For documentation work, the payoff is trust and access.** Readers use diagrams
+to orient themselves and rarely read them critically, so a stale diagram
+misleads more quietly than a stale sentence. A text diagram can carry a title
+and description for screen readers, can be indexed by search and retrieval, and
+can be read by a language model as structure rather than as pixels. That puts
+diagrams under the same [docs-as-code](docs-as-code.md) discipline as the prose
+around them, including [CI](documentation-ci.md) and
+[single-sourcing](single-sourcing.md) from the source of truth.
+
 ## How this applies to your role
 
 This matters because diagrams are the part of the documentation that goes wrong most
@@ -220,6 +278,60 @@ Opened and checked on 2026-11-23:
 [Mermaid CLI](https://github.com/mermaid-js/mermaid-cli),
 [PlantUML](https://plantuml.com/).
 
+## Building it for real
+
+The golden path checks one diagram against one workflow and then generates it. A
+documentation set has dozens of diagrams in several languages, drawn by
+different people, many describing things with no configuration file to check
+against.
+
+**Inventory: where do you start with an existing set of image diagrams?** List
+every image that is a diagram, note what each one describes and whether that
+thing has a machine-readable source. Convert first the ones that describe a
+pipeline, schema or deployment, because those can be checked or generated. Leave
+purely conceptual illustrations as images with good alternative text until they
+need to change.
+
+**Language: should a team standardize on one?** Yes. Pick Mermaid unless a
+diagram type you need is missing, because readers' platforms render it without a
+build step. Allow PlantUML or another language only for named cases, and render
+all of them through one pipeline so authors do not each invent their own.
+
+**Rendering: in the browser or at build time?** Render at build time to SVG for
+the published site when you need stable output, offline reading or exports to
+PDF. Let the platform render in the browser for README files, issues and pull
+requests. Either way, fail the build when a diagram does not parse, so readers
+never see raw source.
+
+**Drift: how do you keep diagrams true?** Generate any diagram whose subject has
+a configuration file, and check generated output is current in CI. For diagrams
+that cannot be generated, record what each depicts in a comment in its source
+and list the paths that, when changed, should trigger a review of it; a
+CODEOWNERS entry or a CI warning does the rest.
+
+**Accessibility: what does every diagram need?** A title and a description in
+the diagram itself (Mermaid's `accTitle` and `accDescr`), plus a table or prose
+equivalent on the page for any diagram a reader needs to act on. Generate the
+description from the same data as the arrows wherever the diagram itself is
+generated. Enforce it with a check, as [accessibility checks](accessibility.md)
+do for images.
+
+**Scale: what happens when a diagram gets too big?** Split it. A diagram that
+needs scrolling or tiny text is two diagrams at different levels of detail,
+which is exactly what the C4 levels formalize. If automatic layout makes it
+unreadable, that is a sign it shows too much, not a reason to go back to a
+drawing tool.
+
+**Security: can a diagram service leak anything?** A hosted renderer receives
+your diagram source, which may include internal hostnames and architecture. Use
+a self-hosted renderer or build-time rendering for internal or partner diagrams,
+and follow your [security documentation](security-documentation.md) rules for
+what a diagram may show publicly.
+
+**Ownership: who maintains each diagram?** The team that owns the system it
+depicts, through the same review as the system's code. A diagram owned only by
+the docs team will drift as soon as that team stops watching the system.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with drift, not with tooling. "Our pipeline diagram
@@ -271,6 +383,29 @@ runs `fieldguide build --check`, so adding a job to the workflow fails the
 change until the diagram is regenerated. In your own docs, the sign is that a
 change to a pipeline or a service fails a pull request until its diagram
 changes too.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [About Mermaid](https://mermaid.js.org/intro/), Mermaid project, undated. The
+  project's own statement of why it exists, with examples of each diagram type.
+  A quick way to see what the language can and cannot draw.
+
+- [Include diagrams in your Markdown files with
+  Mermaid](https://github.blog/developer-skills/github/include-diagrams-markdown-files-mermaid/),
+  Martin Woodward and Adam Biagianti, The GitHub Blog, 2022. How GitHub renders
+  Mermaid blocks in Markdown and why it isolates rendering in a separate frame.
+  Useful background for anyone deciding where diagrams should render.
+
+- [C4 model for visualising software architecture](https://c4model.com/), Simon
+  Brown, undated. A small, fixed set of architecture diagram levels that works
+  with any notation or tool. Read it before drawing your first architecture
+  diagram as code.
+
+- [Kroki!](https://kroki.io/), Yuzu tech, undated. One HTTP API in front of many
+  diagram languages, including Mermaid, PlantUML, D2 and Graphviz. Worth knowing
+  when a site needs more than one language or a self-hosted renderer.
 
 ## Related
 

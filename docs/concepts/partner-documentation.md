@@ -24,6 +24,72 @@ acting for each of them. The hard part is not writing differently for each. It
 is that the same source tree has to produce different outputs, and a mistake
 publishes something it should not.
 
+## Overview
+
+Most documentation advice assumes one audience reading one public site.
+Companies that sell platforms rarely work that way. A graphics, simulation or AI
+infrastructure company typically has public developers, partners under contract
+building on early releases, internal engineering and field teams, and now AI
+agents acting for each of those groups. Much of what each audience needs
+overlaps, and some of it must never reach the others. Partner and internal
+documentation is the practice of serving all of them from content that is shared
+where it can be and separated where it must be.
+
+**The problem is a publishing problem before it is a writing problem.** Writing
+a partner certification guide or an internal runbook is ordinary technical
+writing. The difficulty is that the same corpus feeds several outputs, and a
+mistake in how pages are sorted into those outputs publishes something to the
+wrong audience. A leaked roadmap, a named customer's incident or an unreleased
+API is not a typo that can be quietly corrected; once seen, it cannot be
+withdrawn.
+
+**There are two broad approaches, and both are legitimate.** The first keeps
+each audience's content in a separate repository and site. Leaks become very
+unlikely, but shared procedures get written twice and drift apart. The second
+keeps one source tree, marks each page with an audience or visibility field from
+a [closed vocabulary](taxonomy.md), and builds a separate output for each tier,
+as [single sourcing](single-sourcing.md) recommends for reuse. That keeps
+content consistent and makes the publish step a security control. Teams often
+mix them: one tree for product content that spans tiers, separate stores for
+material such as incident history that never will.
+
+**The safe direction for that publish step is an old security principle.**
+Saltzer and Schroeder's classic paper on protection argues for basing access
+decisions on permission rather than exclusion, because a mistake in a
+permission-based design fails by refusing access, which someone notices. The
+golden path below applies exactly that idea to a docs build: copy in what a tier
+is allowed to see, never filter out what it is not, and treat an unclassified
+page as a build failure.
+
+**Agents change the problem.** Navigation-era publishing had a natural boundary:
+each tier was a site behind its own login. Retrieval does not inherit that
+boundary. A single [vector index](vector-stores.md) over every tier, queried by
+an [assistant](ai-assistants.md), will answer a public question with an internal
+passage. OWASP's guidance on vector and embedding weaknesses names this
+cross-tenant leakage as a core risk and calls for strict partitioning by access
+level. Agents reaching content through an [MCP](mcp.md) server raise the same
+question, which is why the protocol's authorization specification requires
+servers to check that each token was issued for them.
+
+**What limits any technical gate is that it can only check what is labeled.** A
+visibility field catches a misclassified page; it does not catch a partner's
+name mentioned in a public page's prose, an internal term in a code comment, or
+a screenshot that shows a roadmap. Those need review by people who know what is
+sensitive. The access model itself also belongs to others: legal, partner
+programs, security and platform engineering decide who may see what. The
+documentation team's job is to make the content carry those decisions
+faithfully.
+
+**This matters because documentation increasingly is the channel through which
+partners and agents learn a product.** Partner programs depend on giving
+contracted developers early, accurate information under clear terms, and
+internal teams depend on candid content they can trust stays internal. A
+documentation professional who understands tiers, fails closed by default and
+notices the moment an [information architecture](information-architecture.md)
+field becomes an access boundary protects all of those relationships. It is also
+a practical topic for [RAG](rag.md) pipelines and any assistant built over a
+corpus that was never meant to be read as one.
+
 ## How this applies to your role
 
 Knowledge goes to four audiences, and the list is deliberate: developers,
@@ -255,6 +321,62 @@ Worth saying plainly, since this is `context` tier:
 Your job is that the [content model](content-model.md) carries the distinction, the publish step
 fails closed, and the retrieval layer respects it.
 
+## Building it for real
+
+The golden path builds three tiers from three pages with one script on one
+machine. Real partner documentation involves contracts, identity systems,
+several delivery channels, partners who come and go, content that changes tier
+over time and assistants indexing all of it. These are the questions to answer.
+
+**Classification: who decides a page's tier?** The author proposes it, and the
+owner of the access policy, usually partner programs or the product team,
+approves anything above public. Default by directory so most pages need no
+decision, require the field everywhere, and block the build on a missing or
+unknown value. Put the vocabulary in the [content model](content-model.md) so
+tools and people read the same list.
+
+**Retrieval: how do you keep assistants inside a reader's tier?** Build one
+index per tier, or enforce the caller's tier as a hard filter before ranking,
+never as an instruction in the prompt. Test it with a query whose best answer is
+an internal page, run as a public user, and confirm the answer does not appear.
+[RAG](rag.md) and [vector stores](vector-stores.md) cover the mechanics.
+
+**Agent access: what does an MCP or API endpoint over the docs need?** Real
+authorization tied to the caller's identity, with tokens checked for the right
+audience, and results filtered by that identity's tier. An unauthenticated
+endpoint over a mixed corpus is a public endpoint, whatever its documentation
+says. Generate any [llms.txt](llms-txt.md) per tier as well.
+
+**Tier changes: what happens when a partner feature becomes public?** Treat the
+change as a release step with an owner: update the visibility value, review the
+page for partner-only details that should not travel with it, rebuild every tier
+and reindex every assistant. Record the change in the [release
+notes](release-notes.md) for the audience gaining access.
+
+**Leaks: what do you do when something is published to the wrong tier?** Pull it
+from the site, the search index, every retrieval index and any cache or feed at
+once, then tell the policy owner and security. Do not quietly fix it and move
+on. Afterward, add a test that would have caught it, the same way a
+[documentation CI](documentation-ci.md) check is added after any defect.
+
+**Partner offboarding: what happens when a contract ends?** Access is removed
+through identity systems, not documentation, but the docs team should confirm
+that downloadable bundles, offline copies and partner-specific assistants are
+covered by the plan. Content the partner already downloaded cannot be recalled,
+which is an argument for keeping the most sensitive material browse-only.
+
+**Monitoring: how do you know the gate still works?** Run the tier tests in CI
+on every build: a planted page for each tier, a page with no field and a page
+with a misspelled value, each checked against every output, including search
+indexes and generated summaries. Alert on any page appearing in a tier it was
+not approved for.
+
+**Internal content: should it live in the same tree at all?** Only if a
+meaningful share of it is reused across tiers. Runbooks, incident reviews and
+named-customer material rarely are, and keeping them in a separate internal
+store removes a whole class of leak. Shared product content belongs in the
+single tree; candid internal content usually does not.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the whitelist and the agent
@@ -346,6 +468,27 @@ well as a gate.
 **Why it does not commit.** The gate commits and the stakes do not. The
 demonstration that matters is a year of publishing without a leak, and that is
 an absence of incidents in someone else's organization.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The Protection of Information in Computer
+  Systems](https://web.mit.edu/Saltzer/www/publications/protection/), Jerome H.
+  Saltzer and Michael D. Schroeder, undated web edition. The classic paper on
+  protection design principles, including fail-safe defaults: base access on
+  permission rather than exclusion. The reasoning behind the whitelist publish
+  step, from its source.
+- [LLM08:2025 Vector and Embedding
+  Weaknesses](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/),
+  OWASP Gen AI Security Project, 2025. The risk entry for retrieval systems,
+  covering unauthorized access, cross-tenant leakage and the call for
+  partitioning by access level. Use it to make the case for per-tier indexes.
+- [Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization),
+  Model Context Protocol specification, version 2025-06-18. How HTTP-based MCP
+  servers authorize callers with OAuth, including the requirement that servers
+  accept only tokens issued for them. Read it before exposing documentation to
+  agents through MCP.
 
 ## Related
 

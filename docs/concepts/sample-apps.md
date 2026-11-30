@@ -29,6 +29,64 @@ is **gallery**, because it is the index that creates the obligations. A gallery
 is a published list of promises: these things exist, they work, and they are
 worth your time.
 
+## Overview
+
+Some things cannot be shown in a snippet. How configuration is layered, how
+authentication threads through a request, how a project's files are organized:
+these are shapes, and a reader learns a shape by running a whole project and
+poking at it. Sample applications exist for that. A gallery collects them and
+tells readers which ones exist, what each teaches and that they work, and those
+three promises are what this page is about.
+
+**Samples are documentation that executes, so they decay like software.**
+Google's technical writing course puts it plainly: good sample code is often the
+best documentation, so treat it like production code, keep it correct and retest
+it as systems change. A prose page goes stale slowly and visibly. A sample app
+goes stale silently, the day a dependency releases a breaking change or an API
+retires a field, and the first person to find out is a reader who blames the
+product. Every sample has its own dependency tree and its own decay clock, which
+is why a gallery is a maintenance commitment rather than a collection.
+
+**A gallery has three layers.** The *samples* are standalone repositories or
+directories, each with an entry point and a declared environment. The *manifest*
+is a machine-readable list of what exists, what each sample teaches, how to run
+it and what it should print. The *index* is the page readers browse, generated
+from the manifest so it cannot list something that is not there. The manifest is
+the layer most teams skip, and without it neither verification nor coverage can
+be measured, as the reference table shows.
+
+**Sample apps sit beside two lighter alternatives.** An in-page [code
+sample](code-sample-validation.md) shows one call and rides on the docs build. A
+[walkthrough](sample-walkthroughs.md) explains one task end to end and is meant
+to be read. A sample app is meant to be run first and read second, and it earns
+its cost only when the subject is an architecture. Teams often over-build
+samples for small features and under-build them for the integration patterns
+readers actually struggle with. A [demo](demo-design.md) is different again: it
+is performed, and its code is optimized for a slot, not for copying.
+
+**The usual failures are drift, absence and irrelevance.** Drift is a sample
+that runs and prints the wrong thing, which only an output assertion catches.
+Absence is a gallery entry for a sample that was planned but never finished.
+Irrelevance is the subtle one: every sample works and none of them covers what
+readers ask about, because samples followed feature launches rather than demand.
+The golden path measures that gap against support tickets, and [support
+deflection](support-deflection.md) explains the signal.
+
+**Ownership is the limit that decides whether a gallery survives.** Tom
+Johnson's guide on sample apps warns that teams should settle who maintains a
+sample before publishing, because an abandoned repository leaves the docs team
+supporting code it does not control. Licensing and legal review add their own
+friction. A gallery with a sample per owner, nightly verification and a
+documented [retirement](content-retirement.md) path stays honest. One without
+them grows until a reader finds the broken entries for you.
+
+**For documentation teams, the gallery is where content quality becomes testable
+at the project level.** It depends on [reproducible
+environments](reproducible-environments.md) and CI, it feeds demos and
+workshops, and it is often the most-copied code your organization publishes.
+Getting it right means readers start from working, current code instead of the
+version that worked when someone wrote it.
+
 ## How this applies to your role
 
 This matters because a gallery is where a corpus's maintenance debt becomes visible to
@@ -229,7 +287,7 @@ likelier to be read.
 | `status` | Permits a published "unmaintained" state |
 
 `teaches` is the one most galleries omit and the one that makes the gallery
-analysable. Without it you cannot answer whether the gallery covers anything,
+analyzable. Without it you cannot answer whether the gallery covers anything,
 only whether it runs.
 
 ### How galleries actually fail
@@ -263,6 +321,62 @@ A gallery needs a documented way to remove an entry, or it only grows.
 a redirect if it had a URL, and say why. A sample marked unmaintained in a
 gallery is more honest than one quietly broken, and far more honest than one
 listed and absent.
+
+## Building it for real
+
+The golden path builds a four-entry gallery with toy programs that run in
+milliseconds and need no credentials. A real gallery has dozens of samples in
+several languages, cloud resources that cost money, secrets, external
+contributors and a product that ships every few weeks. These are the questions
+to answer, with the answer this guide would give.
+
+**Ownership: who maintains each sample?** One named owner per sample, recorded
+in the manifest, with the docs team owning the gallery and its checks. A sample
+whose owner leaves gets a new owner within a release cycle or moves to
+unmaintained status. Samples owned by "the team" are owned by nobody.
+
+**Repository layout: one repository or many?** One repository for samples that
+share a language and a release cadence, so a single CI configuration and a
+single dependency policy cover them. Separate repositories only when readers
+need to clone a sample on its own, such as a template. GitHub template
+repositories suit starter projects, because readers get a clean copy without the
+sample's history.
+
+**Dependencies: how do you keep samples current without breaking them?** Pin
+every dependency, then let an update bot such as Dependabot propose upgrades on
+a schedule, and merge them only when the sample's output assertion passes.
+Unpinned samples break on someone else's release day; pinned samples with no
+updates quietly teach old versions.
+
+**Cloud resources and cost: how do you test samples that need real services?**
+Run them nightly against a dedicated test account with budget alerts and
+automatic teardown, as the reference section's CI strategies suggest. Use the
+provider's emulator or sandbox where one exists. A sample that cannot be tested
+cheaply should say so in its manifest rather than claim verification it does not
+have.
+
+**Secrets: how do samples handle credentials?** Read them from environment
+variables, commit an example environment file with placeholder values and never
+commit a real key, even a test one. Add secret scanning to the repository.
+Readers copy sample code into production, so whatever pattern the sample uses
+for credentials is the pattern they ship.
+
+**Product releases: what happens to samples when the API changes?** The pull
+request that changes the API runs the affected samples, using path-based
+triggers from the CI table. Breaking changes ship with updated samples or with
+those samples marked unmaintained in the same release.
+[Versioning](versioning.md) decides whether old samples stay available for
+readers on old versions.
+
+**External contributions: should you accept community samples?** Yes, into a
+clearly labeled community section with the same manifest requirements and
+checks, and with the contributor named as owner. Promote a community sample to
+the main gallery only when your team agrees to own it.
+
+**Coverage: how do you decide what to build next?** From demand, not from
+launches: count tickets, search queries and forum questions by topic and compare
+them with the manifest's `teaches` field. Build the sample for the largest
+uncovered topic first. Retire samples that teach topics nobody asks about.
 
 ## Explaining it to your team
 
@@ -318,6 +432,29 @@ one. What travels is one real measurement and one method: half the gallery was
 unverifiable, which the entrypoint and output checks found, and the coverage
 cross-tabulation is a method whose ticket counts here are invented and have to
 come from your own queue.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Creating sample
+  code](https://developers.google.com/tech-writing/two/sample-code), Google for
+  Developers, Technical Writing Two, updated 2025. A short lesson on what makes
+  sample code good: correct, concise, safe to reuse, commented where it is not
+  obvious and retested as systems change.
+- [Sample
+  apps](https://idratherbewriting.com/learnapidoc/docapis_sample_apps.html), Tom
+  Johnson, I'd Rather Be Writing, updated 2026. A technical writer's view of
+  sample apps, including the ownership and licensing questions to settle before
+  publishing one.
+- [Dependabot version
+  updates](https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/about-dependabot-version-updates),
+  GitHub Docs, undated. How scheduled dependency update pull requests work,
+  which is the usual mechanism for keeping pinned samples current.
+- [Creating a template
+  repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository),
+  GitHub Docs, undated. How to publish a starter sample that readers can copy
+  into a new repository without its history.
 
 ## Related
 

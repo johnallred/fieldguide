@@ -25,6 +25,63 @@ machine cannot infer from prose.
 It is the only place where your [content model](content-model.md) becomes
 visible to something that fetches your HTML and does not run your search index.
 
+## Overview
+
+A documentation page knows a great deal about itself before it is rendered: its
+type, its audience, when it last changed, what it depends on. Almost none of
+that survives into the HTML a crawler fetches. Structured data is the standard
+way to carry it across, as a small block of machine-readable statements about
+the page in a vocabulary other systems already understand.
+
+**There are two pieces: a vocabulary and a syntax.** The vocabulary is
+schema.org, a shared set of types such as `TechArticle` and properties such as
+`headline` and `dateModified`. The syntax is usually JSON-LD, a W3C
+Recommendation since July 2020 for expressing linked data as ordinary JSON.
+Google recommends JSON-LD where a site can use it, and still accepts Microdata
+and RDFa, which put the same statements in HTML attributes instead.
+
+**`TechArticle` fits documentation, with gaps.** Schema.org defines it as a
+technical article, gives it two properties of its own, `dependencies` and
+`proficiencyLevel`, and lists `APIReference` as a more specific type. Everything
+else, including `headline`, `description` and `about`, is inherited from more
+general types. There is no property for genre, which is why this page puts the
+[Diátaxis](diataxis.md) type in `about` and says so openly.
+
+**Structured data enables display; it does not buy ranking.** Google's
+documentation describes it as making a page eligible for rich results, provided
+required properties are present and guidelines are followed, and says
+eligibility is not a guarantee. Those features also change. In 2023 Google
+limited FAQ rich results to well-known government and health sites and removed
+HowTo rich results entirely. A team that adopted `HowTo` markup for its display
+benefit lost that benefit with no change on its side.
+
+**The lasting value is parsing.** Search features come and go; a block that
+states the page type, summary, audience and modification date in a known
+vocabulary stays useful to any consumer that reads it, including crawlers for
+assistants and internal tools. It is also the only place most of your [content
+model](content-model.md) is visible to something that fetches HTML rather than
+reading your sources or your index.
+
+**It overlaps with other machine-facing layers.** The meta description and Open
+Graph tags carry the summary and title, and [llms.txt](llms-txt.md) and
+[MCP](mcp.md) can carry anything you like to the consumers that use them.
+Structured data is distinct in being in the page itself, typed against a public
+vocabulary, so every fetcher gets it without knowing anything about your site.
+It complements [metadata](metadata.md) work rather than replacing it.
+
+**The main limits are support and drift.** Which consumers read which properties
+is mostly undocumented outside the big search engines, so a field beyond the
+basics is a bet. And structured data is a second representation of facts already
+in front matter, so it drifts unless it is generated. Both limits point the same
+way: generate a small block from required fields, validate it, and resist adding
+properties nobody has shown a consumer for.
+
+For documentation work, structured data is where you discover whether your
+content model makes sense outside your own tooling. Fields with a public
+equivalent travel; fields without one, like page genre, stay inside your
+pipeline unless you choose a defensible mapping. Making that choice
+deliberately, and writing it down, is the real deliverable.
+
 ## How this applies to your role
 
 Nobody may ask you for JSON-LD by name, but they will ask for a [crawlable](crawlability.md),
@@ -371,6 +428,62 @@ Present it internally as cheap, generated, and useful for parsing rather than
 as a ranking lever, because the ranking claim is overstated everywhere and
 someone in the room will know it.
 
+## Building it for real
+
+The golden path generates a block for a few pages and validates it locally. A
+real site has a content model that changes, thousands of pages, several
+products, search features that appear and disappear, and nobody whose job title
+mentions JSON-LD. These are the questions a team doing it for real has to
+answer, with the answer this guide would give.
+
+**Generation: where does the block come from?** One function in the build, fed
+by front matter and site configuration, emitting the same shape on every page.
+No template partials edited by hand and no per-page overrides. If a page needs a
+special case, it needs a front-matter field, which then goes through the content
+model like any other.
+
+**Content model changes: how do you stop drift?** Keep the mapping from
+content-model fields to schema.org properties in one table in code, and add a
+test that every content-model field is either mapped or listed as deliberately
+unmapped. Adding a field then forces a decision about structured data instead of
+silently skipping it.
+
+**Validation: what runs, and when?** Your own validator in
+[CI](documentation-ci.md) on every build, checking required fields, the
+`@context`, valid JSON and distinct descriptions. Run Google's Rich Results Test
+on a few sample pages of each type when the generator changes. After deploy,
+parse the live HTML of a sample, since a CDN or template change can strip the
+block.
+
+**Types: which ones are worth emitting?** `TechArticle` for documentation pages,
+`APIReference` for generated reference, and a `BreadcrumbList` for position in
+the site. Skip `HowTo` and `FAQPage` unless you have a consumer other than
+Google that uses them, given that Google no longer shows HowTo results and
+limits FAQ results to a few kinds of site.
+
+**Dates: what goes in `dateModified`?** The date the content last changed
+meaningfully, from the content model's `updated` field or the last content
+commit, never the build date. A modification date that changes on every deploy
+teaches consumers to ignore it, and it makes [freshness
+monitoring](freshness-monitoring.md) signals useless.
+
+**Several products: how do pages relate to each other?** Give each site one
+`WebSite` identity and one publisher `Organization`, defined once and referenced
+by `@id` from every page through `isPartOf`. Consistent identities let a
+consumer group a corpus; a different publisher spelling on each product's site
+splits it.
+
+**Monitoring: how do you know it still works?** Use Search Console's rich result
+status reports for errors and counts, and alert on a sudden drop in valid items,
+which usually means a template change removed the block. For other consumers
+there is no report, so the live-HTML sample check is the monitor.
+
+**Value: how do you justify the work?** Do not promise ranking. Present it as an
+afternoon of work that becomes a build step, that forces per-page descriptions,
+and that makes page type readable to any fetcher. If that is not enough to
+justify an afternoon, the block should stay minimal rather than grow to chase
+features.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the boundary problem, which is
@@ -427,6 +540,28 @@ specifically the distinct-descriptions check.
 that descriptions differ, and a written reason for putting the page genre in
 `about`. That is the team deciding what a machine can and cannot learn from its
 HTML.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [TechArticle](https://schema.org/TechArticle), Schema.org, V30.1, 2026. The
+  type's own properties, what it inherits and its `APIReference` subtype. Read
+  it to see exactly which documentation facts have a standard property and which
+  do not.
+- [Introduction to structured data markup in Google
+  Search](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data),
+  Google Search Central, updated 2025. Why Google recommends JSON-LD, what
+  eligibility for rich results means, and the testing tools.
+- [JSON-LD 1.1](https://www.w3.org/TR/json-ld11/), W3C Recommendation, Gregg
+  Kellogg, Pierre-Antoine Champin and Dave Longley (editors), July 2020. The
+  syntax specification. The introduction and the basic concepts section are
+  enough for documentation work.
+- [Changes to HowTo and FAQ rich
+  results](https://developers.google.com/search/blog/2023/08/howto-faq-changes),
+  John Mueller, Google Search Central Blog, August 2023. The announcement that
+  limited FAQ results and removed HowTo results, and a reminder that display
+  features are not a stable reason to add markup.
 
 ## Related
 

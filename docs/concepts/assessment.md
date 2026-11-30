@@ -30,6 +30,66 @@ Assessment tells you whether the *reader* does. A corpus can pass the first
 perfectly and hold no evidence at all about the second, which is the normal
 state and worth saying out loud rather than disguising.
 
+## Overview
+
+Documentation teams make outcome claims all the time: readers onboard faster,
+the tutorial teaches the API, the course prepares people for the certification.
+Each of those is a claim about what readers can do afterward, and each needs
+evidence gathered from readers. Assessment is the discipline of collecting that
+evidence on purpose, by deciding in advance what success looks like and then
+observing whether it happened.
+
+**The ideas come from education research, not from documentation.** Two strands
+matter. The first is *backward design*, popularized by Wiggins and McTighe as
+Understanding by Design: decide the desired result, then decide what evidence
+would show it, and only then plan the teaching. Writers usually work in the
+other order, drafting content and attaching a quiz at the end, which is how
+practice gets mistaken for assessment. The second strand is *formative
+assessment*, which Black and Wiliam argued in 1998 was one of the best-evidenced
+ways to raise achievement: checks used during learning to change what happens
+next, rather than grades handed out at the end.
+
+**A third finding changes what a check is for.** Roediger and Karpicke showed
+that taking a recall test produced better long-term retention than studying the
+same material again, even though restudying made students feel more confident. A
+good check is therefore not only a measurement. It is also one of the most
+effective learning activities a page can contain, which is why the
+predict-then-check pattern in the reference tables earns its place inside a
+tutorial rather than in a separate exam.
+
+**The working parts are a task, a criterion and a judge.** The task says what to
+do. The criterion says what counts as done, ideally something the reader can
+check without help: an output to match, a value to predict, a test that passes.
+The judge is whoever or whatever applies the criterion, which may be the reader,
+an automated harness, or an instructor in a [workshop](workshops.md). Remove the
+criterion and the judge has nothing to apply, so the task becomes practice.
+Practice is still useful; it simply cannot support an outcome claim.
+
+**The common alternatives measure something else.** Satisfaction widgets measure
+how agreeable a page felt. Page views and completion rates measure attention.
+[Cold-start testing](coldstart-testing.md) measures whether the instructions
+work on a clean machine, which is about the content rather than the person.
+[Time to first success](time-to-first-success.md) is the closest behavioral
+proxy, because it observes a reader reaching a result, but it says little about
+whether they could do it again or explain why it worked. Multiple-choice quizzes
+are cheap and measure recall of wording, which is why certification programs
+pair them with performance tasks.
+
+**Validity is the limit that most claims ignore.** An instrument can be well
+formed, with clear tasks and crisp criteria, and still not predict whether a
+reader can do the job. Showing that it does needs a comparison with later
+real-world performance, which documentation teams rarely have. The honest
+position is to report what the instrument measures and stop there, rather than
+letting a pass rate stand in for competence.
+
+**For documentation work, assessment is the feedback loop for the writer.** A
+check that some readers fail tells you which step, explanation or assumption
+broke, at a resolution no analytics dashboard reaches. It also forces the writer
+to know the answer, which removes tasks that sound instructive but have no
+determinate result. Pair it with [instructional design](instructional-design.md)
+when planning a [learning path](learning-paths.md), and with [learning
+science](learning-science.md) when deciding where in a page a check belongs.
+
 ## How this applies to your role
 
 This matters because every claim a documentation team makes about outcomes is an assessment
@@ -318,6 +378,63 @@ education claims, and stating both rows avoids it.
 | Content with four readers | Ask all four |
 | A number is wanted for a slide | Say what you actually have |
 
+## Building it for real
+
+The golden path audits a corpus's own tasks with a script, on one author's
+pages, with nobody's career depending on the result. Real assessment involves
+learners, records, instructors and stakeholders who want a number. These are the
+questions that come up, with the answer this guide would give.
+
+**Choosing what to assess: which tasks deserve a criterion?** The ones that
+support a claim somebody will make. If a quickstart, a certification or a
+workshop is promised to produce an ability, its key tasks get criteria and a
+judge. Reference pages and one-off migration guides do not; [cold-start
+testing](coldstart-testing.md) covers them better.
+
+**Automated checks: when should a harness judge the learner?** Whenever the
+artifact can be checked by running it, such as a passing test, a deployed
+endpoint or a matching output. Keep the check's expectations in version control
+next to the content, and run them in [documentation CI](documentation-ci.md) so
+a product change that breaks the check is caught before learners hit it.
+
+**Teaching to the harness: how do you keep checks honest?** Check the outcome,
+not the exact path. A grader that requires one file name or one variable name
+rewards copying the sample and punishes a learner who understood it. Review a
+sample of passing submissions by hand each term; if they all look identical, the
+check is measuring compliance.
+
+**Content changes: what happens to a check when the product changes?** Treat the
+check as part of the page, owned by the same person and updated in the same pull
+request. A check whose expected output no longer matches the product fails every
+learner and teaches them to distrust the course. [Freshness
+monitoring](freshness-monitoring.md) should cover expected outputs as well as
+prose.
+
+**Records and privacy: what do you store about learners?** Store the least that
+answers your question. For improving content, aggregate pass and fail per task
+with no identity is enough. For certification, you need identity and results,
+which means a retention policy, an access list and a way for learners to see
+their own record. Never publish individual results, and never use course data
+for employment decisions it was not collected for.
+
+**Reporting: what do you tell stakeholders who want one number?** Give the
+number the instrument supports, with its definition beside it. "62 percent of
+attendees deployed the sample in the session" is a claim you can defend. Do not
+convert that into "attendees learned the platform." When asked for a figure you
+do not have, say what you have instead, which the reference table on when not to
+assess already recommends.
+
+**Item quality: how do you find bad questions?** Look at each item's pass rate
+and at who fails it. An item nearly everyone passes tells you little; an item
+that strong learners fail more often than weak ones is usually ambiguous or
+wrong. Rewrite or drop those before drawing conclusions from totals.
+
+**Scale: how do you assess a thousand readers without watching them?** Combine
+an automated check on the artifact with a small, regular sample of watched
+sessions. The harness gives coverage; the watched sessions show why people fail,
+which a pass rate never does. Five watched readers a quarter is more useful than
+a survey of thousands.
+
 ## Explaining it to your team
 
 **Lead with the pairing.** "Cold-start testing tells me whether the content
@@ -378,6 +495,27 @@ anybody anything, because no reader has been observed, and the
 [demonstrated](../demonstrated.md) page records assessment as partial for that
 reason: the corpus-side analysis is built, and the reader-side half needs
 readers.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Inside the Black Box: Raising Standards Through Classroom
+  Assessment](https://www.michigan.gov/documents/mde/Inside_The_Black_Box_-_Black_and_William_601104_7.pdf),
+  Paul Black and Dylan Wiliam, Phi Delta Kappan, 1998 (reprinted 2010). The
+  short, readable case for formative assessment: checks used during learning to
+  change the teaching, and the evidence that they raise achievement.
+- [Test-Enhanced Learning: Taking Memory Tests Improves Long-Term
+  Retention](https://pubmed.ncbi.nlm.nih.gov/16507066/), Henry L. Roediger III
+  and Jeffrey D. Karpicke, Psychological Science, 2006. The experiment behind
+  the testing effect, and a warning that the study method learners feel best
+  about is not the one that works best.
+- [Improve Curriculum, Assessment, and Instruction Using the Understanding by
+  Design
+  Framework](https://jaymctighe.com/wp-content/uploads/2024/10/UbD-White-Paper.pdf),
+  Jay McTighe and Grant Wiggins, ASCD, 2014. A compact statement of backward
+  design. Stage 2, deciding the evidence before planning the lessons, is the
+  habit this page asks writers to adopt.
 
 ## Related
 

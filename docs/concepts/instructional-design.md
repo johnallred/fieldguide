@@ -20,7 +20,7 @@ tags: [edu, core]
 ## What it is
 
 The practice of designing content so that a reader can *do* something
-afterwards, rather than having read about it. For developer documentation that
+afterward, rather than having read about it. For developer documentation that
 reduces to a small number of structural commitments: say what the reader will
 be able to do, say what they need first, give them something to practice on,
 and give them a way to know it worked.
@@ -196,7 +196,7 @@ months later, by measuring something else entirely. All four are standardized
 now, against `STRUCTURAL_LABELS` in `registry.py` rather than against a string
 written into a test. **A fix applied to the instance is not applied to the
 class**, and the way to tell the difference is whether the check you add
-afterwards could find a defect you had not already found.
+afterward could find a defect you had not already found.
 
 **Step 4: the duration number was the line-wrapping bug**
 

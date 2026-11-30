@@ -26,6 +26,66 @@ It is the cheapest form of [code-sample validation](code-sample-validation.md),
 because the sample and the implementation are in the same file and cannot be
 edited separately.
 
+## Overview
+
+Reference documentation earns trust by showing a function in use: call it with
+these arguments and you get this back. That example is the part of a docstring a
+reader is most likely to copy, and it is the part least likely to be checked
+when the function changes. A doctest closes that gap by making the example
+itself the test. The runner executes the example as written and compares what it
+prints with what the docstring says it prints.
+
+**The idea started in Python and spread to most languages with a documentation
+culture.** Python's standard library `doctest` module scans docstrings for text
+that looks like an interactive session, runs it, and reports any mismatch. Its
+documentation names three uses: keeping docstrings current, regression testing,
+and tutorial-style "executable documentation." Rust builds the same thing into
+its toolchain, so code blocks in doc comments compile and run under `cargo
+test`. Go takes a different route with example functions in test files, whose
+expected output is written in a comment and whose code appears in the generated
+docs.
+
+**The mechanism has three parts.** There is a source of examples, usually
+docstrings or code blocks in doc comments. There is a runner that finds them,
+executes them in an isolated namespace and captures output. And there is a
+comparison step that decides whether the actual output matches the documented
+one, with directives that relax the comparison for whitespace, ellipses or
+exception detail. In Python projects, pytest's `--doctest-modules` flag is the
+usual runner, and it adds conveniences such as a fixture for injecting shared
+names and a flag for comparing floating-point output to the precision written.
+
+**Doctests are a narrow tool, and that is a strength.** They sit at the
+reference layer of [code-sample validation](code-sample-validation.md): one
+function, one call, one result. They are a poor fit for anything that needs
+setup, network access, ordering of dictionary or set output, or several steps.
+Those belong in unit tests, in a [doc test harness](doc-test-harness.md) that
+runs Markdown samples, or in a [tutorial](tutorial-design.md) checked by
+[cold-start testing](coldstart-testing.md). The Reference section below maps
+each approach to the drift it catches.
+
+**The alternatives trade closeness for power.** A unit test can use fixtures,
+mocks and parameterization, but the reader never sees it. A sample in a Markdown
+page can show a whole workflow, but it lives in a separate file and needs extra
+tooling to execute. A doctest is weaker than both, and it is the only one where
+the example a reader sees and the assertion CI runs are literally the same text,
+so they cannot drift apart.
+
+**Its limits are about what it measures.** A passing doctest suite proves that
+the examples somebody wrote still work; it says nothing about functions that
+have no example. It can also degrade readability, because an exact-output
+session for a complex object is long and brittle. Teams that adopt doctests well
+keep them short, round or normalize unstable output, and measure how much of the
+public API carries a runnable example, as the golden path does.
+
+**For documentation work, doctests protect the page readers trust most.**
+[Generated API reference](api-reference-generation.md) carries the authority of
+the code, so a wrong example there misleads more than a wrong sentence in a
+guide. Executable examples are also useful to machines: a retrieval system or
+coding assistant that quotes an example from your reference is quoting something
+that ran on the last build. That makes doctests one of the cheapest ways to make
+reference content dependable for both human readers and the tools built on top
+of it.
+
 ## How this applies to your role
 
 Doctests are the version of a doc test harness that costs nothing to adopt: one flag in `pyproject.toml` and every docstring
@@ -241,6 +301,61 @@ small and examples are one-liners. They are a poor fit for tutorials, and
 trying to force a tutorial into docstrings is how projects end up with
 unreadable module headers.
 
+## Building it for real
+
+The golden path enables doctests on one small module, fixes one floating-point
+example and measures coverage. A real package has hundreds of functions, several
+Python versions, optional dependencies and contributors who have never written a
+doctest.
+
+**Collection: how do you make sure doctests actually run?** Put
+`--doctest-modules` in the project's pytest configuration, include the source
+tree in `testpaths`, and add a CI check that the collected doctest count is
+above zero and does not drop sharply between runs. A configuration that silently
+collects nothing is the most common failure, and it looks like success.
+
+**Unstable output: how do you handle floats, paths and ordering?** Round floats
+in the example, or use pytest's `NUMBER` flag on the specific examples that need
+it rather than globally. Sort dictionary and set output in the example. Use
+`+ELLIPSIS` for paths, addresses and timestamps. Treat `+SKIP` as a last resort
+and count skips, since a skipped example is documentation with no test behind
+it.
+
+**Setup: what do you do when an example needs state?** Provide shared names
+through a `doctest_namespace` fixture in `conftest.py`, so examples stay short.
+If an example needs files, a database or a network, it is no longer a doctest;
+turn it into a unit test, and keep a short, runnable illustration in the
+docstring if one is possible.
+
+**Coverage: which functions must have an example?** Require one on every public
+function whose return value is not obvious from its signature, and measure the
+share of public API with a runnable example in CI, as the golden path's script
+does. Do not require examples on trivial accessors; that produces filler.
+
+**Versions: what happens across Python or library versions?** Run doctests on
+every supported version in the test matrix. Output that differs by version, such
+as reprs or error messages, is a sign the example is showing implementation
+detail; rewrite it to show the stable part, or use `+IGNORE_EXCEPTION_DETAIL`
+for exceptions.
+
+**Published docs: how do you keep the rendered example and the tested one the
+same?** Generate the reference from the same docstrings the tests run, with [API
+reference generation](api-reference-generation.md), and never paste examples
+into separate pages. If a page needs a longer example, include it from a tested
+file instead of copying it.
+
+**Other languages: does this apply outside Python?** Yes, with each ecosystem's
+native tool. Rust doc tests run under `cargo test` with attributes such as
+`no_run` and `should_panic`; Go example functions with an output comment run
+under `go test`. Use the native mechanism rather than a cross-language harness
+wherever it exists, and use a [doc test harness](doc-test-harness.md) for
+samples in prose pages.
+
+**Ownership: who fixes a failing doctest?** The engineer whose change broke it,
+in the same pull request, exactly as with any failing test. A docs team that
+fixes doctests after the fact teaches engineers that examples are someone else's
+problem.
+
 ## Explaining it to your team
 
 **Lead with the generated reference.** "Doctests keep the examples in generated
@@ -283,6 +398,32 @@ source tree, and ideally a coverage number for runnable examples.
 `--doctest-modules` across its package, so every docstring example is executed,
 and one of them broke a strict build and had to be fixed. The broken one is the
 story: it proves the examples are load-bearing rather than decorative.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [doctest: Test interactive Python
+  examples](https://docs.python.org/3/library/doctest.html), Python Software
+  Foundation, updated 30 November 2026. The standard library module's full
+  documentation, including option flags and a closing section on how doctests
+  are best used. Read the directives section before writing your first `+SKIP`.
+
+- [How to run doctests](https://docs.pytest.org/en/stable/how-to/doctest.html),
+  pytest documentation (Holger Krekel and the pytest-dev team), undated. The
+  runner most Python projects use, with configuration, the `NUMBER` flag for
+  floats and the `doctest_namespace` fixture.
+
+- [Documentation
+  tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html),
+  The rustdoc Book, Rust project, undated. How Rust compiles and runs examples
+  in doc comments, hides setup lines, and marks examples that should panic or
+  not run. A good model of doctests designed into a toolchain.
+
+- [Testable Examples in Go](https://go.dev/blog/examples), Andrew Gerrand, The
+  Go Blog, 2015. Go's example functions, which check printed output and also
+  appear in package documentation. A useful contrast: the example lives in a
+  test file, not in the docstring.
 
 ## Related
 

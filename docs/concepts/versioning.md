@@ -27,6 +27,69 @@ The mechanism is simple. The consequences, which are what this page is about,
 are a per-version duplication cost that is almost always larger than people
 expect and a content problem that no tool solves.
 
+## Overview
+
+Software ships in releases, and readers do not all upgrade at once. A team
+running last year's release needs instructions that match it, and a page that
+silently describes newer behavior is worse than no page, because it is
+confidently wrong. Versioned documentation solves that by publishing a copy of
+the docs per release and helping each reader land on the copy that matches what
+they run.
+
+**Version numbers give the practice its rules.** Semantic Versioning, written by
+Tom Preston-Werner, gave the version numbers a meaning: the major number changes
+when compatibility breaks, the minor number when features are added, and the
+patch number for fixes. That meaning is useful to documentation, because it says
+which releases can share a page. Patch releases rarely need their own docs;
+major releases almost always do.
+
+**A versioned site has a few standard parts.** Each version is published at its
+own URL prefix. A switcher in the page lets the reader move between versions,
+usually fed by a small manifest such as the `versions.json` that `mike` writes.
+Aliases such as `latest` and `stable` give readers and links a URL that does not
+change between releases. The bare domain redirects to a default version. Read
+the Docs builds this from Git directly, with `latest` following the default
+branch and `stable` following the highest release tag.
+
+**Generators take one of three approaches.** Some build each version from a Git
+branch or tag at publish time, as [Antora](antora.md) and Read the Docs do, so a
+fix to an old version is a commit to its branch. Some snapshot the docs into a
+folder per version in the source tree, as [Docusaurus](docusaurus.md) does, so
+every version sits side by side and can be edited in place. Some deploy each
+build into its own directory on a publishing branch, as `mike` does for
+[MkDocs](mkdocs.md). The choice decides where a correction to an old version is
+made and who can make it.
+
+**The cost is maintenance, not storage.** The golden path shows that the bytes
+are mostly a duplicated theme. The real cost is that every published version is
+a page set that someone should keep true. Docusaurus's own documentation advises
+keeping fewer than ten versions and versioning only when the docs meaningfully
+change. Corrections that apply to several versions are where most teams fall
+behind.
+
+**The alternatives keep one copy.** A single site with inline annotations, such
+as "added in 2.4" or "changed in 3.0", works well when changes are small and
+additive; [Sphinx](sphinx.md) has directives for exactly this.
+[Single-sourcing](single-sourcing.md) with conditional content can produce
+versioned output from one source. Many software-as-a-service products need no
+versions at all, because every customer runs the current release. Versioning is
+the right answer when readers genuinely run different releases and the
+differences are large.
+
+**Search is where versioning goes wrong in public.** Near-identical pages across
+versions compete with each other, and an old version that has collected links
+can outrank the current one. Google treats a canonical link as a strong signal,
+not a command, so canonical tags reduce the problem without guaranteeing a
+result. A banner on old versions pointing to the current one is the reader-side
+fix, and Read the Docs shows one by default when a stable version exists.
+
+**For documentation work, the decision is what to version.** Reference,
+defaults, install steps and tutorials that run real commands change with
+releases. Concepts, architecture and contribution guides usually do not. The
+judgment table in the reference section is the most important artifact on this
+page, and agreeing it with engineering before the first version is cut prevents
+years of duplicated, drifting pages.
+
 ## How this applies to your role
 
 Nobody may ask for it by name. But most platforms you will
@@ -206,6 +269,67 @@ done so. A version banner on every non-latest page, saying which version this
 is and linking to the current one, costs a template change and prevents the
 single most common versioned-docs support ticket.
 
+## Building it for real
+
+The golden path deploys two versions of a one-page site. A real versioned site
+carries several supported releases, takes corrections to all of them, retires
+old ones and has to keep readers, search engines and AI tools on the right copy.
+These are the questions a team has to answer, with the answer this guide would
+give.
+
+**Policy: which releases get their own docs?** Major and minor releases that
+change documented behavior; never patch releases. Write the rule down with
+engineering and link it from the version switcher. Version only the page types
+in the reference table, and keep conceptual pages as a single unversioned copy
+linked from every version.
+
+**Corrections: how does a fix reach every affected version?** Fix the newest
+version first, then backport in the same pull request or a linked one, the way
+code fixes are backported. Use a label for "needs backport" and review it
+weekly. If backports are routinely skipped, you have more live versions than you
+can maintain, and the answer is fewer versions, not more discipline.
+
+**Retirement: when does a version stop being published?** When the release
+leaves support, plus one release, as the reference table suggests. Replace the
+retired version with a static archive marked as unmaintained, or redirect it to
+the oldest supported version. Announce the date in [release
+notes](release-notes.md); see [content retirement](content-retirement.md).
+
+**Defaults: what does a reader see first?** The latest stable release, never
+pre-release docs. Publish pre-release docs at an explicit, unlisted URL with
+`noindex`, the same treatment as a [preview deployment](preview-deployments.md).
+Keep `latest` and `stable` as aliases so external links survive releases.
+
+**Search engines: how do you keep old versions from outranking new ones?** Put a
+canonical link to the matching page in the current version on every old page
+where one exists, add a visible banner, and exclude retired versions from the
+sitemap. Accept that canonical tags are a signal rather than a guarantee, and
+check search results for your top queries after each release.
+
+**Site search and AI: which version answers a question?** Scope site search to
+the version the reader is on, with a way to widen it. For [RAG](rag.md) and
+[llms.txt](llms-txt.md), index the supported versions with the version as
+[metadata](metadata.md) and default to latest, or index only latest if older
+readers are rare. An assistant that mixes versions will give answers no single
+release supports.
+
+**Broken links: how do links behave across versions?** Make internal links
+relative so they stay within a version. When a page is renamed in a new release,
+add a redirect in that version and keep the old name in older ones. Run [link
+checking](link-checking.md) against every published version, not just latest, at
+least on a schedule.
+
+**Build cost: how do you keep CI time flat as versions accumulate?** Rebuild
+only the versions a change touches, and leave the rest deployed. Pin each
+version's toolchain to what it was built with, so a theme upgrade does not break
+an old version you are not editing. Prune versions on the published policy
+rather than when the build gets slow.
+
+**Ownership: who decides when to cut a version?** The release process, not the
+docs team alone. Make cutting the docs version a step in the release checklist,
+run by whoever tags the release; see [release readiness](release-readiness.md).
+A version cut late means the first readers of a new release see the old docs.
+
 ## Explaining it to your team
 
 **Lead with what to version rather than how.** "The mechanism is a directory
@@ -251,6 +375,30 @@ repositories is versioned, which the [demonstrated](../demonstrated.md) page
 records, and for a single-version project versioning would be theater. What
 travels is the measurement and the judgment table: knowing that the cost is
 theme duplication and that the hard part is deciding what not to version.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Semantic Versioning 2.0.0](https://semver.org/), Tom Preston-Werner, undated.
+  The short specification behind most release numbers. Read it to agree with
+  engineering on which releases can share documentation.
+- [mike](https://github.com/jimporter/mike), jimporter, GitHub repository,
+  undated. The README for the MkDocs versioning tool in the golden path,
+  including alias types, `versions.json` and the default-version redirect.
+- [Versions](https://docs.readthedocs.com/platform/stable/versions.html), Read
+  the Docs, undated. How a hosted platform maps Git branches and tags to
+  versions, what `latest` and `stable` mean there, and how hidden versions
+  behave.
+- [Versioning](https://docusaurus.io/docs/versioning), Docusaurus documentation,
+  Meta Open Source, last updated July 2026. The snapshot-per-version model, with
+  the project's advice to keep few versions and to skip versioning when docs
+  rarely change.
+- [How to specify a canonical URL with rel="canonical" and other
+  methods](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls),
+  Google Search Central, updated July 2026. How Google weighs canonical signals
+  across near-duplicate pages, which is the situation every versioned site
+  creates.
 
 ## Related
 

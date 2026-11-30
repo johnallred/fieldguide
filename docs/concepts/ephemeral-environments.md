@@ -32,6 +32,69 @@ costs money while it exists and behaves with the eventual consistency real
 services have. And teardown is not a cleanup step, it is an assertion: a run
 that passed every lab check and left a resource behind has failed.
 
+## Overview
+
+A hands-on lab that touches a cloud service makes a promise the documentation
+cannot keep by itself: that the steps, typed today, in an account like the
+learner's, still work. Services change defaults, quotas tighten and
+organizations add policies, and none of that shows up as an edit to the lab. An
+ephemeral lab environment is the test that keeps the promise honest. It creates
+a real environment for one run, runs the lab in it, checks what the cloud
+actually did, removes everything and proves the removal worked.
+
+**The idea comes from software delivery, not from training.** Engineering teams
+have long built short-lived environments for each pull request or test run,
+because a shared staging environment collects drift and state from everyone who
+uses it. [Preview deployments](preview-deployments.md) apply the same habit to
+documentation sites. Labs inherit it with one difference that changes the
+design: the thing under test is a set of instructions for a person, so the
+harness has to run those instructions rather than its own idea of what the lab
+does.
+
+**The lifecycle has six parts, and the last two carry the weight.**
+Provisioning, running and asserting look like any integration test. Teardown and
+verification are where lab environments differ, because a resource left behind
+keeps costing money after the run reports success. That is why this page treats
+teardown as an assertion that can fail a run, and why verification checks each
+candidate resource with the service that owns it rather than trusting a tag
+index. The Resource Groups Tagging API, for example, documents that it returns
+resources that are tagged or were previously tagged, and it never sees untagged
+ones. A record of every run, appended and never rewritten, turns single results
+into a pass rate, a duration and a list of unreliable checks.
+
+**The isolation boundary is the main design choice.** The lightest option, the
+one this page demonstrates, isolates runs inside one account by stack name and
+tags. The heavier option gives each run or each learner its own account,
+provisioned through the organization and closed or reused afterward; AWS Control
+Tower's Account Factory is one documented way to do that. Account-per-run gives
+stronger isolation and simpler cleanup, since closing an account removes
+everything in it, at the cost of organization-level access and slower
+provisioning. A warm, long-lived environment reset between runs is the third
+option, and it is cheaper in time while giving up the teardown check, as the
+tradeoff below explains.
+
+**Compared with the alternatives, the cost is real and usually small.** A
+container or an emulator can test a lab's logic without an account, which is
+what [cold-start testing](coldstart-testing.md) does well. It cannot tell you
+that a managed service changed its behavior, that a policy now refuses a deploy,
+or that a resource outlives its stack. Running a lab by hand before each
+workshop catches the same things once, and leaves no record of how often they
+happen.
+
+**The limits are coverage, access and time.** A harness only verifies resources
+it knows how to ask about, so each new resource kind needs a resolver, and an
+unresolved one has to be reported as unknown. Billing attribution often needs
+the management account, which the team running labs rarely owns. And because
+cost follows how long a stack exists, a large catalog turns into a scheduling
+problem before it turns into a budget one.
+
+**For documentation work, this is how a lab earns a claim of "tested".** The
+record says when the lab last worked and how often, in terms a reviewer can
+check, and the lab document stays the source of the steps. It feeds [lab
+publishing](lab-publishing.md), which decides what ships, and it depends on
+[learner sandbox guardrails](learner-sandbox-guardrails.md) once learners rather
+than a harness are the ones provisioning environments.
+
 ## How this applies to your role
 
 This matters because hands-on labs are only as good as the account they run in, and labs
@@ -287,7 +350,7 @@ the run they were read at.
 
 | Here | In production |
 |---|---|
-| One personal account, isolated by stack name and tag | A throwaway account per learner or per run, provisioned through the organization and closed afterwards |
+| One personal account, isolated by stack name and tag | A throwaway account per learner or per run, provisioned through the organization and closed afterward |
 | One lab | A catalog, run concurrently in a window |
 | One region | The [regions learners use](isolated-region-labs.md) |
 | Cost from usage times published prices | Cost attributed per lab by cost allocation tags, activated in the management account |
@@ -326,6 +389,63 @@ And outside sources, opened the same day:
 - AWS, [AWS Lambda pricing](https://aws.amazon.com/lambda/pricing/): the $0.0000166667 per GB-second and $0.20 per million requests rates appear in worked examples stated for N. Virginia; the rate table did not render.
 - AWS, [Amazon SQS pricing](https://aws.amazon.com/sqs/pricing/): the request-tier table did not render, so the SQS rate was not checked here.
 - GitHub, [Actions runner pricing](https://docs.github.com/en/billing/reference/actions-runner-pricing): $0.006 a minute for a standard Linux 2-core runner; and [GitHub Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions): standard runners in public repositories are free.
+
+## Building it for real
+
+The golden path reads a record that already exists, for one lab in one account
+and one region, and checks a teardown from a fixed list. In production the
+harness runs a catalog on a schedule, in accounts someone else administers,
+against services that change without notice. These are the questions that decide
+whether it holds up, with the answer this guide would give.
+
+**Isolation: one account with tags, or an account per run?** Start with one
+dedicated account isolated by stack name and tags, and move to an account per
+run once labs run concurrently or create resources outside a stack. Account
+vending through the organization costs setup effort and an administrator's
+cooperation, and it is the only design where closing the account is a complete
+teardown.
+
+**Teardown failures: what happens when delete fails?** Fail the run, record the
+stack status, and retry the delete once from a separate cleanup job.
+CloudFormation can leave a stack in a delete-failed state or skip resources a
+deletion policy retains, so never treat a finished delete call as proof; run the
+three verification checks after every attempt.
+
+**Orphans: what catches resources the run never recorded?** A scheduled sweep,
+separate from the lab runs, that lists everything in the lab accounts older than
+a few hours and reports it. Use a dedicated tool such as aws-nuke only in
+accounts that exist for labs and nothing else, with an explicit account
+allowlist. Never point a bulk-delete tool at an account that holds anything you
+would miss.
+
+**Scheduling: how often should each lab run?** Nightly for labs used in the next
+month, weekly for the rest, and always before a [workshop](workshops.md) or a
+release. Stagger runs so concurrency stays within your quotas. A lab that has
+not run since its last change should be marked untested in [lab
+publishing](lab-publishing.md) rather than shown as passing.
+
+**Expectations: where do expected values come from?** From measured runs, not
+from the author's guess. Add a new check as advisory, let it collect values
+across several runs, then promote it to gating with a floor or a set rather than
+an exact number. Keep observations in the record and only asserted values in the
+expectations file.
+
+**Monitoring: who reads the record?** The lab's owner, weekly, starting with
+flaky checks rather than the pass rate. Generate the summary from the record on
+every run and alert on two things only: a gating failure on a lab scheduled for
+delivery, and any teardown failure. Everything else can wait for the weekly
+read; see [freshness monitoring](freshness-monitoring.md).
+
+**Cost: how do you keep the bill from surprising anyone?** Measure cost per run
+from usage and published prices, set a budget alert on each lab account, and
+watch duration, because stack lifetime drives both resource and runner cost. If
+the platform team can activate cost allocation tags, use them; if not, attribute
+by resource name from metrics, as this page does.
+
+**Ownership: who fixes a failing lab?** The lab's author or a named owner, not
+the platform team. The platform team owns the harness, the accounts and the
+resolvers; the content owner owns the steps and the expectations. Put the owner
+in the lab's [metadata](metadata.md) so a failure routes to a person.
 
 ## Explaining it to your team
 
@@ -383,6 +503,31 @@ so the [demonstrated](../demonstrated.md) page records the concept as partial.
 In your own work, the sign is that a lab breaks in the record before it breaks
 in front of learners, and that nobody has opened the billing console to find
 a leak.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Provision and manage accounts with Account
+  Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html),
+  AWS Control Tower User Guide, Amazon Web Services, undated. How member
+  accounts are provisioned in a landing zone, and how they are updated, closed
+  or recycled. Read it before proposing an account per run.
+- [Delete a stack from the CloudFormation
+  console](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-console-delete-stack.html),
+  AWS CloudFormation User Guide, Amazon Web Services, undated. What a stack
+  delete removes, what a deletion policy retains, and how to handle a stack
+  stuck in a failed delete. The source for why a delete call is not proof.
+
+- [GetResources](https://docs.aws.amazon.com/resourcegroupstagging/latest/APIReference/API_GetResources.html),
+  Resource Groups Tagging API Reference, Amazon Web Services, undated. The tag
+  query a teardown check usually starts from, including its note that it returns
+  previously tagged resources and never untagged ones.
+
+- [aws-nuke](https://github.com/ekristen/aws-nuke), ekristen on GitHub,
+  undated. A maintained fork of the original rebuy-de tool that removes
+  all resources from an AWS account. Useful as an orphan sweep in lab-only
+  accounts, and a reminder of why such tools need guardrails.
 
 ## Related
 

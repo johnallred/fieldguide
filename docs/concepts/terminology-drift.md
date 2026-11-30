@@ -27,6 +27,70 @@ The distinction matters because the two produce different actions. A linter
 finding is a fix. A drift measurement is a decision: rename the thing, update
 the glossary, or accept that the term you chose lost.
 
+## Overview
+
+Products are renamed, features are reorganized, and teams adopt new words faster
+than documentation is rewritten. Each new page is written in the vocabulary its
+author knew that week. A few years later, the corpus calls one thing by three
+names, and some of those names now mean something else. Terminology drift is
+that gradual divergence: between pages, between the docs and the product, and
+between the docs and the words readers use.
+
+**The problem is older than documentation tooling.** Terminologists and
+librarians have managed it for a long time by giving each concept one preferred
+term and recording its variants. The W3C's SKOS standard captures the idea in
+data: a concept has at most one preferred label per language, plus alternative
+labels for synonyms and hidden labels for misspellings that should still be
+found. Software design has its own version in Eric Evans's "ubiquitous language"
+from Domain-Driven Design, which asks a team to use one precise vocabulary in
+conversation, in the model and in the code, and to change it deliberately as
+understanding grows.
+
+**Drift has three sources, and each needs a different response.** Author drift
+is variation between writers who never agreed on a term; a [style
+guide](style-guide.md) and a lint rule fix it going forward. Product drift
+happens when the product renames something and the docs do not follow; the fix
+is a coordinated rename with the product team and a corpus-wide update. Reader
+drift happens when users settle on a word the docs never adopted; the evidence
+is in [search logs](search-log-analysis.md) and support tickets, and the fix may
+be to change the canonical term rather than the pages.
+
+**Detection has two layers.** A [prose linter](prose-linting.md) such as Vale
+stops new drift in each pull request, with a vocabulary of accepted terms and a
+list of rejected ones. A drift measurement looks at the whole corpus on a
+schedule and reports how often each concept appears under its canonical name,
+which pages are worst and whether the rate is moving. The linter never reports
+existing drift, because it only sees changed lines; the measurement never stops
+new drift, because it does not block anything. The Reference section below
+compares them.
+
+**Measurement is harder than it looks.** The canonical term is often a substring
+of its own variants, so a naive count credits "widget" inside "widget-cli" as a
+correct use, and the result is biased toward good news. Code identifiers, quoted
+third-party names and casing all need decisions before the numbers mean
+anything. The golden path below walks into the first trap on purpose.
+
+**The alternatives are tolerance and synonyms.** Some teams accept variation and
+rely on search synonyms to connect the words. That helps lexical search but not
+readers, who still wonder whether "API key" and "access token" are different
+things, and it does nothing for [embeddings](embeddings.md), which place
+near-synonyms close together without saying they are the same. Others treat
+terminology purely as a review concern, which catches drift only in pages that
+happen to be edited.
+
+**The limits are ownership and judgment.** A measurement is only as good as its
+glossary, and a glossary needs a named owner, a reason for each decision and a
+way to change it. Some variation is correct, such as a term in a quoted UI
+string or an identifier in code. Deciding which drift to fix and which to accept
+is editorial work no script does.
+
+**For documentation work, consistent terms are what make retrieval and trust
+work.** A reader who searches for one name should find every page about that
+concept. A [retrieval](rag.md) system ranks pages better when one concept has
+one strong name rather than three weak ones. [Localization](localization.md)
+translates each term once instead of three times. Drift detection is how a team
+finds out whether its vocabulary decisions are actually holding.
+
 ## How this applies to your role
 
 It sits alongside [freshness](freshness-monitoring.md) and code accuracy as one of three things the
@@ -265,6 +329,58 @@ The third one is the most common in developer documentation. `access token` in
 prose and `ACCESS_TOKEN` in a sample are both correct, and a checker that does
 not separate prose vocabulary from code identifiers will drown you.
 
+## Building it for real
+
+The golden path measures three terms across three pages and fixes a counting
+bug. A production corpus has hundreds of terms, thousands of pages, several
+products and a glossary that someone has to keep current.
+
+**Glossary: what does each entry need?** The canonical term, its rejected
+variants, a one-line definition, the product area, an owner and the date and
+reason of the decision. Store it as data in version control, in the same
+repository as the docs or in one they import. Generate the linter vocabulary and
+the measurement's term list from it, so they never disagree.
+
+**Choosing the canonical term: who decides, and on what evidence?** The
+[taxonomy](taxonomy.md) owner decides, with the product team, using the UI
+label, search queries and support tickets as evidence. When those disagree with
+the glossary, the glossary usually loses. Record the decision so it is not
+reopened every quarter.
+
+**Scope: what should the measurement ignore?** Exclude fenced code and inline
+code by default, and treat identifiers as a separate vocabulary checked against
+the API, not the glossary. Keep an allow-list for quoted third-party names and
+UI strings that differ for a reason. Report excluded matches separately so the
+exclusions can be audited.
+
+**Cadence: how often do you measure?** Weekly in CI, writing results to a file
+you can chart over time, and on demand before any rename. Alert only on a
+meaningful drop in a term's rate, not on every change, or the report becomes
+noise.
+
+**Renames: how do you handle a product renaming something?** Treat it as a
+migration. Add the old name as a rejected variant with a message naming the new
+one, measure the corpus, fix pages in batches by owner, and keep the old name as
+a hidden search synonym so readers using it still find the pages. Coordinate the
+switch date with [localization](localization.md) and release notes.
+
+**Many products: one glossary or several?** One shared glossary for terms that
+cross products, such as account and billing concepts, and one per product for
+the rest, with the shared one taking priority. Measure each product's pages
+against both.
+
+**Acting on the results: who fixes drifted pages?** The page owners, through a
+ranked list of the worst pages per term, filed as issues. Do not fix drift with
+a blind search-and-replace across the corpus; quoted text, code and legitimate
+variants will break.
+
+**Machines as readers: does drift matter for AI answers?** Yes. Retrieval and AI
+assistants inherit the inconsistency, so a model may answer a question about
+"auth tokens" from a page about something else. Feed the glossary to
+[hallucination guardrails](hallucination-guardrails.md) and [answer
+evaluations](ai-answer-quality.md) so they check that answers use the canonical
+names.
+
 ## Explaining it to your team
 
 **Lead with retrieval, not consistency**, because it is the stronger argument
@@ -310,6 +426,31 @@ glossary commit are a managed quantity. This guide demonstrates the measurement,
 management: `drills/terminology_drift.py` runs it on three pages, with no team
 or review process involved, and the [demonstrated](../demonstrated.md) page
 records it as partial for that reason.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [SKOS Simple Knowledge Organization System
+  Reference](https://www.w3.org/TR/skos-reference/), W3C, Recommendation of 18
+  August 2009. The standard data model for preferred, alternative and hidden
+  labels. Read the section on lexical labels for a clean way to structure a
+  glossary.
+
+- [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html),
+  Martin Fowler, 2006. A short summary of Eric Evans's idea that a team should
+  share one precise vocabulary across conversation, model and code, and change
+  it on purpose.
+
+- [Vocabularies](https://docs.vale.sh/keys/vocabularies), Vale documentation,
+  undated. How to give Vale lists of accepted and rejected terms, how case
+  sensitivity works, and how entries are matched. The per-change half of drift
+  control.
+
+- [Word list](https://developers.google.com/style/word-list), Google developer
+  documentation style guide, Google for Developers, undated. A large published
+  example of term decisions with preferred forms and words to avoid. Useful as a
+  model for how to write glossary entries.
 
 ## Related
 

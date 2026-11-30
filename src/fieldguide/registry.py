@@ -76,8 +76,9 @@ DIATAXIS = ("tutorial", "how-to", "reference", "explanation", "placeholder")
 #: `Overview`, `Building it for real` and `Further reading` were added on
 #: 2026-11-30, after a reader found the pages strong on one exercise and thin on
 #: everything a practitioner has to decide around it. They were piloted on the
-#: RAG page and are being written into the rest in batches; pages not yet done
-#: are listed in `depth-pending.txt`, which only ever shrinks.
+#: RAG page and written into the rest in batches the same day. During that
+#: rollout, pages not yet done were listed in an optional `depth-pending.txt`;
+#: the file is gone now, and the exemption stays for the next contract change.
 REQUIRED_SECTIONS = (
     "What it is",
     "Overview",

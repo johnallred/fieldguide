@@ -454,14 +454,12 @@ Each source was opened and checked on 30 November 2026.
   transclusion, including selecting several regions and filtering out the
   markers.
 
--
-  [Directives](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html),
+- [Directives](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html),
   the Sphinx developers, Sphinx documentation (current version). The
   `literalinclude` section covers selecting code by Python object, by markers or
   by line, and emphasizing the lines a walkthrough points at.
 
--
-  [Snippets](https://facelessuser.github.io/pymdown-extensions/extensions/snippets/),
+- [Snippets](https://facelessuser.github.io/pymdown-extensions/extensions/snippets/),
   Isaac Muse, PyMdown Extensions (no date on the page). The tool used in the
   golden path: named sections, line ranges, and the option that makes a missing
   snippet fail the build.

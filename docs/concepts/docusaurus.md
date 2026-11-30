@@ -27,6 +27,71 @@ It checks internal links at build time, which covers part of what [link checking
 It produces a React application that is pre-rendered to static HTML, and that
 pre-rendering turns out to matter more than it sounds.
 
+## Overview
+
+A documentation site has needs that a general web framework does not meet out of
+the box: a sidebar that mirrors the content, a page per release, a copy per
+language, search, and a build that refuses to publish a broken link. Most teams
+meet those needs by assembling plugins around a generator. Docusaurus starts
+from the other end. It is a static site generator whose defaults are already a
+documentation site, and whose escape hatch, when the defaults run out, is
+ordinary React.
+
+**It comes from Meta's open source team, and the current product is the second
+design.** Version 1 was a simpler tool that the project now calls deprecated.
+Version 2 was a full rewrite on a modern toolchain, and version 3, released in
+October 2023, moved to React 18 and to [MDX](mdx.md) 3. The project's own stated
+principles are a small amount to learn, an obvious project layout, sensible
+defaults that can be overridden, and no lock-in to a vendor.
+
+**Its output is a React application that is also a set of static pages.** Each
+route is pre-rendered to HTML at build time, so readers and crawlers get real
+pages, and the browser then takes over with client-side navigation. That dual
+nature explains most of its strengths and costs. Pre-rendering is why a missing
+component fails the build, as the golden path shows. The application is why the
+toolchain is heavy and the cold build has a fixed cost that a templating
+generator does not pay.
+
+**The parts that matter to a docs team are four plugins and a theme.** The docs
+plugin turns a folder of Markdown and MDX into sidebars, routes and, if you ask,
+[versions](versioning.md). The i18n system builds one site per locale from
+translated copies of the same files, which is the model
+[localization](localization.md) describes. The blog and pages plugins cover
+release announcements and landing pages. The classic theme supplies the navbar,
+footer, dark mode and search slot, and any of its components can be replaced, or
+"swizzled", when the defaults are not enough.
+
+**Versioning and translation are where it earns its weight.** Cutting a version
+is one command that freezes the current docs into a folder and a sidebar file.
+The project's own guidance is to keep the number of versions small and to
+version only when the docs meaningfully change, because every version is another
+full copy to build and maintain. Translation follows the same pattern: whole
+documents are translated as units, so the translator keeps the context, and each
+locale can be built and deployed on its own.
+
+**Against the alternatives, it is the one built for product sites.**
+[MkDocs](mkdocs.md) is lighter, faster for small sites and easier for a team
+with no JavaScript, but versioning and translation are plugins.
+[Sphinx](sphinx.md) is the better tool for a Python API reference, with
+cross-references and autodoc that Docusaurus does not have. [Antora](antora.md)
+handles many repositories and many versions as a first principle, in AsciiDoc.
+The wider comparison lives on the [static site
+generators](static-site-generators.md) page.
+
+**Its limits are the limits of being an application.** Upgrades between major
+versions are real migrations; the move to MDX 3 alone broke pages that used bare
+braces or angle brackets. Pages that lean on custom components become hard to
+move to any other generator, and harder for a [chunking](chunking.md) pipeline
+to read as plain text. A reviewer needs some comfort with JSX to review a diff.
+
+**For documentation work, the decision is about what the site must do in two
+years.** If versioned docs, several languages or interactive examples are on
+that horizon, Docusaurus makes them ordinary, and retrofitting them onto a
+lighter generator later is a project. If none of them is, the weight buys
+nothing, and the honest recommendation is something smaller. Either way, the
+reason should be written down, because the next person to question the choice
+will ask.
+
 ## How this applies to your role
 
 It is one of the three generators you are most likely to meet. In practice
@@ -258,6 +323,72 @@ this is the generator that makes them ordinary rather than a project.
 | A React team maintains the site | Nobody on the team writes JavaScript |
 | It is a product site, not a library reference | It is a Python or C++ API reference |
 
+## Building it for real
+
+The golden path scaffolds one site, builds it once and breaks it on purpose. A
+real Docusaurus site lives for years, is upgraded across major versions, is
+built by CI on every pull request and is shared by writers who do not write
+React. These are the questions a team has to answer, with the answer this guide
+would give.
+
+**Upgrades: how do you survive a major version?** Pin exact versions of every
+`@docusaurus/*` package and upgrade them together, never one at a time. Before a
+major upgrade, run the project's MDX checker against the content, fix what it
+finds on the current version, then upgrade on a branch with a [preview
+deployment](preview-deployments.md). Compare rendered pages before and after, at
+least a sample, because some MDX changes render differently rather than failing.
+
+**Customization: how much should you swizzle?** As little as possible, and only
+components the project marks as safe to swizzle. Every ejected component is code
+you now own and must reconcile with each upgrade. Prefer theme configuration and
+CSS variables first, wrapping a component second, and ejecting it last. Keep a
+list of swizzled components in the repository, with the reason for each.
+
+**Components: who owns the component library?** A named engineer, not the
+writers. Writers should use a small, documented set of components, each with an
+example page, and the set should grow by request rather than by whoever needs
+one this week. Every component in a page is a dependency that a future migration
+must carry, so the [style guide](style-guide.md) should say when prose is
+enough.
+
+**Build time: how do you keep CI fast as the site grows?** Persist the build
+caches between CI runs, because the measured gap between cold and warm builds is
+most of the build. Build only the locales and versions a pull request touches in
+previews, and the full matrix on merge. When the site is large, measure before
+optimizing; the fixed startup cost often dominates, and no content change will
+fix it.
+
+**Versions: how many should you keep live?** Few, as the project's own guidance
+says. Keep the current release, the next one and the releases you still support,
+and archive older ones as static snapshots linked from a versions page. A
+version that is no longer supported should stop being rebuilt; see
+[versioning](versioning.md) and [content retirement](content-retirement.md).
+
+**Links and validation: what should fail the build?** Set broken links, broken
+anchors and broken Markdown links to throw explicitly, and run an external [link
+check](link-checking.md) on a schedule, because the build checks only internal
+links. Add [prose linting](prose-linting.md) and a front matter check in
+[documentation CI](documentation-ci.md) before the Docusaurus build, so a writer
+sees fast failures first.
+
+**Search: hosted or local?** Use the hosted DocSearch service if the site is
+public and qualifies, because it understands versions and locales without work.
+For private or internal sites, a local search plugin is the safe default. Either
+way, review the [search logs](search-log-analysis.md); search is where readers
+say what the sidebar failed to show them.
+
+**Machine readers: what do agents and RAG pipelines get?** The pre-rendered
+HTML, which includes navigation and component markup. Publish a plain Markdown
+or text export of each page, and an [llms.txt](llms-txt.md) index, rather than
+asking a crawler to strip the application away. Keep facts in prose rather than
+inside components, so they survive [chunking](chunking.md).
+
+**Exit: what if you have to leave?** Keep most pages as plain `.md` with no
+components, and keep components out of reference content. Then the content moves
+to another generator with a script, and only the pages that really needed
+interactivity need a rewrite. Review the proportion of `.mdx` pages once a year
+as a measure of lock-in.
+
 ## Explaining it to your team
 
 **Lead with what it makes ordinary.** "Docusaurus is the one where versioned
@@ -305,6 +436,27 @@ show. What travels is the measured comparison: fails on a broken link by
 default where MkDocs needs `--strict`, catches a missing component where the
 compiler alone cannot, and costs 771 packages and a fixed build cost of about
 45 seconds cold and 6 warm to do it.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Introduction](https://docusaurus.io/docs), Docusaurus documentation, Meta
+  Open Source, last updated July 2026. The project's own account of what
+  Docusaurus is, its design principles and how it compares with other
+  generators. Read it to hear the claims in the maintainers' words.
+- [Versioning](https://docusaurus.io/docs/versioning), Docusaurus documentation,
+  Meta Open Source, last updated July 2026. The commands and folder layout
+  behind versioned docs, with the project's advice to keep few versions and to
+  version only on meaningful change.
+- [i18n: Introduction](https://docusaurus.io/docs/i18n/introduction), Docusaurus
+  documentation, Meta Open Source, last updated July 2026. The design goals and
+  non-goals of the translation system, including why documents are translated
+  whole and why slugs are not translated.
+- [Announcing Docusaurus 3.0](https://docusaurus.io/blog/releases/3.0),
+  Sébastien Lorber, Docusaurus blog, 2023. The release notes for the move to MDX
+  3 and React 18, and a frank account of what a major upgrade costs a content
+  team.
 
 ## Related
 

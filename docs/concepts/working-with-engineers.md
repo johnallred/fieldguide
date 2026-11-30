@@ -26,6 +26,70 @@ Part of the relationship runs the other way: [implementation feedback](implement
 The mechanics matter more than the rapport. A process that asks engineers for
 the cheapest thing they can give is worth more than being well liked.
 
+## Overview
+
+Most of what a documentation writer needs to know lives in other people's heads
+and other people's code. Engineers know the defaults, the error paths and the
+exception nobody wrote down; product managers know which capability matters at
+launch; security reviewers know which pattern must never appear in a sample.
+Working with engineers is the practice of getting that knowledge accurately and
+repeatedly, over years, from people whose job is not documentation, without
+becoming the request they postpone.
+
+**The underlying problem is an asymmetry of priorities.** For the writer, an
+accurate page is the work. For the engineer, it is one item below incidents,
+migrations and code reviews, and reasonably so. Any process that depends on the
+engineer ranking documentation above their own work will fail on the first busy
+week. The design constraint this page takes from that is simple: need less from
+them, rather than persuading them to care more.
+
+**The industry has tried two broad models.** In one, engineers write most
+documentation themselves, with tooling and incentives to make that easier;
+Google's published account of its documentation practice describes this model
+and the limited, high-leverage role it leaves for technical writers. In the
+other, writers own the content and engineers review it. Most organizations run a
+mix, often written down explicitly: developers draft feature documentation in
+the same merge request as the code, and technical writers review and own the
+structure. Either way, the writer's relationship with engineers decides whether
+the content is right.
+
+**The mechanics matter more than the rapport.** The cheapest asks come first: a
+check in [documentation CI](documentation-ci.md) that compares a documented
+claim with the code costs an engineer nothing; a documentation field in the pull
+request template costs seconds; a specific yes or no question costs a couple of
+minutes. The expensive asks, a [tribal knowledge](sme-interviews.md) interview
+or an open-ended explanation, are kept for what only a person can supply.
+[Reading the code](reading-code-to-verify.md) before asking is what moves most
+questions from the expensive end to the cheap one.
+
+**Review is where the relationship is won or lost.** Engineers review accuracy
+well and wording badly, so a good review request asks only about accuracy, marks
+the specific claims the writer is unsure of, and accepts "all good" as a
+complete answer. A draft is easier to correct than a request for information is
+to answer. [Docs review](docs-review.md) covers the wider review process this
+sits inside.
+
+**The relationship runs in both directions.** Documentation is often the first
+place a confusing design becomes visible: a feature that takes four paragraphs
+to explain may be the wrong feature. Bringing that back to the engineers, as an
+observation with evidence, is [implementation
+feedback](implementation-feedback.md), and it is one of the most valuable things
+a writer contributes. A writer who sends a pull request fixing a misleading
+docstring earns more trust than any number of requests.
+
+**The limits are about standing and scale.** A new writer has not yet earned the
+cheap ask, and will spend the first months paying for open-ended explanations. A
+writer supporting many teams cannot hold a close relationship with each, which
+is why the mechanisms in this page are structural: templates, checks and
+[release readiness](release-readiness.md) gates that work when nobody is paying
+attention.
+
+**For documentation work, this is what makes every release ship documented.**
+The aim is that documentation becomes something a release cannot ship without,
+not something that happens after it. That is a relationship problem before it is
+a process problem, and the process that solves it is the one that makes the
+correct action cost an engineer almost nothing.
+
 ## How this applies to your role
 
 You work with five partner functions, Engineering, Product, [Security](security-documentation.md),
@@ -249,6 +313,66 @@ this relationship sustainable over years.
 Reading that table as five different asks rather than one is most of
 [release readiness](release-readiness.md).
 
+## Building it for real
+
+The golden path shows one writer, one engineer and one page, with a claim check
+and a pull request template. Real teams have dozens of engineers, several
+products, on-call rotations, reorganizations and writers who are outnumbered
+many times over. These are the questions that come up, with the answer this
+guide would give.
+
+**Coverage: how does one writer support many engineering teams?** By owning
+structure, standards and review, and letting engineers draft. Give each team a
+[template](templates-scaffolding.md), a documentation field in its pull request
+template and a named writer for review. Spend direct writing time on content
+that crosses team boundaries, such as quickstarts and concepts, where no single
+team will write it well.
+
+**Intake: how do documentation needs reach you before release?** Through the
+tools engineers already use. Add a documentation checklist item to the feature
+or story template, a label that routes pull requests touching user-visible
+behavior to your queue, and a seat in release planning. A request arriving in
+chat the day before launch is the failure this prevents, and [release
+readiness](release-readiness.md) makes it a gate.
+
+**Unresponsive reviewers: what do you do when an engineer never answers?**
+Shrink the ask, move it to their pull request, and set a default. Say the page
+will publish on a stated date with the unconfirmed claim marked as unconfirmed,
+then do that. Escalating to a manager gets one answer and costs the
+relationship; a marked gap often prompts the correction on its own.
+
+**Ownership: who is accountable for technical accuracy?** The engineering team
+that owns the code, recorded in CODEOWNERS or its equivalent so their review is
+requested automatically. The writer is accountable for clarity, structure and
+consistency. Making that split explicit removes the most common argument, which
+is a writer being blamed for a default the engineers changed without telling
+anyone.
+
+**Continuity: how do you keep knowledge when engineers leave or teams
+reorganize?** Write it down at the moment it is given. Every answer to a
+question goes into the page, a code comment or a check, never only into a chat
+thread. Encode numeric and structural claims as checks against the code, so that
+the question an engineer answered once never needs to be asked again.
+
+**Disagreement: what happens when engineering and product disagree about what to
+document?** Document what the product does, and raise the gap. If product wants
+a feature described as finished and engineering says it is not, the page
+describes current behavior and the disagreement goes to whoever owns the release
+decision. A page is not the place to settle it.
+
+**AI assistance: does an LLM change the relationship?** It changes the cost of a
+first draft, not the need for confirmation. A writer can now produce a plausible
+draft from code and specs quickly, which makes the review request more specific
+and cheaper for the engineer. It also makes confident errors easier, so every
+generated claim needs the same verification as a guessed one. [LLMs in the
+content lifecycle](llm-content-lifecycle.md) covers where human review stays.
+
+**Measurement: how do you know the relationship is working?** Track review
+turnaround time and the share of releases that ship with documentation merged.
+Same-day answers to specific questions and documentation merged with the code
+mean the mechanisms work. Rising turnaround on one team is an early signal worth
+a conversation before it becomes a missed launch.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the cost reduction, not the
@@ -335,6 +459,29 @@ and the one documentation people use least.
 repository you do not own and a response time in someone's review queue. What a
 repository of your own can show is the habit's residue: checks that encode a
 question an engineer answered once, so nobody has to ask again.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Documentation](https://abseil.io/resources/swe-book/html/ch10.html), Tom
+  Manshreck, edited by Riona MacNamara, chapter 10 of Software Engineering at
+  Google, online edition, undated. How a large engineering organization gets
+  engineers to write documentation by treating it like code, and where it places
+  its technical writers.
+- [Workflows](https://docs.gitlab.com/development/documentation/workflow/),
+  GitLab, undated. A written division of documentation responsibility among
+  developers, product managers and technical writers, including non-blocking
+  writer review and what happens when a change merges without it.
+- [Creating a pull request template for your
+  repository](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/creating-a-pull-request-template-for-your-repository),
+  GitHub Docs, undated. The mechanics behind the cheapest ask on this page:
+  where the template file lives and how it reaches every contributor.
+- [Docs for Developers: An Engineer's Field Guide to Technical
+  Writing](https://link.springer.com/book/10.1007/978-1-4842-7217-6), Jared
+  Bhatti, Sarah Corleissen, Jen Lambourne, David Nunez and Heidi Waterhouse,
+  Apress, 2021. Written for engineers rather than writers, which makes it a good
+  book to hand to the people you work with.
 
 ## Related
 

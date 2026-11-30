@@ -27,6 +27,65 @@ The decision to retire comes from [prioritization](docs-prioritization.md); this
 
 The mechanics are easy. The reason corpora only ever grow is not technical.
 
+## Overview
+
+Most documentation work adds pages. Retirement is the work that removes them,
+and it exists because a corpus that only grows gets worse with age even when
+every new page is good. Stale pages compete with current ones in search, give
+confident wrong answers through [retrieval](rag.md), and take reviewer time away
+from the pages readers use. Retiring a page means deciding it should go, sending
+its readers somewhere useful, and cleaning up everything that pointed at it.
+
+**The mechanics are old and well understood.** The web has had a vocabulary for
+removed pages since its early standards: a permanent redirect when a successor
+exists, a not-found or gone response when none does, and a link update so that
+nothing internal bounces through the redirect. HTTP's 410 status exists for
+exactly this, a resource removed on purpose with no forwarding address. Large
+public publishers such as GOV.UK go further and distinguish withdrawing a page
+(it stays, with a banner saying it is no longer current) from unpublishing it
+(it goes, usually with a redirect). That distinction maps well onto
+documentation, where a deprecated page for an old version is often more honest
+than a deleted one.
+
+**Retirement has three parts, and only one of them is technical.** The
+*decision* says this page costs more than it is worth, and it needs evidence:
+traffic, [search log analysis](search-log-analysis.md), support tickets and the
+age of the page in the [freshness](freshness-monitoring.md) queue. The
+*execution* is the redirect or tombstone, the internal link rewrite, removal
+from navigation, and removal from every index that might still serve it. The
+*record* says why, so the decision is not argued again next year. Teams usually
+manage the second part and skip the first and third.
+
+**The hard part is permission, not tooling.** Authoring has owners and deletion
+rarely does. Removing a page feels like destroying someone's work, and "someone
+might need it" is unanswerable without data. The answer this page gives is a
+written policy that makes retirement the default for pages that meet stated
+criteria, owned by the [content lifecycle](content-lifecycle.md) rather than
+negotiated page by page. [Docs prioritization](docs-prioritization.md) is where
+the decision is made; this page carries it out.
+
+**There are alternatives to deleting, each with a cost.** *Deprecating* keeps
+the page with a banner, which is right for features that still exist in
+supported versions and wrong as a permanent compromise, because a deprecated
+page still needs maintenance. *Archiving* moves pages to a separate, unindexed
+section, which keeps history available but still leaves the pages reachable.
+*Merging* folds a page into a better one and redirects to the right anchor.
+Deletion with a redirect is the cleanest result and the least common.
+
+**AI changed what retirement has to reach.** A page removed from the site can
+live on in a [vector store](vector-stores.md), an [llms.txt](llms-txt.md) file,
+a search engine's cache or a support bot's prompt, and from there it answers
+questions with a citation to a page that no longer exists. Retirement checklists
+written before retrieval systems became common rarely include those artifacts,
+which makes them the step most teams miss today.
+
+**For documentation work, retirement is the third outcome of measurement.**
+Build what is missing, fix what is wrong, and retire what is no longer worth
+keeping. Without the third option, measurement produces only more work, and the
+corpus grows until nobody can maintain it. [Content
+migration](content-migration.md) is the cheapest moment to retire in bulk,
+because every page needs a decision anyway.
+
 ## How this applies to your role
 
 This matters because an unretired corpus degrades in a way that no amount of writing fixes.
@@ -200,6 +259,67 @@ The last row is the useful one in practice. A page that has been in the review
 queue for four quarters without an owner claiming it is a page nobody is
 willing to maintain, and that is the evidence.
 
+## Building it for real
+
+The golden path retires one page in a small site where the author owns
+everything, the successor is obvious and nothing else holds a copy. Real
+retirements involve pages other teams link to, versions still in support, search
+engines, retrieval indexes and people who object. These are the questions that
+come up, with the answer this guide would give.
+
+**Policy: what criteria make a page a retirement candidate by default?** Write
+three and publish them. The subject no longer exists in any supported version.
+The page has had near-zero views across a full release cycle and no inbound
+links from the product or support macros. Or the page has sat unclaimed in the
+review queue for four quarters. A page meeting one criterion is retired unless
+its owner objects within a fixed window, such as two weeks.
+
+**Redirect or gone: which response should a retired URL return?** Redirect when
+a successor answers the same question, to the right anchor, in one hop. Return
+410 Gone, or a tombstone page with a 404 or 410 status, when nothing does.
+Google treats 404 and 410 alike for indexing, so choose 410 for the honesty it
+gives other clients, not for ranking. Never redirect to the home page or a
+loosely related page.
+
+**Versioned docs: how do you retire a page that is still true for an old
+release?** Do not delete it; deprecate it inside that version's docs, with a
+banner pointing to the current version, and remove it from the current version's
+navigation and search. Retire the whole version on the product's end of life
+date, with a redirect from each old path to its current counterpart where one
+exists. [Versioning](versioning.md) covers the mechanics.
+
+**Retrieval indexes: how do you make sure a retired page stops answering?**
+Drive index updates from the same publish that removes the page, and delete by
+source path, not by guessing which chunks came from it. In [documentation
+CI](documentation-ci.md), compare the list of sources in the [vector
+store](vector-stores.md) and in llms.txt with the list of live pages, and fail
+the build on any source that no longer exists.
+
+**Bulk retirement: how do you remove hundreds of pages safely?** In batches by
+area, each a single reviewed change containing the deletions, the redirects and
+the internal link rewrites. Run [link checking](link-checking.md) in strict mode
+on the result, and replay a sample of old URLs from server logs after release.
+Watch not-found errors for a month; a spike on one path means a redirect is
+missing.
+
+**Redirect map: how do you stop it becoming its own maintenance problem?** Keep
+it as data in the repository and check it in CI for chains and loops, collapsing
+each chain to a single hop to the final destination. Review it yearly and drop
+entries for old URLs that have had no traffic for several years. Each entry
+should carry the retirement date and a short reason.
+
+**Objections: what do you do when a team says a page must stay?** Ask who reads
+it and how they get there, then check the data. If the page is needed, it needs
+an owner, and the objecting team becomes that owner with a review date. A page
+that someone wants kept but nobody will maintain is the strongest case for
+retirement there is.
+
+**Records: where should the decision be recorded?** In the commit or pull
+request that removes the page and beside its redirect entry, not in a separate
+spreadsheet. Git keeps the deleted content, so restoring a page is a revert.
+Recording the reason next to the change is what stops the same page being argued
+over every year.
+
 ## Explaining it to your team
 
 **Lead with why it does not happen.** "The mechanics of retirement are a
@@ -278,9 +398,33 @@ a redirect. The judgment, that this page cost more than it was worth, is a
 conversation, and the strongest available evidence is a redirect map with a
 reason beside each entry.
 
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Retire outdated
+  content](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/plan-manage-content/retire-content),
+  Government Digital Service, undated. A large publisher's working policy for
+  retirement, with the useful distinction between withdrawing a page under a
+  banner and unpublishing it with a redirect, and when each is right.
+- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html), R.
+  Fielding, M. Nottingham and J. Reschke (editors), IETF, 2022. Sections 15.4.2
+  and 15.5.11 define 301 and 410; the 410 text describes intentional removal as
+  a web maintenance signal, which is what retirement is.
+- [How HTTP Status Codes Affect Google's
+  Crawlers](https://developers.google.com/search/docs/crawling-indexing/http-network-errors),
+  Google for Developers, last updated 2026. How a major search engine actually
+  treats redirects, 404, 410 and soft 404 responses, which settles several
+  arguments about what a retired URL should return.
+- [Docs for Developers: An Engineer's Field Guide to Technical
+  Writing](https://link.springer.com/book/10.1007/978-1-4842-7217-6), Jared
+  Bhatti, Sarah Corleissen, Jen Lambourne, David Nunez and Heidi Waterhouse,
+  Apress, 2021. Its final chapter, on maintaining and deprecating documentation,
+  treats removal as normal maintenance rather than an exception.
+
 ## Related
 
-- [Content lifecycle and governance](content-lifecycle.md), which authorises this
+- [Content lifecycle and governance](content-lifecycle.md), which authorizes this
 - [Freshness monitoring](freshness-monitoring.md), the queue that identifies candidates
 - [Link checking](link-checking.md), and why redirect chains defeat it
 - [Crawlability](crawlability.md), the search-engine side of removing a URL

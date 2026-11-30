@@ -27,6 +27,73 @@ The reason it is difficulty 3 is that almost all of the difficulty is in
 segmentation and protection, both of which are decisions about your content
 model. Translation itself is somebody else's job.
 
+## Overview
+
+Documentation written in one language reaches only the readers of that language,
+and for a product sold worldwide that is a hard limit on adoption and support.
+Localization removes the limit by producing versions of the docs for other
+languages and regions. The difficult part is not translating once; it is keeping
+many languages correct while the source changes every week.
+
+**Two terms carry the field, and they name different jobs.** The W3C defines
+localization (l10n) as adapting content to a locale's language and conventions,
+including dates, numbers, sorting and sometimes design. Internationalization
+(i18n) is preparing content and software so that localization is easy, and it
+involves no translation at all. Its own guidance is that building
+internationalization in early is far cheaper than retrofitting it, which matches
+this page's claim that the content model decides the cost.
+
+**A translation pipeline has the same stages wherever it runs.** Extraction
+turns source pages into segments, the units a translator works on. Protection
+replaces code, links and markup with placeholders. Exchange sends segments to
+translators or a translation management system and receives them back, usually
+in a standard format such as gettext catalogs or XLIFF, an OASIS standard built
+for lossless interchange between tools. Verification checks the returned
+segments, and the build reassembles them into pages per language.
+
+**Generators take different positions on where segments come from.**
+[Sphinx](sphinx.md) has the most mature workflow: its gettext builder extracts
+every paragraph as a message, translators work in `.po` catalogs, and Sphinx
+warns when a translation's cross-references do not match the source.
+[Docusaurus](docusaurus.md) translates whole documents rather than sentences, to
+keep context, plus JSON files for interface labels. Each approach trades the
+reuse of segment-level memory against the context of a full page.
+
+**Translation memory and segment hashing make it sustainable.** A translation
+memory stores previous translations and reuses them when a segment is unchanged,
+so only new or edited text costs money. A hash per segment marks which
+translations are stale after a source edit. Without those two mechanisms, every
+change to a page reopens the whole page in every language.
+
+**Machine translation changed the economics, not the pipeline.** Neural machine
+translation and large language models now produce usable first drafts cheaply,
+and many teams use them with human post-editing for important pages. The
+segments, placeholders and checks stay the same, because a model drops or
+mangles placeholders just as a person can. What changes is which pages justify a
+human, and how fast a new language can launch.
+
+**The alternatives are narrower scope.** Many teams translate only the
+highest-traffic pages, such as [quickstarts](quickstarts.md) and installation,
+and leave reference in English. Others rely on readers using browser
+translation, which costs nothing and fails on code, terminology and layout.
+Choosing which pages to localize is a [prioritization](docs-prioritization.md)
+decision, and [docs analytics](docs-analytics.md) by country and language should
+drive it.
+
+**Its limits come from the source.** Text in screenshots, sentences built from
+fragments, inconsistent terminology and inline HTML all multiply in cost per
+language. Text expansion breaks fixed layouts; the W3C's material on text size
+shows that short strings such as labels can more than double in length, far
+beyond the average for full sentences. Right-to-left scripts need layout built
+with logical properties from the start.
+
+**For documentation work, localization is the clearest test of whether a corpus
+is well built.** Controlled [terminology](terminology-drift.md), a [content
+model](content-model.md) with whole sentences, and
+[single-sourcing](single-sourcing.md) that reuses complete units all pay off in
+every language. A team that plans for localization from the start writes better
+English docs along the way.
+
 ## How this applies to your role
 
 You may never run a localization pipeline yourself. The case for knowing it is
@@ -260,6 +327,70 @@ If localization is known to be coming, it belongs in the
 [generator choice](static-site-generators.md), because retrofitting it is
 substantially harder than starting with it.
 
+## Building it for real
+
+The golden path segments one page and checks one returned sentence. A real
+localization program has many languages, a source that changes daily, vendors or
+models doing the translation and readers who notice when their language falls
+behind. These are the questions a team has to answer, with the answer this guide
+would give.
+
+**Scope: which languages and which pages?** Choose languages from product and
+support data, not ambition, and start with one. Localize the pages that new
+users in that market need first, such as quickstarts, installation and top
+support topics, and leave deep reference in the source language until data says
+otherwise. Publish the scope, so readers know what to expect.
+
+**Source quality: what must change before the first translation?** Remove text
+from screenshots, replace assembled sentences with whole sentences and named
+placeholders, and fix terminology. Lint the source for these patterns in
+[documentation CI](documentation-ci.md), with [prose linting](prose-linting.md)
+rules, so new defects stop arriving. Every defect fixed in the source is fixed
+once instead of once per language.
+
+**Terminology: how do you keep terms consistent across languages?** Maintain a
+termbase that lists each product term, whether it is translated, and its
+approved translation per language. Give it to every translator and model, and
+check returned segments against it. Product names and UI labels should match
+what the localized product shows; see [terminology drift](terminology-drift.md).
+
+**Machine or human translation?** Machine translation with human post-editing
+for the pages in scope, and raw machine output only where it is labeled as such
+and the risk is low. Never publish unreviewed machine translation of safety,
+security or legal content. Measure quality on a sample per language per release,
+not by trusting a vendor's score.
+
+**Sync: what happens when the source changes?** Hash segments, send only changed
+segments, and fall back to the source language for anything not yet translated.
+Show readers a notice on pages whose translation is behind the source. Track lag
+per language as a [freshness](freshness-monitoring.md) measure, and set a
+target, such as a week for in-scope pages.
+
+**Verification: what blocks a translated page from publishing?** Missing or
+altered placeholders, broken Markdown, untranslated required front matter and
+failed builds. Run the same [link checking](link-checking.md) and build checks
+per locale as for the source. Visual checks on a sample of pages catch expansion
+and right-to-left layout problems that text checks miss.
+
+**Review: who checks that a translation is right?** An in-market reviewer who
+knows the product, on a sample of pages and on every new page in scope. Give
+reviewers a [preview deployment](preview-deployments.md) of the localized site,
+not a spreadsheet of segments. Route their corrections back into translation
+memory, or the same error returns next release.
+
+**Machine readers: do AI tools see the localized docs?** They should, with the
+language as [metadata](metadata.md) and a `hreflang` link between language
+versions of each page. For [RAG](rag.md), index each language separately or tag
+chunks by language, and answer in the reader's language from that language's
+docs where they exist. An assistant that answers in German from stale German
+pages is worse than one that answers from current English.
+
+**Cost: where does the money go?** New words, multiplied by languages, plus
+review. Translation memory makes unchanged text nearly free, so churn in the
+source is the real cost driver. Report cost per language per release, and treat
+a large bill as a signal about source churn or scope, not only about vendor
+rates.
+
 ## Explaining it to your team
 
 **Lead with it as a content-model test.** "Localization is the most
@@ -307,6 +438,32 @@ records. What travels is the specific engineering: a segmentation pass, the two
 bugs it had on first run, why each one matters to a translator, and an
 expansion figure measured on the right basis rather than quoted from a blog
 post.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Localization vs.
+  Internationalization](https://www.w3.org/International/questions/qa-i18n), W3C
+  Internationalization, undated. The standard definitions of the two terms and
+  why internationalization has to come first. The page to share when a team uses
+  them interchangeably.
+- [Text size in
+  translation](https://www.w3.org/International/articles/article-text-size), W3C
+  Internationalization, undated. How much text grows in translation, by string
+  length, with the point that short labels grow proportionally the most.
+- [Internationalization](https://www.sphinx-doc.org/en/master/usage/advanced/intl.html),
+  Sphinx developers, Sphinx 9.3 documentation, undated. A complete gettext
+  workflow for a documentation generator, from extraction to catalogs to
+  translation services and progress tracking.
+- [i18n: Introduction](https://docusaurus.io/docs/i18n/introduction), Docusaurus
+  documentation, Meta Open Source, last updated July 2026. The whole-document
+  translation model, with its design goals and stated non-goals.
+- [XLIFF Version
+  2.1](https://docs.oasis-open.org/xliff/xliff-core/v2.1/xliff-core-v2.1.html),
+  OASIS XLIFF Technical Committee, 2018. The interchange standard for segments,
+  placeholders and translation state. Skim it to see what translation tools
+  expect from a pipeline.
 
 ## Related
 

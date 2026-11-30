@@ -28,6 +28,65 @@ So the goal is a different one. Enabling a learner ends when they can do the
 task. Enabling a deliverer ends when they can make someone else able to do it,
 which is a performance skill and has to be practiced and checked as one.
 
+## Overview
+
+Most people who explain a product to customers did not build it. Solutions
+engineers, account teams, partners and support staff stand between the product
+and its users, and what they say in a meeting shapes adoption more than any page
+on the docs site. Field enablement is the work of preparing those people to
+explain, demo and support the product on their own, and of listening to what
+they hear so it reaches the teams who can act on it.
+
+**The core problem is that attendance is not ability.** Training programs are
+easy to count: sessions held, people who came, decks shared. None of those
+numbers says whether a person can give the demo to a skeptical customer next
+week. The usual result is a field that has been trained and still messages the
+same few experts for every question, which is the scenario the page opens with.
+Enablement fixes this by changing the finish line from "attended" to "can
+deliver without you."
+
+**The idea draws on training evaluation and on train-the-trainer models.**
+Donald Kirkpatrick's four levels, reaction, learning, behavior and results,
+separate whether people liked a session from whether they changed what they do
+at work. Field enablement lives at the behavior level: the evidence is a
+delivered demo, not a quiz score. Train-the-trainer programs, common in health
+care, rest on the same bet that trained people can pass skills on, and a 2024
+systematic review in nursing found the approach promising but the comparative
+evidence still thin. That is a fair summary of enablement generally.
+
+**A program has three moving parts.** *Material* is what the field uses: the
+[demo](demo-design.md), the lab, the answer sheet. *Practice* turns material
+into delivery: rehearsal with a reviewer, then a teach-back where the person
+delivers alone to someone who checks it, as the [assessment](assessment.md) page
+describes. *Signal* runs the other way: the questions the field brings back,
+counted and routed, which are often the earliest evidence of a product gap.
+Teams that build only material produce a library nobody can present; teams that
+skip signal miss what customers asked an hour ago.
+
+**It differs from learner education in who the audience serves.** A
+[workshop](workshops.md) for developers ends when they can do the task.
+Enablement ends when the deliverer can make someone else able to do it, which
+adds timing, ordering, recovery from failure and answering questions they did
+not expect. That is why practice with feedback matters so much here, and why the
+reference section is careful about the evidence: deliberate practice research
+supports practice as important without supporting the strongest claims once made
+for it.
+
+**The limits are capacity and turnover.** Watching every person deliver does not
+scale past a few dozen people, and field teams change constantly, so a program
+that certified everyone last year may cover half the current team. Partners add
+distance: they deliver under their own brand, with less access to you, and their
+gaps surface later. Recorded examples, peer reviewers and a roster that tracks
+readiness by role are the usual responses.
+
+**For documentation teams, the field is both an audience and a sensor.** The
+demos, labs and guides you build are judged by whether the field can use them
+without calling you. Their questions, analyzed like [repeat
+questions](repeat-questions.md), show where self-service falls short and where
+the product itself does, which makes enablement one of the most direct routes
+from customer conversations to [implementation
+feedback](implementation-feedback.md).
+
 ## How this applies to your role
 
 This matters because developer education teams build the demos, labs and guides the field
@@ -214,6 +273,60 @@ Opened and checked on 2026-11-23:
 - Hambrick, D. Z., Macnamara, B. N., & Oswald, F. L. (2020). Is the deliberate practice view defensible? A review of evidence and discussion of issues. *Frontiers in Psychology*, 11, 1134. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7461852). Quotes the original definition from Ericsson, Krampe and Tesch-Römer (1993), *Psychological Review*, 100(3), 363–406.
 - Macnamara, B. N., & Maitra, M. (2019). The role of deliberate practice in expert performance: revisiting Ericsson, Krampe & Tesch-Römer (1993). *Royal Society Open Science*, 6(8), 190327. [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC6731745).
 
+## Building it for real
+
+The golden path reads one roster, one month of questions and one resource list,
+all invented and all tidy. A real enablement program has hundreds of people
+across regions and partners, a product that changes every release, and leaders
+who want a readiness number. These are the questions to answer, with the answer
+this guide would give.
+
+**Readiness: what counts as "enabled"?** A passed teach-back for a named asset,
+recorded with a date and the product version it covered. Attendance and course
+completion are inputs, not readiness. Report readiness by role and region,
+because "70 percent enabled" hides the fact that no partner in one region can
+give the demo.
+
+**Expiry: how long does a teach-back stay valid?** Until the asset changes
+materially, or a fixed period such as two releases, whichever comes first. When
+the demo's result beat changes, everyone who passed the old version needs a
+short delta session and a quick re-check, not a full course.
+
+**Scale: how do you run teach-backs for hundreds of people?** Certify reviewers,
+not just deliverers. Train a small group of strong presenters per region to run
+and judge teach-backs against a written rubric, and spot-check their judgments.
+Recorded teach-backs reviewed asynchronously work for routine assets; live ones
+are worth the cost for high-stakes demos.
+
+**Partners: what changes when the deliverer works for someone else?** Access,
+incentives and branding. Give partners the same assets through a [partner
+documentation](partner-documentation.md) channel with access control, make
+readiness a condition of partner tiers where you can, and expect their questions
+to arrive later and in bulk. Never hand partners internal-only material by
+forwarding a deck.
+
+**Asset maintenance: who keeps field material current?** The team that owns the
+asset, on the product release calendar, with demos smoke-tested like [code
+samples](code-sample-validation.md). Field-built variants are welcome but are
+not supported unless they move into the shared repository. A stale field deck is
+the most common source of wrong answers given to customers.
+
+**Question intake: how do you collect what the field hears?** One channel per
+region with a light template: who asked, what they asked, what answered it, if
+anything. Count weekly. Office hours are for answering; the template is for
+evidence. Without counts, a product gap reported by four people looks like four
+anecdotes.
+
+**Routing to product: what happens to a product gap the field reports?** It goes
+to the product team's intake with the count, the roles who asked and the deals
+or accounts affected, which the field can supply and you cannot. Report back to
+the field what product decided, or they stop reporting.
+
+**Measurement: what tells leaders the program works?** Readiness by role, the
+share of field questions answered by self-service resources, and the number of
+escalations to the enablement team per deal over time. Satisfaction surveys
+belong at Kirkpatrick's first level and do not show behavior.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the number that replaced attendance. "All twelve
@@ -261,6 +374,33 @@ invented and no teach-back has been observed, so the
 [demonstrated](../demonstrated.md) page records the concept as partial. In your
 own work, the sign is that office-hours questions shift from "how do I" to
 "what if the customer asks", and that the people asking them can give the demo.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The Kirkpatrick
+  Model](https://www.kirkpatrickpartners.com/the-kirkpatrick-model/),
+  Kirkpatrick Partners, page updated 2026. The four levels of training
+  evaluation from their current stewards, with the advice to plan from results
+  backward and to measure behavior soon after training.
+- [Is the Deliberate Practice View Defensible? A Review of Evidence and
+  Discussion of Issues](https://pmc.ncbi.nlm.nih.gov/articles/PMC7461852), David
+  Z. Hambrick, Brooke N. Macnamara and Frederick L. Oswald, Frontiers in
+  Psychology, 2020. A careful review of what practice does and does not explain,
+  useful before promising that rehearsal alone makes experts.
+- [The role of deliberate practice in expert performance: revisiting Ericsson,
+  Krampe & Tesch-Römer
+  (1993)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6731745), Brooke N. Macnamara
+  and Megha Maitra, Royal Society Open Science, 2019. The replication behind the
+  caution in the reference section, with a much smaller practice effect than the
+  original study reported.
+- [The impact of train-the-trainer programs on the continued professional
+  development of nurses: a systematic
+  review](https://link.springer.com/10.1186/s12909-023-04998-4), Nexø and
+  colleagues, BMC Medical Education, 2024. Evidence on cascading training
+  through trained trainers, with an honest verdict that comparative evidence is
+  still limited.
 
 ## Related
 

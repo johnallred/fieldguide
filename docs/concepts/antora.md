@@ -25,6 +25,70 @@ content living in *several Git repositories*, each at a chosen branch or tag.
 That second part is its reason to exist, and it is the thing none of the other
 three generators do.
 
+## Overview
+
+Large products rarely keep their documentation in one place. The core service
+has a docs folder, the CLI has another, each SDK has its own, and each ships on
+its own schedule. Readers still expect one site, one navigation, one search box
+and links that work between all of it. Antora exists to solve that problem, and
+AsciiDoc is the language it chose to solve it in.
+
+**AsciiDoc is the older half of the pair.** It is a plain-text markup language
+designed for technical documentation, converted by a processor into HTML, PDF,
+EPUB, man pages or DocBook. Today that processor is almost always Asciidoctor,
+and the language documentation says that until a specification is ratified, the
+Asciidoctor implementation is what defines AsciiDoc. A working group at the
+Eclipse Foundation is formalizing the language and building a compatibility kit,
+so other implementations can be tested against the same rules.
+
+**Antora is the newer half, built for AsciiDoc.** It comes from OpenDevise and
+describes itself as a static site generator for technical writers. Its design is
+docs as code taken literally: content stays in the repositories it describes,
+and a separate playbook repository holds only configuration. Writers organize
+content into a standard folder structure with a small descriptor file, and
+Antora assembles the site.
+
+**The unit is the component version.** A component is one body of documentation,
+such as the CLI docs, and each Git branch or tag of it is a version. The
+playbook lists the repositories and branches to pull, the UI bundle to apply and
+where to publish. Navigation is assembled from each component's own nav files,
+and cross-references name the component and version they point at, so a link
+from one repository to another is checked at build time.
+
+**This model makes [versioning](versioning.md) a consequence rather than a
+feature.** Because a version is a branch, a fix to the 2.x docs is a commit to
+the 2.x branch, made by the team that owns it, reviewed with the code.
+Docusaurus copies a frozen folder per version; MkDocs with `mike` builds and
+stores each version separately. Antora rebuilds every version from source on
+every run, which keeps old versions correct when shared UI or links change.
+
+**AsciiDoc gives Antora the reuse it needs.** Includes, attributes and
+conditional content are in the base language, as the golden path measures, so
+[single-sourcing](single-sourcing.md) does not depend on a plugin. Antora
+extends includes across components, so a shared prerequisites page or a code
+sample from the source tree can appear in several places.
+
+**The costs are people and ecosystem, not capability.** AsciiDoc is more verbose
+than [Markdown](markdown.md), fewer contributors know it, and editors, linters
+and AI tools support it less well. Antora's UI is a separate bundle built with
+its own toolchain, so changing the look of the site is front-end work. Pulling
+many repositories makes builds slower and adds Git credentials to CI. For one
+repository and one product, all of that buys little.
+
+**Against the alternatives, it owns one niche.** [Docusaurus](docusaurus.md),
+[MkDocs](mkdocs.md) and [Sphinx](sphinx.md) assume the docs live in one
+repository, and multi-repository setups on them rely on submodules or sync
+scripts. Commercial documentation platforms solve aggregation with a hosted
+editor, at the price of moving content away from the code. Antora keeps the
+content next to the code and the aggregation in configuration.
+
+**For documentation work, the reason to know it is the shape of the problem.**
+When docs are scattered across repositories and teams, there are three options.
+Consolidate into one repository, aggregate with a tool like Antora, or federate
+separate sites under a shared [information
+architecture](information-architecture.md). Antora is the strongest answer to
+the second, and knowing its model helps you judge the other two.
+
 ## How this applies to your role
 
 Rarely directly, and the line at the top of this page says so. This page is
@@ -218,6 +282,64 @@ a snippet include plugin on MkDocs, `.. include::` on Sphinx, or [MDX](mdx.md) i
 Docusaurus. Reaching for Antora to get includes is a large change for a small
 feature.
 
+## Building it for real
+
+The golden path converts one AsciiDoc page and shows a playbook it did not run.
+A real Antora site pulls from many repositories owned by different teams, builds
+every version on every run and has to keep working when one of those
+repositories breaks. These are the questions a team has to answer, with the
+answer this guide would give.
+
+**Ownership: who owns the playbook and the UI?** One docs platform team, in a
+playbook repository that contains no content. Component teams own their content
+and its `antora.yml`, and nothing else. Changes to the list of sources or to the
+UI bundle go through the platform team, because they affect every component at
+once.
+
+**Private repositories: how does CI get access?** With a read-only token or
+deploy key scoped to the content repositories, stored as a CI secret and passed
+through Antora's Git credential settings. Never put credentials in the playbook.
+Rotate the token on a schedule, and fail the build loudly when a source cannot
+be fetched rather than publishing a site with a component missing.
+
+**Triggers: when does the site rebuild?** On a merge to any branch that the
+playbook lists, and on a schedule as a backstop. Use a webhook or a small CI job
+in each content repository that triggers the playbook build. A docs fix should
+not wait for an unrelated repository to change; see [documentation
+CI](documentation-ci.md).
+
+**Failure: what happens when one component breaks the build?** It should block
+publishing, and the error should name the component and branch. Give each
+content repository its own validation job that runs Asciidoctor and checks xrefs
+against the published site, so most errors are caught in the owning team's pull
+request. Keep the last good site live until a fixed build passes.
+
+**Versions: which branches stay in the playbook?** Only supported versions. List
+branches explicitly rather than with wide patterns, so a stray branch never
+publishes. When a version reaches end of life, remove it from the playbook and
+leave a static archive or a redirect; see [versioning](versioning.md) and
+[content retirement](content-retirement.md).
+
+**Build time: how do you keep a many-repository build fast?** Cache the fetched
+repositories between runs, and fetch updates rather than cloning fresh. Use a
+shallow fetch depth where history is not needed. For pull-request previews,
+build only the component being changed against the published versions of the
+others; see [preview deployments](preview-deployments.md).
+
+**Contributors: how do engineers who know Markdown write AsciiDoc?** Give them a
+one-page cheat sheet of the constructs your site uses, editor support for
+preview, and a template for a new page. Lint the AsciiDoc in CI with the same
+rules as the [style guide](style-guide.md). Do not allow a second markup
+language into the components; mixed formats undo the point of the shared
+toolchain.
+
+**Machine readers: what do search and AI tools get?** Antora produces HTML, so
+index the published site rather than the AsciiDoc source, which uses includes
+and attributes that a naive reader will not resolve. If you need source-level
+text for a [RAG](rag.md) pipeline, render each page with Asciidoctor first.
+Check how your search tool handles versions, so readers are not shown an old
+version's answer.
+
 ## Explaining it to your team
 
 **Lead with the multi-repository problem, because that is the only reason to
@@ -262,6 +384,27 @@ you have run. Steps 1 and 2 are measured here with `@asciidoctor/core` 3.0.4;
 the Antora playbook is not, because a real build needs remote Git sources. Someone who separates
 those two things, in a design review or a recommendation, is more trustworthy
 than one who presents a configuration file as experience.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Antora Documentation](https://docs.antora.org/antora/latest/), OpenDevise and
+  contributors, version 3.2, undated. The official documentation, starting from
+  the project's own summary of what it does and how content, playbook and UI fit
+  together.
+- [Antora Playbook
+  Introduction](https://docs.antora.org/antora/latest/playbook/), OpenDevise and
+  contributors, version 3.2, undated. What a playbook controls, why it lives in
+  its own repository, and where the Git credential, cache and fetch settings are
+  documented.
+- [AsciiDoc Language
+  Documentation](https://docs.asciidoctor.org/asciidoc/latest/), Asciidoctor
+  project, undated. The reference for the language as Asciidoctor implements it,
+  and the draft that the Eclipse standardization effort starts from.
+- [AsciiDoc Working Group](https://asciidoc-wg.eclipse.org/), Eclipse
+  Foundation, undated. The vendor-neutral group writing the AsciiDoc
+  specification and its compatibility kit, with its current plan and status.
 
 ## Related
 

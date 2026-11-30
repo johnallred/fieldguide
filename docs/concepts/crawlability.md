@@ -27,6 +27,68 @@ Once a page can be fetched, its [metadata](metadata.md) is what tells the machin
 The phrase "front door" is the useful part. It means there is an entry
 point a machine arriving with no context can start from.
 
+## Overview
+
+Every machine that uses your documentation starts the same way: it requests a
+URL and reads what comes back. A search engine, a retrieval pipeline, an
+assistant's fetch tool and a coding agent all depend on that first response. If
+it is empty, blocked or a login page, everything built on top of it is built on
+nothing, and none of those systems will tell you.
+
+**Crawlability is four questions asked in order.** May the machine fetch this
+URL (robots rules)? Can it discover the URL at all (links and sitemaps)? Does
+the request succeed (status codes, redirects, authentication)? And does the
+response contain the content (render mode)? A page has to pass all four. The
+audit on this page checks the parts that can be seen in a build; the live-site
+checks in the reference cover the rest.
+
+**The conventions are old, and only recently formal.** The robots exclusion
+protocol was an informal convention for most of the web's history. It became a
+standards-track document in September 2022 as RFC 9309, which also settled
+behavior people had argued about: a crawler may cache `robots.txt` for up to a
+day, treats a 4xx response as permission to crawl everything, and treats a 5xx
+response as a complete disallow. That last rule means a broken `robots.txt`
+endpoint can stop crawling of a whole host. The sitemap protocol at sitemaps.org
+is similar in spirit: a plain XML list, with limits of 50,000 URLs and 50 MB
+uncompressed per file, and an index file for anything larger.
+
+**Rendering is where documentation sites fail most quietly.** Google describes
+its pipeline as crawl, then render, then index, with JavaScript run in a
+headless browser at the render step. It still recommends server-side rendering
+or prerendering, and it says plainly that not all bots can run JavaScript. A
+simple fetcher, like the one in most retrieval pipelines, takes the HTML as
+served. For a client-rendered page that is an empty container, which is the
+failure this page opens with.
+
+**`robots.txt` is a request, not a lock.** RFC 9309 says outright that its rules
+are not access authorization, and Google's guide says it is not a way to keep a
+page out of search results. It controls crawling, not indexing and not access.
+That is why blocking a page you want removed is backward, and why private
+documentation needs real authentication rather than a `Disallow` line that also
+advertises the path.
+
+**The alternative to being crawled is to push.** Instead of waiting for machines
+to find pages, you can hand them content directly: a submitted sitemap, an
+[llms.txt](llms-txt.md) and `llms-full.txt`, Markdown served beside the HTML, or
+an [MCP](mcp.md) server over the corpus. These are good additions and poor
+replacements. You control the consumers you push to; you do not control the
+search engines, assistants and agents that arrive on their own, and they all
+start with a fetch.
+
+**Crawlability is necessary, not sufficient.** A fetchable page can still be
+wrong, badly titled or never ranked, which is the territory of
+[SEO](seo-for-docs.md), [GEO](geo.md) and [findability](findability.md). Once a
+page can be fetched, its [metadata](metadata.md) and [structured
+data](structured-data.md) tell the machine what it is. What crawlability
+guarantees is narrower: that the work on those pages reaches the reader at all.
+
+For a documentation team, the reason to care is that the pages most at risk are
+the ones machines need most. Generated [API
+reference](api-reference-generation.md) is often client-rendered.
+[Versioned](versioning.md) sites multiply URLs. Partner and enterprise docs sit
+behind sign-in pages that return a 200. Each of those looks fine in a browser,
+which is exactly why it needs a check.
+
 ## How this applies to your role
 
 Crawlability usually sits with whoever owns site navigation. It is something
@@ -478,6 +540,72 @@ The last one is the nastiest in enterprise documentation: an authenticated page
 returns a login form with a 200 status, so a crawler indexes the login page and
 a retrieval system embeds it.
 
+## Building it for real
+
+The golden path audits three static files in a directory that never changes,
+served by nobody, read by one well-behaved crawler. A real documentation site
+has several environments, thousands of URLs, versioned copies, pages behind
+sign-in and crawlers you never invited. These are the questions a team running
+it has to answer, with the answer this guide would give.
+
+**Ownership: who owns `robots.txt` and the sitemap?** The team that owns the
+docs build, not whoever runs the web server. Generate both from the build, keep
+the robots rules in the repository under review, and treat a change to them as a
+change to every page. A file nobody owns is how `Disallow: /api/` survives for
+years.
+
+**Environments: how do you stop staging's `Disallow: /` reaching production?**
+Generate `robots.txt` per environment from one setting, never copy it by hand,
+and add a CI assertion that the production file does not disallow the docs root.
+Then check the live file after every deploy. The staging rule is correct; the
+incident is always a configuration that shipped to the wrong place.
+
+**Rendering: what do you do about a client-rendered reference?** Prerender it at
+build time, or generate a static HTML view from the same [OpenAPI](openapi.md)
+description and serve it beside the interactive one. Gate the build on the
+text-without-JavaScript check against the built output, with a short, reviewed
+list of exempt paths. Do not rely on a crawler running your JavaScript.
+
+**Versions and scale: how do you keep old versions from crowding out current
+ones?** Point canonicals on old versions at the current page where one exists,
+list only current URLs in the sitemap, and split sitemaps by section under an
+index well before the 50,000-URL limit. Do not block old versions in
+`robots.txt`: a blocked page cannot be read, so its `noindex` or canonical is
+never seen. See [versioning](versioning.md).
+
+**Private content: how do you keep partner or internal docs out?** With
+authentication that returns 401 or 403 to an anonymous request, never a 200
+login page, and never with `robots.txt`, which is advisory and lists the paths
+for anyone to read. If your own assistant needs that content, ingest it from
+source with permissions attached, as [RAG](rag.md) and [partner
+documentation](partner-documentation.md) describe, rather than crawling the
+site.
+
+**URL changes: what happens to crawlers when pages move?** Every moved page gets
+a permanent redirect, in one hop, kept indefinitely, and the sitemap is
+regenerated in the same release. Audit redirect chains after every
+[migration](content-migration.md), because each migration adds a hop to the last
+one. [Retired](content-retirement.md) pages either redirect to their replacement
+or return 410; neither belongs in the sitemap.
+
+**Monitoring: how do you find out the live site broke?** Run the audit after
+each deploy against what is actually served, adding status codes, redirect
+chains, `Content-Type` and response time, and alert on `robots.txt` returning a
+5xx, since compliant crawlers then stop. Watch crawler user agents in server
+logs and the coverage report in Search Console for a sudden drop in fetched or
+indexed pages.
+
+**AI crawlers: should you block them?** For public product documentation, no:
+the docs exist to be used, and assistants are now a main route to them. Block a
+crawler only for a stated reason, such as load you cannot absorb or a legal
+policy, name it by user agent, and record the decision. A blanket block copied
+from a news site's `robots.txt` is a decision nobody made.
+
+**Cost: what do you do when crawlers overload the site?** Serve docs as static
+files from a CDN, where crawling is cheap, and rate limit abusive clients at the
+edge. `robots.txt` cannot enforce a limit, and slowing every crawler to protect
+against one usually costs more in freshness than it saves.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the silence. "The failures
@@ -549,6 +677,26 @@ knowing. A project site served under a path, as this one is under
 `/fieldguide/`, cannot have a `robots.txt`, because crawlers read that file
 only at the root of the host; its sitemap has to be submitted to search engines
 directly.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [RFC 9309: Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309),
+  M. Koster, G. Illyes, H. Zeller and L. Sassman, IETF, September 2022. The
+  standard itself, short and readable; the sections on caching and on 4xx and
+  5xx responses are the operational ones.
+- [Sitemaps XML format](https://www.sitemaps.org/protocol.html), sitemaps.org,
+  last updated 2016. The protocol, its size limits, sitemap index files and the
+  meaning of `lastmod`.
+- [Understand JavaScript SEO
+  Basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics),
+  Google Search Central, updated 2026. How one large crawler crawls, renders and
+  indexes, and why it still recommends server-side rendering or prerendering.
+- [Robots.txt Introduction and
+  Guide](https://developers.google.com/search/docs/crawling-indexing/robots/intro),
+  Google Search Central, updated 2025. What `robots.txt` is for and what it is
+  not, including why a blocked page can still appear in results.
 
 ## Related
 
