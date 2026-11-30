@@ -27,6 +27,68 @@ The lookup usually runs over [embeddings](embeddings.md), sometimes alongside ke
 The name oversells the novelty. It is search, with the results handed to a model
 instead of to a person.
 
+## Overview
+
+A language model on its own answers from what it absorbed in training. That is
+the wrong source for documentation questions in three ways: it never saw your
+private docs, what it saw is out of date, and it cannot tell the reader where an
+answer came from. RAG fixes all three by changing where the facts come from at
+answer time. The model still writes the answer, but from passages your system
+chose and can show.
+
+The term comes from a 2020 paper by Lewis and colleagues, which attached a
+searchable index of Wikipedia passages to a sequence-to-sequence model. What
+teams build today is looser: any system that searches a corpus, puts the results
+into a prompt, and asks a model to answer from them.
+
+**A RAG system is two pipelines that share an index.** The *ingestion* pipeline
+runs whenever content changes. It loads the source, strips what a reader never
+sees, splits the text into [chunks](chunking.md), attaches
+[metadata](metadata.md), turns each chunk into an [embedding](embeddings.md),
+and writes the result to a [vector store](vector-stores.md). The *query*
+pipeline runs on every question. It retrieves candidates, assembles the best of
+them into a context block within a token budget, and generates an answer that
+cites them. Most tutorials, including the golden path below, cover only the
+query pipeline. Most production incidents start in the ingestion pipeline,
+because that is where content goes stale, gets duplicated, or leaks across a
+permission boundary.
+
+**Retrieval is search, and the usual improvements are search improvements.**
+Dense retrieval over embeddings matches meaning but misses exact identifiers
+such as flag names and error codes. Keyword search such as BM25 catches those
+and misses paraphrase. Hybrid search runs both and merges the two ranked lists,
+and a reranker then reorders the top candidates with a slower, more accurate
+model. Anthropic's write-up of contextual retrieval is a useful measure of how
+much these layers matter: on its test sets, adding context to each chunk, BM25
+and reranking together cut top-20 retrieval failures by 67 percent.
+
+**Generation has its own failure.** A model given the right passage can still
+ignore or contradict it. Research on long contexts found that models use
+information at the start and end of the prompt better than information in the
+middle, so the order of the context block matters as well as its contents.
+[Grounding](grounding.md) checks and a refusal path ("this is not in the
+documentation") are the controls.
+
+**RAG is usually compared with two alternatives.** Fine-tuning changes the
+model's weights. It is good for teaching a style or a format and poor for facts
+that change, because every update means retraining and there is nothing to cite.
+Putting the whole corpus into a long context window works for a small corpus,
+and fails on cost, latency and the middle-of-the-context problem once the corpus
+grows. For documentation that changes weekly and has to be citable, retrieval is
+usually the right default.
+
+The field describes its own progress in three stages. *Naive* RAG retrieves and
+reads. *Advanced* RAG adds better indexing before retrieval and reranking or
+compression after it. *Modular* RAG assembles pipelines from swappable parts,
+including routing and repeated retrieval steps. The vocabulary is useful in
+meetings; the diagnosis on this page applies to all three.
+
+**For a documentation team, the important fact is that RAG quality is bounded by
+the corpus.** A pipeline cannot retrieve a page that was never written, a
+section that was split badly, or a fact phrased in words no reader uses. That is
+why the rest of this page, and most of the pages it links to, are about content
+as much as code.
+
 ## How this applies to your role
 
 RAG shows up in three forms: content you structure and package for it, the
@@ -449,6 +511,88 @@ The second row is the one that causes incidents: an index built in March
 answering questions in September, with nothing in the answer indicating its
 age. A freshness field in the chunk metadata is cheap insurance.
 
+## Building it for real
+
+The golden path builds the query pipeline over a fixed corpus that never
+changes, belongs to one audience and never fails to load. A real system has none
+of those luxuries. These are the questions a team running RAG in production has
+to answer, with the answer this guide would give.
+
+**Document versioning: how do you handle updated documents?** Treat a source
+document as the unit of update, not a chunk. Store the source path and a content
+hash on every chunk, and when a document changes, delete all of its chunks and
+insert the new ones in one step. Appending new chunks next to old ones is the
+commonest way an index starts contradicting itself. If the product ships
+releases, store the product version as metadata and filter on it, defaulting to
+the version the reader is on; see [versioning](versioning.md).
+
+**Deduplication: how do you prevent duplicate chunks?** At ingestion, hash the
+normalized text of each chunk and skip a write whose hash is already stored for
+that source. Most duplicates in a documentation corpus are not copies of whole
+pages. They are navigation text, repeated admonitions and
+[single-sourced](single-sourcing.md) snippets that appear on many pages, and the
+fix is to strip or tag them in the [transformation
+step](content-data-transformation.md) before chunking. Deduplicating by source
+page at assembly time, in the reference table above, is a second line of defense
+rather than the fix.
+
+**Failure recovery: what happens when ingestion fails?** Make ingestion
+idempotent, so that running it again on the same input produces the same index,
+and rerunning becomes the recovery. Build each full rebuild into a new index and
+switch readers to it only when it passes checks, rather than mutating the live
+index in place. Record per-document status, so one unparseable page is reported
+and skipped instead of stopping the run. A failed run should leave yesterday's
+index serving, not half of today's.
+
+**Access control: how do you isolate user data?** Enforce permissions in
+retrieval, from the user's identity, before ranking. Copy each document's access
+rule onto its chunks at ingestion, filter on it at query time, and treat a
+permission change as a document update that has to be reindexed. Where audiences
+must never mix, such as tenants or partner tiers, use separate indexes. Never
+rely on the prompt to withhold content, because a model cannot keep a secret it
+has been handed; [partner documentation](partner-documentation.md) shows the
+failure.
+
+**Data consistency: how do you prevent stale content from being retrieved?**
+Trigger ingestion from the docs publish, in [documentation
+CI](documentation-ci.md), rather than on a timer, so the index changes when the
+site does. Delete chunks for [retired](content-retirement.md) and redirected
+pages in the same run. Store an updated date on every chunk so retrieval can
+prefer recent content, and compare the index's list of sources with the site's
+list of pages in CI; any difference is a stale or missing page. [Freshness
+monitoring](freshness-monitoring.md) decides whether the page itself is still
+true.
+
+**Observability: how do you know when ingestion or retrieval breaks?** For
+ingestion, record per run the documents seen, added, updated, deleted and
+failed, and the chunk count, and alert when the count moves more than the
+content did. For retrieval, log the ranked list, the scores and the
+dropped-for-budget list for every query, as the reference section says, plus
+latency, empty results and refusals. Run the [retrieval
+evaluation](retrieval-evaluation.md) golden set on a schedule as well as on
+change, because a dependency update can move results with no code change. [AI
+answer quality](ai-answer-quality.md) and [search log
+analysis](search-log-analysis.md) turn those logs into decisions.
+
+**Changing the embedding model: what happens to the existing index?** Vectors
+from different models are not comparable, so a new model means re-embedding
+everything into a new index. Run the golden set against both indexes before
+switching, and keep the old one until the new one wins. Store the model name
+with each index so nothing ever queries one model's vectors with another's.
+
+**Untrusted content: what can ingested text do?** Everything in the index ends
+up in a prompt, so a page can carry instructions to the model as easily as
+facts. Ingest only from sources you control or review, and treat
+user-contributed content, such as forum posts and comments, as untrusted input
+with its own index or none. The OWASP entry in the further reading lists
+poisoning alongside access control as a core risk of vector stores.
+
+**Cost and latency: where does the money go?** Embedding cost scales with how
+much content changes, which incremental ingestion keeps small. Query cost is
+mostly generation, and it scales with the size of the context block, so the
+token budget in the assemble stage is a cost control as well as a quality one.
+Measure both per query before optimizing either.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with diagnosis, not architecture.
@@ -507,6 +651,38 @@ demonstration. The trace is what makes it something you can operate rather than 
 pipeline you can debug has a trace object, a five-mode taxonomy with a worked
 example of each, and a lexical baseline next to its retrieval numbers. When a
 wrong answer can be assigned to one failure mode in minutes, it is working.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP
+  Tasks](https://arxiv.org/abs/2005.11401), Lewis et al., NeurIPS 2020. The
+  paper that named the technique. Read the introduction for why retrieval beat
+  storing facts in weights; the architecture has since been simplified away.
+- [Retrieval-Augmented Generation for Large Language Models: A
+  Survey](https://arxiv.org/abs/2312.10997), Gao et al., 2023, revised 2024. The
+  source of the naive, advanced and modular vocabulary, and a map of techniques
+  at each stage. Use it as a reference, not a cover-to-cover read.
+- [Lost in the Middle: How Language Models Use Long
+  Contexts](https://arxiv.org/abs/2307.03172), Liu et al., TACL. The evidence
+  behind ordering the context block, and the reason more context is not
+  automatically better.
+- [Introducing Contextual
+  Retrieval](https://www.anthropic.com/news/contextual-retrieval), Anthropic,
+  September 2024. A clear, measured walk through hybrid search and reranking,
+  with failure rates at each step.
+- [LangChain indexing API
+  reference](https://reference.langchain.com/python/langchain-core/indexing/api/index).
+  One working answer to versioning and deduplication: a record manager that
+  hashes documents, tracks them by source, and cleans up what changed or
+  disappeared. Worth reading for its cleanup modes and their warnings even if
+  you never use LangChain.
+- [LLM08:2025 Vector and Embedding
+  Weaknesses](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/),
+  OWASP Top 10 for LLM Applications. Access control, cross-tenant leakage and
+  data poisoning in RAG systems, with mitigations, including permission-aware
+  vector stores.
 
 ## Related
 
