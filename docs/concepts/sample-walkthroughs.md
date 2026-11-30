@@ -29,6 +29,69 @@ decomposes it. Both are legitimate, and they fail differently: a tutorial fails
 on sequencing, a walkthrough fails on **drift**, because it quotes code that
 lives somewhere else.
 
+## Overview
+
+A working sample is a compressed argument. Every line in it is there for a
+reason, but the reasons are not in the file, and a reader who opens a repository
+cold has to reconstruct them from the code alone. A sample walkthrough supplies
+the reasons. It takes code that already exists and walks the reader through it,
+pointing at the parts that carry decisions and saying why each is there.
+
+**The walkthrough is the inverse of a tutorial, and the difference shapes
+everything else.** A [tutorial](tutorial-design.md) starts from an empty
+directory and grows the finished thing, so the reader types and the risk is bad
+sequencing. A walkthrough starts from the finished thing and takes it apart, so
+the reader mostly reads and the risk is that the explanation stops matching the
+code. Both teach. The tutorial teaches how to build something; the walkthrough
+shows how a real thing was built, including choices a tutorial would never have
+room to make.
+
+**Walkthroughs belong to samples, not to pages.** They make the most sense
+beside a [sample application or gallery](sample-apps.md), where each sample is a
+real program with its own repository, tests and owners. Without walkthroughs, a
+gallery is a set of repositories to reverse-engineer. With them, each sample
+becomes something a reader can learn from in the order the author intended: what
+it does from the outside, where it starts, which parts hold the interesting
+decisions, and what was deliberately left out.
+
+**The engineering problem is drift.** A walkthrough is prose that contains code
+from somewhere else. When the sample changes, nothing in the prose changes with
+it, so the page goes on confidently describing code that no longer exists. There
+are three ways to put the code on the page, and the reference table below
+compares them. Copying is free and drifts. Transcluding by line range removes
+drift and introduces a quieter failure, because a line number is a reference
+into a file that moves. Transcluding a named region, marked by two comments in
+the sample, survives edits elsewhere in the file.
+
+**Named regions are a widely supported pattern, not a local trick.** AsciiDoc's
+include directive selects tagged regions marked with `tag::` and `end::`
+comments. Sphinx's `literalinclude` can select a Python object by name, or lines
+between two markers. The PyMdown Snippets extension used in the golden path
+supports named sections as well as line ranges, and its documentation notes that
+the section name survives changes to the file. The mechanism is the same one
+[single-sourcing](single-sourcing.md) uses for prose, applied to code.
+
+**Transclusion fixes drift in the code, not in the explanation.** The page can
+show the right lines and still describe them wrongly, because the sentence next
+to the block was written for an earlier version. That is why walkthroughs still
+need [code-sample validation](code-sample-validation.md) to show the sample
+runs, a check that stated output matches, and review when the sample's behavior
+changes. It is also why saying what the sample omits matters so much: error
+handling, retries and authentication are usually missing, and a reader who is
+not told will treat the sample as a production template.
+
+**The alternatives are inline comments and generated reference.** Heavy comments
+put the explanation in the file, where it cannot drift from the code, but they
+make the sample harder to read and cannot be reordered for teaching. Generated
+API reference documents every symbol and explains none of the decisions. A
+walkthrough is worth its cost when the sample is meant to be learned from, not
+only copied.
+
+For documentation work, walkthroughs matter because samples are often the most
+trusted content a product ships and the least explained. A walkthrough turns a
+repository into a lesson, and transclusion by name keeps the lesson honest
+without making the writer re-read every sample after every commit.
+
 ## How this applies to your role
 
 Walkthroughs sit alongside reference and tutorials, which is the right company: all three are the explain-this-thing layer rather than the get-started
@@ -267,6 +330,73 @@ is missing is part of explaining what is there.
 The last one is cheap and worth having. An anchor left in a sample after the
 walkthrough stopped using it is a small mess that accumulates.
 
+## Building it for real
+
+The golden path transcludes one constant from one Python file in one MkDocs
+site. A real walkthrough set covers many samples in several languages, lives in
+repositories the documentation team may not own, and has to survive releases,
+refactors and new authors. These are the questions a team doing this for real
+has to answer, with the answer this guide would give.
+
+**Repository layout: where do samples live relative to the docs?** In their own
+repository, or a samples directory in the product repository, with their own
+tests; never inside the docs tree as files only the docs build reads. The docs
+build should pull a pinned revision of the samples. Bump that revision on
+purpose, so a sample change and its walkthrough change ship together.
+
+**Missing regions: does a deleted anchor fail the build?** Make sure it does.
+Some tools remove a missing include quietly by default; PyMdown Snippets, for
+example, only fails on a missing file when `check_paths` is on, as the golden
+path sets it. Turn on every strict option your toolchain offers, and add a check
+of your own that every referenced region exists.
+
+**Ownership: who may change a marked region?** The sample's owners, with a
+code-owner rule that adds the documentation team as reviewer on any change
+inside a marked region. The marker comments tell an engineer that prose depends
+on these lines. A short note in the sample repository's contributing guide
+explaining the markers prevents the most common deletion: a cleanup that removes
+"stray" comments.
+
+**Explanation drift: how do you catch prose that no longer fits the code?** Fail
+the docs build when a transcluded region changes, until a writer confirms the
+explanation still holds, for example by storing a hash of each region with the
+page. It is the only automated way to notice that the code moved under a
+sentence. Pair it with [code-sample validation](code-sample-validation.md) for
+behavior.
+
+**Languages: one walkthrough per language or one for all?** One walkthrough per
+language when the samples differ in structure; one page with per-language
+regions when they are line-for-line equivalents. Equivalent samples should use
+the same region names in every language, so the page can switch blocks without
+changing prose. [Multi-platform parity](multi-platform-parity.md) covers keeping
+the set aligned.
+
+**Versions: which version of the sample does the walkthrough show?** The one
+that matches the docs version the reader is on. Pin the samples revision per
+docs version, using the same [versioning](versioning.md) scheme as the rest of
+the site. A walkthrough for an old release should keep pointing at that
+release's sample, not at the newest one.
+
+**Scale: which samples deserve a walkthrough?** The ones readers copy most,
+measured by repository traffic, search queries and support tickets, and the ones
+that show a decision your reference cannot explain. A gallery where every sample
+has a thin walkthrough is worse than one where five samples have good ones.
+Retire walkthroughs with their samples, through [content
+retirement](content-retirement.md).
+
+**Production use: how do you stop readers deploying the sample?** Say what is
+missing, near the top and again at the end, and link to the page that covers
+each omission. If the sample is commonly deployed anyway, that is evidence the
+product needs a production-ready template, which is a job for [templates and
+scaffolding](templates-scaffolding.md), not a longer walkthrough.
+
+**Security: what must never appear in a sample?** Real credentials, internal
+hostnames and permissive settings presented without comment. Run the same secret
+scanning on the samples repository as on product code, and mark any deliberately
+insecure shortcut in the walkthrough as a shortcut. [Security
+documentation](security-documentation.md) covers how to present those
+trade-offs.
+
 ## Explaining it to your team
 
 **Lead with the failure mode, because it is specific to this form.** "A
@@ -313,6 +443,33 @@ committed as `drills/walkthrough_transclusion.py`, which the
 progression: a drift check that caught a stale constant, a transclusion that
 made drift impossible, and the insertion test showing that the obvious
 transclusion fails more quietly than the problem it solved.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Include Content by Tagged
+  Regions](https://docs.asciidoctor.org/asciidoc/latest/directives/include-tagged-regions/),
+  Asciidoctor (no date on the page). The clearest reference for named-region
+  transclusion, including selecting several regions and filtering out the
+  markers.
+
+-
+  [Directives](https://www.sphinx-doc.org/en/master/usage/restructuredtext/directives.html),
+  the Sphinx developers, Sphinx documentation (current version). The
+  `literalinclude` section covers selecting code by Python object, by markers or
+  by line, and emphasizing the lines a walkthrough points at.
+
+-
+  [Snippets](https://facelessuser.github.io/pymdown-extensions/extensions/snippets/),
+  Isaac Muse, PyMdown Extensions (no date on the page). The tool used in the
+  golden path: named sections, line ranges, and the option that makes a missing
+  snippet fail the build.
+
+- [Code samples](https://developers.google.com/style/code-samples), Google
+  developer documentation style guide, updated 2025. Practical conventions for
+  introducing samples and marking omitted code with a comment rather than an
+  ellipsis.
 
 ## Related
 

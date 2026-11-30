@@ -27,6 +27,70 @@ not mention. The test is not whether the commands work. It is whether the
 Teams that ask for it by name are usually teams that have been burned by its
 absence.
 
+## Overview
+
+Every set of instructions is written by someone whose environment already
+satisfies them. The author has the tools installed, the credentials loaded and
+the repository cloned, so every step they forgot to write down is invisible to
+them. A cold-start test removes that advantage. It builds an environment with
+nothing in it, follows the document literally, and reports whether the document,
+and not the author's machine, was enough to reach the promised result.
+
+**The idea is borrowed from software builds.** Build engineering learned long
+ago that a build which only works on one developer's machine is not a build, and
+the fix was to build from a clean checkout on a fresh machine. Hosted CI made
+that cheap: GitHub's documentation, for example, describes each hosted runner as
+a new virtual machine. Cold-start testing applies the same rule to prose. The
+thing under test is the [quickstart](quickstarts.md), and the question is
+whether it is complete, not whether the commands happen to work somewhere.
+
+**The design has three parts: a clean environment, the document's own commands,
+and an assertion.** The environment can be a fresh virtual environment, a fresh
+container or a fresh machine, and the reference table below matches each to the
+defects it can see. The commands come from the page itself, extracted in order
+and run as one shell, so the test cannot drift away from the text the way a
+separately maintained script would. The assertion checks the output the reader
+is told to expect, because a run that exits zero has only proved the weakest of
+a quickstart's claims.
+
+**Isolation is the whole point, which is why the rule is to fix the document,
+never the environment.** Python's own documentation describes a virtual
+environment as isolated from the base installation by default, with an option to
+give it access to the system's packages. Turning that option on to make a
+failing test pass converts the only check that can see a missing dependency into
+one that cannot. The same is true of a warm container cache or a pre-loaded
+credential. [Reproducible environments](reproducible-environments.md) covers how
+to build the empty starting state deliberately.
+
+**Cold-start testing sits beside the other documentation checks rather than
+replacing them.** [Code-sample validation](code-sample-validation.md) asks
+whether examples run and return the right thing, usually in a warm environment
+where they run fast. A [doc test harness](doc-test-harness.md) organizes that
+across languages. [Link checking](link-checking.md) asks whether references
+resolve. Only the cold start asks about omissions, and omissions are what make a
+quickstart fail for a stranger. Tools in the docs-as-tests family, such as Doc
+Detective, extend the same idea to API calls and browser steps.
+
+**The usual alternative is a person.** Asking a new hire or a colleague on
+another team to follow the quickstart does find gaps, and it finds things a
+script cannot, such as a step that is technically present but impossible to
+understand. It does not repeat. The person's machine is clean once; after that
+it is as contaminated as the author's. A cold-start test is the repeatable half
+of that review, and [time to first success](time-to-first-success.md)
+measurements are the half that watches real readers.
+
+**The limits are cost and reach.** A fresh environment is slow, because every
+run pays the install cost a reader pays, so the test lives in its own CI job
+rather than among the fast gates. It can only follow steps a machine can follow:
+a sign-up form, an email confirmation or a click in a vendor console needs
+either a test account and automation or an honest gap in coverage. And it tests
+the environment you built, which may not be the one your readers have.
+
+For documentation work, the reason it matters is simple. The quickstart is the
+page most likely to be wrong in a way its author cannot see, and the cold start
+is the only check designed around that blind spot. When it fails, it almost
+always points at a sentence to write, not a bug to file.
+
 ## How this applies to your role
 
 This matters because a quickstart is the only page whose author is structurally incapable of
@@ -238,6 +302,73 @@ hides that until a reader reports it.
 Only the last one is about omissions, and omissions are what make a quickstart
 fail for a stranger.
 
+## Building it for real
+
+The golden path tests one quickstart in one Python virtual environment, with no
+credentials, no network trouble and nobody else's pipeline to share. A real
+cold-start suite covers several pages, platforms and products, needs secrets,
+and has to stay trusted when it fails. These are the questions a team running
+one has to answer, with the answer this guide would give.
+
+**Environment choice: virtual environment, container or full VM?** Use the
+weakest environment that catches the failures you actually have, as the
+reference table says, and step up the moment the page touches the system. A
+quickstart that says `apt install`, `brew install` or anything about drivers
+needs a container or a fresh VM, and a page aimed at Windows readers needs a
+Windows runner. Record the image and version in the job so a failure can be
+reproduced.
+
+**Network and caches: should the test use a package mirror?** Use the public
+indexes the reader uses, with no shared cache, in the nightly run. A mirror or
+cache hides a yanked release or a dead index, which are real reader failures. If
+the public network makes the job flaky, add a retry on the install step rather
+than a cache, and track how often the retry fires.
+
+**Secrets: how does a cold start authenticate?** Through a dedicated test
+account with the least privilege the quickstart needs, injected as a CI secret
+into the same environment variable the page tells the reader to set. If the page
+tells the reader to create a token in a web console, the test cannot follow that
+step; document the gap in the job and keep the remaining steps honest. Never
+pre-load a credential the page does not mention.
+
+**Steps a machine cannot follow: what about sign-ups and UI clicks?** Automate
+what you can with browser automation or a tool such as Doc Detective, and mark
+the rest as untested in the job's output. A suite that silently skips steps
+reports a confidence it has not earned. Where the gap is large, a scheduled
+manual run by someone with a clean machine is the fallback, and its date belongs
+in the report.
+
+**Flakiness: what do you do when it fails for no visible reason?** Rerun once
+automatically, then treat a second failure as real. Keep the logs and the exact
+package versions from every run, because the difference between yesterday's
+green and today's red is usually a dependency release. Never mark the job as
+allowed to fail; a cold-start test that nobody trusts is worse than none.
+
+**Scale: how many pages get a cold-start test?** Every page that claims to start
+from nothing: quickstarts, installation pages and the first page of each
+[learning path](learning-paths.md). Pages that assume an existing setup are
+covered by [code-sample validation](code-sample-validation.md) in a warm
+environment instead. Run cold starts in parallel jobs, one per page and
+platform, so one slow page does not hold up the others.
+
+**Ownership and alerts: who gets paged?** The owner of the page under test, with
+the product team copied when the failure is in the product rather than the text.
+Post failures where the team already works, with the failing step and its output
+in the message. A failure on a release candidate should block the release,
+because the alternative is that the first reader finds it.
+
+**Cost: how do you keep a slow job affordable?** Run it on changes to the pages
+and their dependencies, nightly, and on release candidates, not on every commit
+to the repository. Measure the run time per page and publish it, as the golden
+path suggests, because the number is also the reader's [time to first
+success](time-to-first-success.md) floor.
+
+**Learner environments: does this apply to labs and workshops?** Yes, and the
+stakes are higher, because a broken lab fails a whole room at once. Run the
+lab's setup from its own clean image before every delivery, using the same
+pattern; [ephemeral environments](ephemeral-environments.md) covers building
+those images.
+
 ## Explaining it to your team
 
 **Lead with the author's blind spot.** "A quickstart is the one page its author
@@ -286,6 +417,36 @@ reader would, follows the tutorial literally, and asserts the exact output
 string the tutorial promises. The exact-output assertion is the part worth
 pointing at: without it, the script proves the commands exit zero, not that the
 reader reached first success.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [venv: Creation of virtual
+  environments](https://docs.python.org/3/library/venv.html), Python Software
+  Foundation, Python 3 documentation (current version). The isolation rules a
+  virtual environment gives you by default, the option that breaks them, and why
+  environments should be disposable and recreated.
+
+- [GitHub-hosted
+  runners](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners),
+  GitHub Docs (no date on the page). What a hosted CI machine starts with, and
+  the fact that most hosted runners are new virtual machines, which is what
+  makes a cheap cold start possible.
+
+- [Docker build cache](https://docs.docker.com/build/cache/), Docker, 2024. How
+  layer caching works and what invalidates it; read it to understand what a warm
+  cache can hide from a container-based cold start.
+
+- [Doc Detective documentation](https://docs.doc-detective.com/), Doc Detective
+  (no date on the page). A documentation testing framework that follows a
+  document's steps, including CLI commands, API calls and UI actions, and
+  reports which fail.
+
+- [Overview of testing your
+  docs](https://idratherbewriting.com/learnapidoc/testingdocs_overview.html),
+  Tom Johnson, I'd Rather Be Writing, 2018. The manual counterpart: why a writer
+  should walk through every step in an environment that mirrors the user's.
 
 ## Related
 

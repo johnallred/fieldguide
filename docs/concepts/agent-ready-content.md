@@ -26,6 +26,68 @@ three consumers with incompatible needs**, and serving one of them is the usual
 way to fail the other two.
 Whether the packaging worked is measured downstream, by [AI answer quality](ai-answer-quality.md).
 
+## Overview
+
+Documentation was written for a person with a browser: someone who lands on a
+page, scans the navigation and reads until the answer turns up. Assistants and
+agents consume the same corpus differently. A retriever sees isolated fragments
+with no sidebar around them. A model deciding where to look sees a list of links
+and nothing else. An agent carrying out a task needs instructions and an
+interface, not prose. Agent-ready content is the practice of packaging one
+corpus so that each of those consumers gets what it needs, without writing a
+second corpus for machines.
+
+**The idea grew out of several separate efforts rather than one proposal.**
+Retrieval pipelines ([RAG](rag.md)) made chunk quality a practical concern. In
+September 2024 Jeremy Howard proposed [llms.txt](llms-txt.md), a Markdown file
+that gives a model a curated map of a site. The [Model Context Protocol](mcp.md)
+standardized how an application exposes resources and tools to a model, and
+[agent skills](agent-skills.md) packaged instructions that an agent loads only
+when a task calls for them. Each was built for a different consumer, which is
+why "AI-ready" so often means whichever one a team happened to build.
+
+**The main parts are views, not documents.** A retriever gets
+[chunks](chunking.md) that carry their heading trail and the page's
+[metadata](metadata.md), so it can filter by audience and page type before
+ranking. An assistant choosing where to look gets a map with one line per page,
+grouped by the kind of question each page answers. An assistant that prefers one
+request gets the whole corpus in a single file. An agent that must act gets a
+protocol interface or a skill. All of these are generated from the same source
+files in a build step, so a fix to a page reaches every consumer on the next
+publish.
+
+**What makes the views useful sits upstream of all of them.** A declared page
+type, drawn from a [content model](content-model.md) such as
+[Diátaxis](diataxis.md), lets a retriever tell a how-to answer from an
+explanation. A one-sentence summary feeds the map, the search snippet and the
+meta description at once. Headings that state what sits below them give every
+chunk a label a query can match. None of this is new advice; retrieval made the
+cost of skipping it visible.
+
+**The alternatives are cheaper to start and worse to keep.** Letting assistants
+scrape the rendered HTML costs nothing, and hands them navigation chrome,
+banners and pages with no stated purpose. Maintaining a separate
+machine-readable copy gives clean input for a quarter and then drifts from the
+human site. Fine-tuning a model on the docs bakes in facts that change, with
+nothing to cite. Publishing generated views from a structured corpus costs more
+up front, and it is the only one of these approaches that stays correct as the
+content changes.
+
+**The limits are real.** Packaging cannot rescue a page that was never written
+or a fact phrased in words no reader uses. A view that is not regenerated is
+worse than no view, because it looks authoritative. The conventions are also
+young: llms.txt is a community proposal rather than a ratified standard, and you
+cannot assume that any particular assistant reads it. Treat each artifact as a
+hypothesis to test with an [evaluation set](retrieval-evaluation.md), not as a
+box to tick.
+
+**For a documentation team this is mostly familiar work with a new reader.** The
+skills that matter are content modeling, metadata discipline and build
+automation, which docs teams already own. The new part is measurement. Whether
+an assistant answered correctly from your corpus is now a number you can track
+through [AI answer quality](ai-answer-quality.md), and that number finally pays
+for structure the team always meant to add.
+
 ## How this applies to your role
 
 The clearest statement of this work is a list of outputs: structure and package
@@ -368,6 +430,67 @@ exists to close.
 - **Not a formatting convention.** No amount of cleaner Markdown substitutes
   for the page declaring what it is.
 
+## Building it for real
+
+The golden path builds three artifacts from three hand-written pages with clean
+front matter, run once on a laptop. A real corpus has thousands of pages, many
+of them without a type, several products and versions, private sections, and
+content that changes daily. These are the questions a team has to answer before
+calling its docs agent-ready, with the answer this guide would give.
+
+**Legacy content: what do you do with pages that have no declared type?**
+Classify them before generating anything. Have a script or a model propose a
+type from each page's title and structure, have a writer confirm it, and fail
+the build on any untyped page from then on. A person signs off because a wrong
+type silently misroutes every query that filters on it. See [content
+migration](content-migration.md) and [taxonomy](taxonomy.md).
+
+**Ownership: who owns the generated views?** The docs platform team owns the
+generator and the CI gate; page owners own the front matter that feeds it.
+Nobody owns the generated files themselves, because nobody edits them. If a view
+needs a manual fix, the fix goes into the source or the generator, never into
+the output.
+
+**Staleness: how do you keep the views current?** Generate them in
+[documentation CI](documentation-ci.md) on every publish and fail the build when
+a committed view differs from a fresh one. Better still, do not commit them at
+all: build and deploy them with the site. A view regenerated on the same trigger
+as the HTML cannot drift from it.
+
+**Versions and products: one map or many?** One map per product and major
+version, at the path where that documentation lives, with a short root map that
+links to them. Filter chunks on version metadata at retrieval, defaulting to the
+current release. A single map that mixes versions invites an assistant to answer
+a 3.x question from a 2.x page; [versioning](versioning.md) covers the metadata.
+
+**Access control: what goes into public artifacts?** Only what is already public
+on the site. Build private and partner content into separate indexes with
+permission metadata, served only through authenticated retrieval or an
+[MCP](mcp.md) server that checks identity. Never put private pages in a public
+map or full-corpus file on the theory that their URLs are hard to guess;
+[partner documentation](partner-documentation.md) covers the tiers.
+
+**Agents that act: when does content become a tool?** When a reader would
+otherwise copy a command or a value out of a page and run it. Expose that action
+through [MCP](mcp.md) or an [agent skill](agent-skills.md) with a narrow scope
+and a written description of when to use it, and keep the explanation on the
+page. Treat every action as code: reviewed, versioned and tested.
+
+**Measurement: how do you know any of it helped?** Keep a fixed question set
+with expected source pages, and score it before and after each structural
+change, such as adding the type filter or regrouping the map. Log which artifact
+each assistant request touched, so a wrong answer can be traced to a missing
+chunk, a misleading map entry or a bad page. [Retrieval
+evaluation](retrieval-evaluation.md) and [AI answer
+quality](ai-answer-quality.md) cover the method.
+
+**Untrusted content: what can your docs make an agent do?** Anything on a page
+can reach a model as an instruction. Keep community-contributed content, such as
+comments and forum answers, out of the generated views, or put it in a
+separately labeled index. Review changes to skills and tool descriptions as
+carefully as code; the MCP specification itself tells hosts to treat tool
+descriptions from untrusted servers as untrusted.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the three consumers, because it immediately separates the work from the common misunderstanding. "AI-ready is three
@@ -423,6 +546,34 @@ CI, plus a measurement showing the type filter helps.
 blog post. Three generated artifacts, a CI gate against staleness, and a
 measured difference from the metadata filter mean the team understands why they
 are three things, and that the corpus will stay that way.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The /llms.txt file](https://llmstxt.org/), Jeremy Howard, 2024. The proposal
+  for the map artifact: a Markdown file with a title, a summary and grouped link
+  lists, plus clean Markdown copies of pages. Read it for the exact format
+  before you build a generator.
+- [Specification](https://modelcontextprotocol.io/specification/2025-06-18),
+  Model Context Protocol, 2025 (version 2025-06-18). How hosts, clients and
+  servers exchange resources, prompts and tools, and the consent and tool-safety
+  principles that go with them. The overview is the interface side of
+  agent-ready content in two screens.
+- [Agent
+  Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview),
+  Anthropic, Claude Platform Docs (undated). How a skill pairs a short name and
+  description, loaded up front, with fuller instructions and files loaded only
+  when a task matches. A working model of packaging instructions for an agent.
+- [Diátaxis](https://diataxis.fr/), Daniele Procida (undated). The four-type
+  content model behind the page-type field this page treats as the highest-value
+  property. Read the pages on how-to guides and explanation to see why the two
+  answer different questions.
+- [Introducing Contextual
+  Retrieval](https://www.anthropic.com/news/contextual-retrieval), Anthropic,
+  September 2024. Measured evidence that giving each chunk its surrounding
+  context cuts retrieval failures, which is the case for heading trails and
+  summaries in numbers.
 
 ## Related
 

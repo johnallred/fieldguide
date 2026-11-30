@@ -23,6 +23,68 @@ compares a page against **the thing it documents**, because age is not
 staleness and the two are only loosely correlated.
 For pages with code in them, the strongest freshness check is [running the samples](code-sample-validation.md).
 
+## Overview
+
+Documentation goes out of date without anyone deciding it should. A default
+changes in the code, an endpoint gains a required field, a dependency drops
+support for an old version, and the page that describes it stays exactly as it
+was. No error appears anywhere. Freshness monitoring is the practice of finding
+those pages on a schedule, before readers find them, and routing each one to a
+person who can say whether it is still true.
+
+**The problem is that the obvious signal is the wrong one.** The easy measure of
+freshness is the date of the last edit, and most documentation platforms show it
+to readers. But edits and truth are only loosely related: a typo fix resets the
+date without checking anything, and a bulk formatting change resets every date
+in the corpus at once. A page that has not changed in years can be correct
+because its subject has not changed either. The useful question, as this page
+argues throughout, is whether the page has been verified since its subject last
+moved.
+
+**The practice comes from treating docs like code.** Google's account of its
+documentation practice, in *Software Engineering at Google*, describes attaching
+an owner and a last-reviewed date to each document and sending reminders when a
+document has not been reviewed for a set period. Microsoft Learn's metadata
+takes a similar position: its displayed date is meant to show when an article
+was substantially edited or confirmed fresh, not when a file last changed. Both
+put a human review, not an edit, at the center, and both depend on an owner who
+will do it.
+
+**A freshness monitor has three parts.** The first is a definition of the
+subject: the source file, symbol, dependency version, release tag or
+[OpenAPI](openapi.md) path that a page describes, recorded in the page's
+[metadata](metadata.md). The second is a comparison: has the subject changed
+since the page was last reviewed? Version control answers that cheaply, since
+`git log` can report changes to a path, or even to one function, since a date.
+The third is a queue: findings go to owners as review tasks, because a finding
+means "this may be wrong", not "this is wrong".
+
+**There are alternatives, and they work best together.** [Code-sample
+validation](code-sample-validation.md) is the strongest freshness check for any
+page with runnable code, because it does not estimate drift; it detects it.
+Generated reference, through [API reference
+generation](api-reference-generation.md), removes the problem for the parts of
+the docs that can be derived from code. Reader signals such as feedback widgets,
+[docs analytics](docs-analytics.md) and [repeat questions](repeat-questions.md)
+find stale pages that nobody thought to track. Freshness monitoring covers what
+is left: prose that describes behavior, which neither tests nor generators can
+check.
+
+**Its limits are structural.** Subject tracking is coarse, so a page is flagged
+when an unrelated part of its source file changes, and a page whose real subject
+is not tracked is never flagged at all. Conceptual pages often have no
+mechanical subject, and for them the honest fallback is a review cadence
+weighted by traffic. The review date depends on a human habit, and a habit
+nobody keeps decays quietly into the weaker edit-date check. That is why the
+findings belong in a queue whose length is measured, not in a merge gate.
+
+**For a documentation team, freshness is the maintenance half of the [content
+lifecycle](content-lifecycle.md).** Writing a page is a project; keeping it true
+is a cost that runs for as long as the page exists. A working freshness monitor
+makes that cost visible, which supports decisions about what to
+[retire](content-retirement.md), what to [prioritize](docs-prioritization.md),
+and how much maintenance a corpus of a given size really needs.
+
 ## How this applies to your role
 
 Freshness belongs with [code accuracy](reading-code-to-verify.md) and [terminology drift](terminology-drift.md) as the three things
@@ -275,6 +337,63 @@ stopped being true" fails builds for authors who cannot act on them, and the
 check gets switched off. Run it on a schedule, open issues, and track how long
 the queue is.
 
+## Building it for real
+
+The golden path compares a handful of pages against one repository's history
+with a single reviewer. A real corpus spans repositories, products and owners,
+and most of its pages describe things that are not in the docs repository at
+all. These are the questions to answer, with the answer this guide would give.
+
+**Mapping pages to subjects: who records what each page documents, and where?**
+The page author, in front matter, when the page is created, as a required field
+that CI checks for presence. Use the narrowest subject that is cheap to track: a
+file path or OpenAPI path for reference, a release tag for upgrade guides, and
+an explicit "none" for conceptual pages. A page with no declared subject goes on
+a review cadence instead, and the cadence is recorded too.
+
+**Cross-repository subjects: how do you track code that lives elsewhere?**
+Record the subject as a repository plus path, and let the scheduled job fetch
+that repository's history. Do not copy code into the docs repository to make
+tracking easy. When the product team publishes releases, subscribe to release
+events and flag pages tied to changed areas on each release, which is when drift
+actually happens.
+
+**Bulk changes: how do you stop a formatting run from resetting everything?**
+Never use the edit date. Use the `reviewed:` field, which only a human sets, and
+teach CI to reject changes that alter it without a reviewer's approval.
+Mechanical sweeps across the corpus leave review dates alone by design.
+
+**Ownership: who reviews a flagged page?** The page's named owner, recorded in
+metadata or a code owners file, with a team rather than a person as the fallback
+so ownership survives reorganizations. Google's experience, as reported in its
+engineering book, is that documents without owners go stale. A page that cannot
+be given an owner is a candidate for [retirement](content-retirement.md).
+
+**Volume: what do you do when the queue has five hundred items?** Rank it by
+reader impact, using traffic from [docs analytics](docs-analytics.md) and the
+severity of the subject's change, and work the top of the list. Set a service
+level for high-traffic pages only. A queue that grows every week is a staffing
+finding to take to management, not a reason to switch the monitor off.
+
+**Signal quality: how do you reduce false positives?** Narrow subjects over
+time, starting with the pages that are flagged most often without needing
+changes. Record the outcome of each review, changed or confirmed, and use the
+confirmation rate per subject to find subjects that are too coarse. A reviewer
+who confirms the same page every week should narrow its subject, not ignore the
+alert.
+
+**What readers see: should freshness be shown on the page?** Show the review
+date when you have one that means what readers think it means, and show nothing
+otherwise, as the reference section argues. For pages that are known to be stale
+and not yet fixed, a visible notice that the page is under review is more honest
+than silence.
+
+**AI-generated answers: does freshness matter beyond the site?** Yes, more.
+Assistants and [RAG](rag.md) systems retrieve old pages with the same confidence
+as new ones, so stale content reaches readers through answers they cannot date.
+Feed review dates into the retrieval index as metadata and exclude pages known
+to be stale; see [LLM content lifecycle](llm-content-lifecycle.md).
+
 ## Explaining it to your team
 
 **Lead with the divergence.** "Age is not staleness. A page edited yesterday
@@ -345,6 +464,24 @@ but the answer also moves when the pages being searched change, and the monitor
 did not flag it when a docs edit moved the score from 13 to 14. A reviewer found
 it. Name every input a claim depends on, or expect to find some of these by
 reading.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Documentation](https://abseil.io/resources/swe-book/html/ch10.html), Tom
+  Manshreck, chapter 10 of Software Engineering at Google, O'Reilly, 2020. How
+  Google treats docs like code, including owners, last-reviewed dates with
+  reminders, and removing documents that have gone obsolete.
+- [Metadata for Microsoft Learn
+  documentation](https://learn.microsoft.com/en-us/contribute/content/metadata),
+  Microsoft, last updated May 2025. A large publisher's metadata scheme,
+  including a displayed date defined by substantial edits or a freshness
+  guarantee rather than by any change to the file.
+- [git-log Documentation](https://git-scm.com/docs/git-log), Git project
+  (undated). The options a freshness job is built on: limiting history by path
+  and date, following renames, and tracing a single function's history with
+  `-L`.
 
 ## Related
 

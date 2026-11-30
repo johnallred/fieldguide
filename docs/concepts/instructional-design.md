@@ -30,6 +30,74 @@ different jobs sharing one medium. A reference page is finished when it is
 accurate. A tutorial is finished when a stranger reaches a working result,
 which is a claim about the *reader* rather than about the page.
 
+## Overview
+
+Most developer documentation is written to inform: it states what is true about
+a product and stops. A reader who needs to change what they can do, such as call
+an API for the first time or migrate a configuration, needs something different.
+Instructional design is the discipline that plans for that change. It starts
+from what the reader should be able to do afterward and works back to the
+content, rather than starting from what the author knows and working forward.
+
+**The field grew out of large-scale training, and its core habits have stayed
+stable.** Systematic models such as ADDIE (analyze, design, develop, implement,
+evaluate) treat a course as something to specify and test, not something to
+write and hope. The habit most worth taking from that tradition is the
+behavioral objective: a statement of what a learner will do, in terms someone
+could observe. The Reference table on this page is a set of examples of that
+habit applied to developer tasks.
+
+**Backward design gives the order of work.** Grant Wiggins and Jay McTighe
+describe three stages in their Understanding by Design framework. First identify
+the desired results, then decide what evidence would show they were reached, and
+only then plan the learning activities. The evidence comes before the activities
+on purpose. A team that writes the tutorial first and asks how to check it
+afterward usually discovers the tutorial does not produce anything checkable.
+The four commitments on this page are the same sequence: name the result, state
+the entry state, provide practice, and give a way to verify it.
+
+**Merrill's first principles say what good instruction contains.** M. David
+Merrill surveyed instructional theories and distilled what they shared. Learning
+is promoted when learners work on real problems, when prior knowledge is
+activated, when new knowledge is demonstrated, applied by the learner, and then
+integrated into their own work. For documentation, that is a working sample
+application rather than a toy, a prerequisites line that recalls what the reader
+already knows, a [golden path](golden-paths.md) that shows before it asks, and
+an exercise the reader completes themselves.
+
+**For complex skills, Jeroen van Merriënboer's four-component model scales the
+same ideas to a whole curriculum.** It separates whole learning tasks, the
+supportive information that explains how a domain works, procedural information
+given just in time, and part-task practice for routines that must become
+automatic. The mapping to a documentation set is close: tutorials, explanation,
+reference and focused drills. That is one reason the [Diataxis](diataxis.md)
+split feels natural to people trained in instructional design.
+
+**The main alternative is to document and let the reader assemble the
+learning.** Comprehensive reference plus search works well for experts with a
+specific question, and it is the right default for most of a product's surface.
+It fails at the moments that decide adoption: a newcomer's first hour, a major
+version migration, a concept with no analog in what the reader already knows.
+Instructional design is the targeted response to those moments, not a style for
+every page.
+
+**Its limits come from the setting it was built for.** Classic instructional
+design assumes a known audience who starts at the beginning and stays to the
+end. Developers arrive from a search result in the middle of a sequence, skip
+whatever looks familiar, and leave as soon as they have what they need.
+Objectives also decay into ritual: a "you will learn" line can satisfy a checker
+and still describe nothing observable. And design produces a hypothesis about
+learning, not proof of it; only [assessment](assessment.md) or reader behavior
+can confirm the hypothesis.
+
+**For documentation work, the payoff is a defense against expertise.** Authors
+know the product too well to see the steps they skip. Structural commitments
+make those assumptions visible: an author who must write the entry state has to
+decide what the reader already knows. [Learner task
+analysis](learner-task-analysis.md) supplies the objectives, [learning
+science](learning-science.md) explains why the commitments work, and [cognitive
+load](cognitive-load.md) explains what they protect.
+
 ## How this applies to your role
 
 A good objective for this work fits in one line: take a developer "from a
@@ -249,6 +317,66 @@ The last row is the one this page learned the hard way, and the one most
 corpora get wrong without noticing, because each author is individually
 consistent.
 
+## Building it for real
+
+The golden path audits one corpus written by one author for one imagined reader.
+Real instructional content has several authors, several audiences and a product
+that changes under it, and almost no direct evidence about whether anyone
+learned. These are the questions a team has to answer, with the answer this
+guide would give.
+
+**Objectives: who writes them, and where do they live?** The writer drafts them
+from [learner task analysis](learner-task-analysis.md), and a subject matter
+expert confirms they match real work. Store each objective in the page's front
+matter or as the first line of the exercise, where a check can find it.
+Objectives kept in a planning document drift away from the pages within one
+release.
+
+**Entry points: what if readers arrive in the middle?** Assume they will,
+because search sends them there. Every page states its own entry state and links
+its prerequisites, and no page depends on "as you saw earlier" without a link.
+[Learning paths](learning-paths.md) give the intended order; the page must still
+work when the order is ignored.
+
+**Product change: how do you keep exercises true as the product moves?** Treat
+each golden path as a test. Run it from a clean environment in CI with a [doc
+test harness](doc-test-harness.md) and [cold-start
+testing](coldstart-testing.md), and fail the build when its stated result stops
+appearing. An exercise that silently breaks teaches the reader that the docs
+cannot be trusted.
+
+**Audiences: one curriculum or several?** Several, when the tasks differ. An
+administrator and an application developer need different objectives even for
+the same feature. Share reference and explanation across them, and write
+separate tutorials and paths only where the task analysis shows different work.
+Do not fork content just because job titles differ.
+
+**Ritual: how do you stop the commitments becoming boxes to tick?** Check the
+structure automatically and read the substance by hand. Each quarter, sample a
+few pages and ask whether the objective is observable and the verification step
+would catch a failure. A [docs review](docs-review.md) checklist item that asks
+"could you watch someone do this?" catches more than another linter rule.
+
+**Evidence: how do you know the design teaches?** Measure what readers do, not
+what the pages contain. Completion of exercises, [time to first
+success](time-to-first-success.md), repeat support questions and [implementation
+feedback](implementation-feedback.md) are the signals available without a
+classroom. Where a course justifies the cost, add real
+[assessment](assessment.md) with a check the learner can fail.
+
+**Formats: do the commitments change for workshops, labs and video?** No; the
+delivery changes and the commitments do not. A [workshop](workshops.md) still
+needs an entry state and a result, a lab still needs a verification step, and a
+[screencast](screencasts.md) still needs an objective stated at the start.
+Delivery decisions, including an [LMS](lms-administration.md), come after the
+design rather than before it.
+
+**Ownership: who owns a learning experience that spans many pages?** Give each
+path or course one named owner who is responsible for its objectives and its
+evidence. Page authors own their pages; the path owner owns whether the sequence
+produces the result. Without that owner, every page can meet its commitments
+while the whole path fails.
+
 ## Explaining it to your team
 
 **Lead with the difference between the two jobs.** "A reference page is done
@@ -310,6 +438,31 @@ What that does **not** establish is the thing the concept is actually about.
 The commitments are met; whether meeting them teaches anybody is a claim about
 readers, and there are none. The [demonstrated](../demonstrated.md) page
 records this as `partial` for that reason.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [First principles of
+  instruction](https://link.springer.com/content/pdf/10.1007/bf02505024.pdf), M.
+  David Merrill, Educational Technology Research and Development, 2002. A short
+  synthesis of what instructional theories agree on: real problems, activation,
+  demonstration, application and integration. The best single paper for a writer
+  new to the field.
+- [Understanding by Design
+  Framework](https://files.ascd.org/staticfiles/ascd/pdf/siteASCD/publications/UbD_WhitePaper0312.pdf),
+  Jay McTighe and Grant Wiggins, ASCD, 2012. A brief white paper on backward
+  design and its three stages. Read it for why evidence is planned before
+  activities.
+- [4C/ID](https://www.4cid.org/), maintained by Jimmy Frèrejean and Iwan
+  Wopereis. The home of the four-component instructional design model, with
+  publications, examples and the book *Ten Steps to Complex Learning*. Useful
+  when the goal is a whole curriculum rather than a single tutorial.
+- [Cognitive Architecture and Instructional Design: 20 Years
+  Later](https://core.ac.uk/download/237588613.pdf), John Sweller, Jeroen J. G.
+  van Merriënboer and Fred Paas, Educational Psychology Review, 2019. Explains
+  the memory research these design rules rest on, and describes 4C/ID as the
+  extension of that work to whole courses.
 
 ## Related
 

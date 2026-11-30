@@ -24,6 +24,67 @@ Making documentation part of the definition of done for a release, enforced by
 something other than goodwill. The output is a check, a [template](templates-scaffolding.md) field, or a
 gate in the release pipeline, not a policy document.
 
+## Overview
+
+Every team agrees that a feature is not finished until it is documented, and
+most teams still ship undocumented features. The agreement lives in a meeting or
+a wiki page; the release lives in a pipeline that has never heard of it. Release
+readiness closes that gap by turning "documented" into something the pipeline
+can check, so that a missing page is visible before the release instead of in
+the first support ticket after it.
+
+**The problem it solves is documentation that is everyone's job and no one's
+gate.** An engineer ships a feature, a release manager cuts a release, and each
+does their job correctly. Documentation was never on a list that could stop
+anything, so it waits for someone to notice. Every reactive mechanism in this
+guide, [cold-start testing](coldstart-testing.md), [freshness
+monitoring](freshness-monitoring.md), [link checking](link-checking.md), only
+sees content that exists; release readiness is the one that acts before the gap
+is created.
+
+**It combines three older ideas.** The first is the definition of done from
+Scrum: the 2020 Scrum Guide treats it as the quality bar an increment must meet,
+and work that falls short is not released. The second is the launch checklist.
+Google's SRE book describes launch coordination engineers working from a
+checklist in which every question is justified by a problem from an earlier
+launch. The third is machine-readable change history. Conventions such as
+Conventional Commits make a `feat` entry distinguishable from a `fix`, which
+gives a gate something to count.
+
+**In practice it has three parts.** An *annotation* attaches a documentation
+status to each user-visible change: a page path, `n/a` for changes with no user
+surface, or `none` for a known gap. A *check* compares annotations with the
+pages, for example that the named page exists and declares the version. A
+*placement* decides what the check can stop, from a report nobody has to read to
+a failing status on every pull request. The escape hatches are what keep it
+alive: a gate with no honest way to say "not applicable" or "known gap" gets
+disabled.
+
+**The alternatives are familiar and weaker.** A written policy is agreed and
+ignored. A documentation team chasing releases after they ship is always behind
+and spends its time discovering features rather than explaining them. Embedding
+writers in engineering teams helps a great deal, but without a check it still
+depends on someone remembering under deadline pressure. A docs sprint after each
+release produces pages, but it guarantees a window in which the feature exists
+and the documentation does not.
+
+**Its limits are known in advance.** The check proves existence, not quality, so
+a one-line stub passes, and [review](docs-review.md) by a person has to cover
+the pages that matter. It depends on the change history being accurate, and it
+cannot see behavior changes that never appear as a feature, such as a changed
+default. And it is the most political concept in this guide, because someone
+outside documentation has to accept a constraint on their release.
+
+**For documentation work, it is where docs stop being a courtesy.** Once a
+release can fail because documentation is missing, the cost of a gap is paid by
+the people who create it, at the time it is created, which is when it is
+cheapest to fix. That shift is the practical core of treating [docs as a
+product](docs-as-product.md), and the evidence it leaves, gaps recorded,
+overrides granted, releases held, is what makes a case for headcount or process
+change more than an opinion. It also feeds [release notes](release-notes.md) and
+[developer advocacy](developer-advocacy.md) directly, because the same
+annotations say what shipped and where it is explained.
+
 ## How this applies to your role
 
 Release readiness is one of the standards worth encoding "into templates,
@@ -281,6 +342,67 @@ The third row is the real residual risk, and it is why
 [claim checking](reading-code-to-verify.md) are not optional complements to
 this.
 
+## Building it for real
+
+The golden path wires one annotation and one check into one repository's
+release. Real products ship from many repositories, deploy continuously,
+translate their docs, run previews and betas, and have release managers under
+pressure to ship today. These are the questions a team adopting release
+readiness has to answer, with the answer this guide would give.
+
+**Authority: who can override the gate?** The release owner, not the
+documentation team and not the engineer who wants to ship. An override must
+record the gap as a `none` annotation with an owner and a date, so it shows up
+in the next report. A gate the documentation team can override is advice; a gate
+nobody can override gets removed the first time it blocks a critical fix.
+
+**Rollout: where do you start?** With the report, then the template, then the
+release branch, as the Reference placement table orders them. Run the report for
+two release cycles before anything fails, and publish the number of `none` and
+unannotated features each time. By the time you propose blocking, the people who
+would be blocked have already seen what it would have caught.
+
+**Continuous deployment: what is the release when there is no release branch?**
+The moment users can reach the feature, which is usually a feature flag change,
+not a deploy. Gate the flag going to general availability on the annotation, and
+let the code deploy dark. Previews and betas can carry a lighter requirement,
+such as a page marked preview, but they still need an annotation.
+
+**Many repositories: where does the check run?** In each repository that
+produces user-visible changes, against a shared docs repository or site build,
+with one aggregated report across them. Do not try to build a central gate that
+every repository calls before it can release; it becomes a single point of
+failure that teams route around. [GitHub Actions](github-actions.md) and
+[documentation CI](documentation-ci.md) cover the mechanics.
+
+**Hidden changes: what about behavior that changes without a feature entry?**
+Add checks that do not depend on the changelog: diff public signatures, flags
+and defaults between releases, and fail when one changes without a docs
+annotation. This is the automated half of [reading code to
+verify](reading-code-to-verify.md). It will not catch everything, so keep
+[freshness monitoring](freshness-monitoring.md) running after the release as
+well.
+
+**Quality: how do you stop stubs passing?** Do not tighten the gate; route the
+important pages to a person. Mark features as high-visibility in the annotation,
+require a named reviewer's approval for those pages, and spot-check the rest. A
+stricter automated rule, such as a minimum word count, produces longer stubs,
+not better pages.
+
+**Localization and partners: do translated or partner docs block a release?**
+The source language blocks; translations follow on a stated schedule and are
+tracked as their own gaps. Blocking on every language turns the documentation
+gate into the translation vendor's gate. [Localization](localization.md) and
+[partner documentation](partner-documentation.md) cover the separate pipelines
+and when a partner commitment justifies an exception.
+
+**Measurement: how do you show it is working?** Report per release the count of
+features shipped with a page, with `n/a`, with a recorded gap, and unannotated,
+and track how many recorded gaps are closed within a fixed period. Pair it with
+the support side: tickets about features in their first weeks after release,
+from [support deflection](support-deflection.md) data. If gaps go down and early
+tickets stay flat, the pages exist but do not help.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the escape hatch, because it
@@ -356,6 +478,29 @@ So the honest version, when you take it to your team, is: here is the
 mechanism, here is the report-only mode that exists for the conversation, and
 the conversation itself is the part that happens with your release engineers,
 not in a repository.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The 2020 Scrum Guide](https://scrumguides.org/scrum-guide.html), Ken Schwaber
+  and Jeff Sutherland, November 2020. The source of the definition of done as
+  most teams use the phrase, including the rule that work not meeting it is not
+  released. Short enough to read in one sitting.
+- [Reliable Product Launches at
+  Scale](https://sre.google/sre-book/reliable-product-launches/), Rhandeev Singh
+  and Sebastian Kirsch with Vivek Rau, Google SRE book, 2017. How Google's
+  launch coordination engineers run launch checklists, including the rule that
+  every checklist question must trace back to a real past problem. The best
+  model for keeping a readiness check short and justified.
+- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/),
+  Conventional Commits specification. The commit message convention that
+  distinguishes `feat` from `fix` and lists automatic changelog generation among
+  its benefits. Read it to see what a documentation annotation can piggyback on.
+- [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), Olivier Lacan.
+  The widely copied changelog format, with its Added, Changed, Deprecated,
+  Removed, Fixed and Security categories. A useful reference for deciding which
+  change types should require a documentation annotation.
 
 ## Related
 

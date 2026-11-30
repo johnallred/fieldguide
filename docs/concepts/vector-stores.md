@@ -27,6 +27,65 @@ methods fail on different queries.
 For a documentation corpus, **hybrid is the default and vector-only is the
 mistake.**
 
+## Overview
+
+Once a corpus is embedded, every question becomes a geometry problem: find the
+stored vectors nearest the query's vector. Comparing the query with every chunk
+works, and for a small documentation set it is fast enough. A vector store
+exists for the cases where it is not, and for everything a production system
+needs around the search itself: metadata to filter on, updates and deletes, and
+persistence. Hybrid search is the companion practice of running a keyword index
+beside it, because the two kinds of retrieval fail on different questions.
+
+**Approximate search is what makes large vector stores possible.** Exact
+nearest-neighbor search grows linearly with the corpus. Approximate methods
+trade a little recall for a great deal of speed. A widely used one is HNSW,
+described by Malkov and Yashunin in 2016, which builds layered proximity graphs
+and walks down them to a neighborhood of the query. Inverted-file indexes
+instead cluster the vectors and search only the nearest clusters. Libraries such
+as Faiss implement both families; databases wrap them with storage, filtering
+and an API.
+
+**The lexical half is older and still essential.** BM25, a standard ranking
+function in keyword search engines, comes from decades of work on probabilistic
+relevance summarized by Robertson and Zaragoza in 2009. It scores documents on
+term frequency, rarity and length, and it can always say which terms matched. On
+a documentation corpus it is the retriever that finds the exact flag, error
+string or version number that [embeddings](embeddings.md) blur together.
+
+**Fusion is the step that turns two ranked lists into one.** Reciprocal rank
+fusion, published by Cormack, Clarke and Büttcher at SIGIR in 2009, adds up one
+over (k plus rank) for each list a document appears in, with k set to 60 in the
+paper. Because it uses ranks rather than scores, nothing has to be calibrated
+between the two retrievers. A cross-encoder reranker can then reorder the fused
+top candidates when quality matters more than latency.
+
+**The products differ less than their marketing suggests.** In-process
+libraries, Postgres with the pgvector extension, dedicated vector databases,
+hosted services and full search engines all store vectors and return neighbors.
+What separates them for documentation work is narrower: whether hybrid search is
+built in, whether metadata filters apply before or after the approximate search,
+and how much operational work the team takes on. The pgvector documentation, for
+example, notes that with an approximate index its filters apply after the index
+scan, so a query can return fewer rows than requested unless iterative scans are
+turned on.
+
+**The limits sit mostly outside the store.** A vector store cannot tell you that
+its vectors came from a stale chunker or a retired model; it returns the nearest
+neighbors of whatever it was given. Approximate indexes can miss a true
+neighbor, and the miss is silent. Hybrid search does not fix polarity, since
+neither method distinguishes "supported" from "deprecated" reliably. And a store
+with no access metadata cannot enforce permissions, however good its search is.
+
+**For a documentation team, the store is where content decisions become query
+behavior.** The [metadata](metadata.md) attached at [chunking](chunking.md) time
+is what filters on audience, version and page type; the lexical index is what
+rewards precise headings and consistent [terminology](terminology-drift.md). The
+database choice is usually a platform decision. The hybrid decision, the filter
+fields and the evidence from [retrieval evaluation](retrieval-evaluation.md) are
+where a documentation person has the most useful opinion in the room, and they
+shape every answer a [RAG](rag.md) pipeline gives.
+
 ## How this applies to your role
 
 Every RAG pipeline has one, and content you structure and package for RAG ends
@@ -527,6 +586,64 @@ nothing, while the right answer sat at rank 150.
 | No `updated` in the metadata | Cannot discount [stale content](freshness-monitoring.md) at query time |
 | Re-indexing on every commit | Avoidable with [stable chunk ids](chunking.md) |
 
+## Building it for real
+
+The golden path builds two in-memory indexes over a few chunks, fuses them and
+inspects the results. A production store is updated on every publish, filtered
+by permission on every query, rebuilt when the embedding model changes, and
+expected to answer in well under a second. These are the questions that follow,
+with the answer this guide would give.
+
+**Choosing a store: what should a docs team run?** Whatever the platform team
+already operates, if it supports hybrid search and pre-filtering. Postgres with
+pgvector if Postgres is already there; a search engine with vector support if
+the site search already runs on one; an in-process index for a small,
+single-service assistant. Adopt a dedicated vector database only when measured
+scale or latency requires it.
+
+**Keeping two indexes in step: how do lexical and vector stay consistent?** One
+ingestion job writes both from the same chunk records and the same ids, in the
+same run. Never let the keyword index come from the site search crawler while
+the vector index comes from a separate pipeline; they will disagree about which
+pages exist. A CI check that compares the id sets of both indexes catches drift.
+
+**Updates: how do you change the index without serving a broken one?** For
+routine edits, replace a document's chunks in both indexes by source id. For
+rebuilds, such as a new embedding model or chunker, build a new index beside the
+live one, run the evaluation set against it, and switch an alias when it passes.
+The old index stays until the new one has served traffic cleanly.
+
+**Filtering and access: where are permissions enforced?** In the store's query,
+as a hard filter built from the reader's identity, applied before ranking or
+with enough over-fetch that filtered results are complete. Test it with a query
+that should return nothing for a restricted user. For tenants or partner tiers
+that must never mix, use separate indexes; [partner
+documentation](partner-documentation.md) explains why.
+
+**Approximate recall: how do you know the index is not missing results?**
+Measure it. Periodically run a sample of real queries with exact search and with
+the approximate index, and compare the top results. If recall drops below what
+your evaluation needs, raise the search parameters or the index build settings
+before blaming the embedding model.
+
+**Durability: does the store need backups?** Treat it as a cache that can be
+rebuilt from source, not as a system of record. Keep the chunk records, model
+name and chunker version in versioned storage so a full rebuild is one command,
+and test that rebuild regularly. A store that can only be restored from its own
+backup is holding state nobody can reproduce.
+
+**Monitoring: what do you watch?** Query latency, empty-result rate,
+filtered-to-nothing rate, and index size per run, plus the scheduled [retrieval
+evaluation](retrieval-evaluation.md) score. Log the fused ranked list and each
+retriever's contribution for every query, so a wrong answer can be traced to
+lexical, dense or fusion; [search log analysis](search-log-analysis.md) turns
+those logs into fixes.
+
+**Cost: where does it grow?** Storage grows with chunk count times dimensions,
+and hosted pricing often grows with queries. For most documentation corpora both
+are small next to generation cost. The real cost is operating a service, so
+count the on-call burden before choosing a store you do not already run.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with hybrid and with the specific
@@ -639,6 +756,33 @@ means the corpus is too small for the approximate index to matter, so the
 measurement is not testing anything. Identical results from lexical and vector
 search mean one of the two is not actually running. And a latency figure that
 does not change with `ef` means the dial is not wired to the query path.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Efficient and robust approximate nearest neighbor search using Hierarchical
+  Navigable Small World graphs](https://arxiv.org/abs/1603.09320), Yu. A. Malkov
+  and D. A. Yashunin, 2016, revised 2018. The HNSW paper, describing the graph
+  index that pgvector and many other stores offer. Read the introduction and the
+  description of the layers to understand what the build and search parameters
+  control.
+- [Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning
+  Methods](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf), G. V. Cormack,
+  C. L. A. Clarke and Stefan Büttcher, SIGIR 2009. A short paper with the fusion
+  formula and the origin of k = 60. Short enough to read in full.
+- [The Probabilistic Relevance Framework: BM25 and
+  Beyond](https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf),
+  Stephen Robertson and Hugo Zaragoza, Foundations and Trends in Information
+  Retrieval, 2009. The authoritative account of BM25 and its parameters. Read
+  the BM25 sections when you need to explain length normalization.
+- [pgvector](https://github.com/pgvector/pgvector), pgvector project on GitHub
+  (undated). The documentation for vector search in Postgres, including HNSW and
+  IVFFlat indexes and an unusually clear explanation of filtering with
+  approximate indexes and iterative scans.
+- [The Faiss library](https://arxiv.org/abs/2401.08281), Matthijs Douze et al.,
+  2024, revised 2025. A survey of vector search trade-offs from the library's
+  authors, covering index families, compression and benchmarks.
 
 ## Related
 

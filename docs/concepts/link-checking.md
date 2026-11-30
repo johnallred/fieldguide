@@ -27,6 +27,68 @@ The reason it gets its own page rather than one line in
 easy half, ships it, and believes the problem is solved. The easy half is
 missing files. The half that rots a corpus is missing anchors.
 
+## Overview
+
+A link is a promise that the thing it points at still exists. Documentation
+makes more of those promises than almost any other kind of writing: every page
+links to its prerequisites, its reference, its related tasks and the outside
+tools it depends on. Each promise can be broken by a change made somewhere else,
+by someone who never saw the page that made it. Link checking is the mechanical
+way to keep those promises without a human rereading the whole site after every
+change.
+
+**The problem is old and well measured.** Pew Research Center's 2024 study of
+link rot found that 38 percent of webpages that existed in 2013 were no longer
+accessible a decade later, and that more than half of the Wikipedia pages it
+sampled had at least one broken reference link. A documentation site has the
+same exposure to the outside web, plus a failure mode of its own: it breaks its
+own links every time a page is moved, split, renamed or
+[retired](content-retirement.md).
+
+**There are three kinds of target, and they need different treatment.** Internal
+page links are the easy kind: the file exists in the repository or it does not,
+and a strict build in most [static site generators](static-site-generators.md)
+already checks it. Heading anchors are the kind that rots a corpus, because a
+reworded heading changes its slug and every deep link to it lands at the top of
+the page instead. External URLs are a different problem entirely, because their
+state depends on someone else's server and changes with no commit in your
+repository.
+
+**Tools take one of two approaches.** Source checkers read Markdown or another
+markup and resolve links the way the site generator will, which lets them report
+the exact source line but forces them to reimplement the generator's slug rules.
+Rendered checkers such as HTMLProofer read the built HTML, where every `id`
+already exists, so anchors are checked against the truth at the cost of
+reporting built paths. General-purpose tools such as lychee read both and also
+handle external URLs, with options for retries, rate limits and exclusions. Site
+generators are slowly closing the gap themselves: MkDocs 1.6 added anchor
+validation, though it reports at `info` level unless you raise it.
+
+**Internal and external checks belong in different places.** Internal checks are
+deterministic, need no network, and fail only because of the change under
+review, so they make a good blocking gate in [documentation
+CI](documentation-ci.md). External checks fail on outages, rate limits and bot
+blockers, so they run on a schedule and open issues rather than blocking
+anyone's pull request. Mixing the two in one required step is the most common
+way a team ends up disabling link checking altogether.
+
+**Its limit is that a working link can still be a wrong one.** A checker
+confirms that the target exists, not that it still says what the link text
+promises. A link to a page that was rewritten, a redirect to a generic landing
+page, or a vendor URL that now returns a polite "page moved" message with a 200
+status all pass. Checking whether the destination is still the right one is a
+job for [freshness monitoring](freshness-monitoring.md) and review, not for the
+link checker.
+
+**For a documentation team, link checking matters more than its difficulty
+suggests** because links are where readers' trust is spent. A reader who follows
+a dead link learns that the site is not maintained, and starts discounting the
+pages that are correct. It is also the gate that makes restructuring safe: with
+a reliable checker in place, a team can reorganize its [information
+architecture](information-architecture.md) or run a [content
+migration](content-migration.md) knowing that anything it breaks will be listed
+before it ships.
+
 ## How this applies to your role
 
 It is the cheapest gate in this entire category,
@@ -287,6 +349,68 @@ to re-run CI until it passes, which destroys the gate's credibility for the
 internal checks too. Run external checks on a schedule, open an issue, and keep
 them out of the merge path.
 
+## Building it for real
+
+The golden path checks a two-page site with relative links and nothing external.
+A real corpus has thousands of links, links in generated pages, links to other
+versions, and external URLs that fail for reasons unrelated to the docs. These
+are the questions a team has to answer to run link checking for real, with the
+answer this guide would give.
+
+**External links: where do they get checked, and what happens when one fails?**
+On a schedule, weekly for most sites, never in the merge path. The scheduled job
+opens or updates one issue listing the failures, grouped by page, so someone
+triages them in a batch. Treat a 404 as a defect to fix and a timeout or 429 as
+noise to retry next run; only a failure that persists across runs is worth a
+person's time.
+
+**Rate limits and bot blocking: how do you check many URLs without being
+blocked?** Use a tool with per-host throttling, retries with backoff and a cache
+of recent results, which lychee and HTMLProofer both offer. Check each unique
+URL once per run, not once per occurrence. Keep an explicit allow list for hosts
+that block automated clients, and check those by hand on a slower cycle rather
+than deleting the links.
+
+**Renames and moves: how do you stop a restructure from breaking inbound
+links?** Every moved or retired page gets a redirect in the same pull request,
+and CI fails a pull request that deletes or renames a page without one. Internal
+links should then be updated to the new path, not left to rely on the redirect.
+Inbound links from outside the site, which no checker sees, depend entirely on
+those redirects; see [content retirement](content-retirement.md).
+
+**Generated and included content: which links does the checker see?** Check the
+rendered site as well as the source if any pages are generated, such as an [API
+reference](api-reference-generation.md), or assembled from includes through
+[single-sourcing](single-sourcing.md). A source checker cannot see links that
+only exist after the build. The simplest robust setup is a fast source check on
+every pull request and a rendered-HTML check after the build in the same
+pipeline.
+
+**Versioned docs: should a link in version 2 that points at version 3 fail?**
+Links within a version should resolve within that version, and the checker
+should enforce it. Links across versions should be rare, deliberate, and written
+as absolute paths that the checker can see are intentional. Frozen old versions
+are checked on the schedule only, because nobody will fix them in a pull
+request; see [versioning](versioning.md).
+
+**False positives: what do you do when the checker is wrong?** Fix the checker,
+and add a test for the case that fooled it, as the reference section recommends
+for slugs. Exclusions are acceptable only for a named URL or pattern with a
+comment saying why. A blanket exclusion added to make a red build green is how a
+link checker turns into theater.
+
+**Ownership: who fixes a dead external link?** The page owner, routed by the
+scheduled job, not the docs engineer who runs the checker. When no owner exists,
+the link goes to the team's maintenance backlog with a date. Replace dead vendor
+links with the vendor's current page or an archived copy, and remove links whose
+only purpose was decoration.
+
+**Monitoring: how do you know the checker still works?** Keep a deliberately
+broken fixture page in the test suite, with a missing file, a missing anchor and
+a link inside a code fence, and assert that the checker reports exactly the
+first two. Run that test in CI. A checker that silently stops finding anything
+looks identical to a clean corpus.
+
 ## Explaining it to your team
 
 **Lead with the anchor gap**, because it is the part that shows you have run
@@ -331,6 +455,27 @@ commit where that step caught something.
 only resolves file paths reimplements something the build already does. Being
 able to say "mine catches renamed headings, and here is the pull request where
 it did" is the whole difference.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [lychee](https://github.com/lycheeverse/lychee), lycheeverse project, open
+  source (undated). A fast link checker for Markdown, HTML and websites with
+  anchor fragments, retries, per-host throttling and a GitHub Action. A good
+  default for the scheduled external check.
+- [HTMLProofer](https://github.com/gjtorikian/html-proofer), by gjtorikian on
+  GitHub, open source (undated). Checks the rendered site rather than the
+  source, including internal anchors, images and external links, with a cache
+  for external results. Read it to understand the rendered-HTML approach.
+- [Configuration: validation](https://www.mkdocs.org/user-guide/configuration/),
+  MkDocs project, documentation for version 1.6. The settings that control which
+  link problems a strict build treats as errors, including the anchor check that
+  defaults to info level.
+- [38% of webpages that existed in 2013 are no longer accessible a decade
+  later](https://www.pewresearch.org/data-labs/2024/05/17/when-online-content-disappears/),
+  Pew Research Center, 2024. The best recent measurement of link rot on the open
+  web, useful when arguing for a scheduled external check.
 
 ## Related
 

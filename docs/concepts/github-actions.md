@@ -28,6 +28,71 @@ The interesting problem is not the syntax. It is that the workflow file is a
 *second* definition of what the checks are, and a second definition drifts from
 the first.
 
+## Overview
+
+GitHub Actions solves the "and then automatically" part of
+[docs-as-code](docs-as-code.md). Putting documentation in a repository gives you
+history and review; it does not, by itself, build the site, run the checks or
+publish anything. Actions is GitHub's built-in automation service: a YAML file
+in `.github/workflows` says which events should start work, and GitHub runs that
+work on a fresh machine. For a documentation team, that is where the gates that
+fail a pull request and the job that publishes the site usually live.
+
+**The model has five parts, and they map cleanly onto a docs pipeline.**
+GitHub's own introduction names them. A *workflow* is the YAML file. An *event*,
+such as a push, a pull request, a schedule or a manual trigger, starts it.
+*Jobs* are groups of steps that run on one machine, in parallel unless one is
+told to wait for another. *Actions* are reusable packaged steps, such as
+checking out the code or deploying to GitHub Pages. *Runners* are the machines,
+either hosted by GitHub or your own. A typical docs repository has one workflow
+with a fast quality job on every pull request, a slower sample or
+[cold-start](coldstart-testing.md) job, a publish job on merge, and a scheduled
+external link check.
+
+**Its advantage is proximity, not capability.** Other CI systems, such as GitLab
+CI, CircleCI, Jenkins or a docs host's own build, run the same commands just as
+well. What Actions adds is that it sits where the pull request already is: check
+results appear on the pull request, required checks block the merge button
+through branch protection, and [preview deployments](preview-deployments.md) and
+GitHub Pages publishing are a few lines away. For a repository already on
+GitHub, that removes an integration to maintain. On GitLab, GitLab CI fills the
+same role, and the lessons on this page transfer almost unchanged.
+
+**The workflow file is a second definition of your checks.** That is the problem
+the golden path below is built around. Every gate written directly into YAML is
+a gate a contributor cannot run before pushing, and a list of commands that will
+drift from whatever the contributor does run. The fix is structural: one local
+entry point, such as a Makefile target per gate, that both people and CI call,
+with the workflow reduced to setting up the environment and invoking it.
+[Documentation CI](documentation-ci.md) covers which gates belong in that entry
+point.
+
+**Security is the part docs teams most often get wrong.** A workflow runs code
+with a token that can act on the repository, and many docs workflows run
+third-party actions. GitHub's secure use guidance recommends a read-only default
+for the workflow token, raised only for the job that needs it, and warns against
+the `pull_request_target` trigger unless it is necessary, because it runs with
+secrets and write access. Third-party actions are a supply chain: in 2025 the
+`tj-actions/changed-files` action was compromised in a way that could expose
+secrets, and CISA added it to its known exploited vulnerabilities catalog.
+GitHub now offers workflow dependency lockfiles, generally available since
+October 2026, which record the exact commit of every action a workflow uses,
+including transitive ones.
+
+**Its limits are speed, cost and opacity.** Each run starts on a fresh machine,
+so without caching every job reinstalls its dependencies. Minutes are billed
+beyond the free allowance on private repositories. A workflow cannot be run
+locally in full fidelity, which is the one gap the golden path names honestly.
+And logs are long enough that a contributor who sees a red build often cannot
+find the reason without help, which is why each gate should be its own clearly
+named step.
+
+**For documentation work, Actions is where policy becomes enforcement.** A style
+guide, a link policy or a rule that every code sample runs is a request until a
+workflow fails a pull request that breaks it. The craft is making those failures
+fast, legible and runnable locally, so the pipeline teaches contributors instead
+of punishing them.
+
 ## How this applies to your role
 
 A [docs-as-code](docs-as-code.md) pipeline is CI/CD builds, [linting](prose-linting.md), link and [code-sample](code-sample-validation.md)
@@ -279,6 +344,65 @@ Read-only at the top, elevated only in the job that publishes. A workflow with
 no `permissions:` block inherits whatever the repository default is, which on
 older repositories is write access for every job.
 
+## Building it for real
+
+The golden path removes drift between the workflow and the local commands in one
+small repository with one job. A real documentation pipeline has several jobs,
+contributors from forks, secrets for publishing, third-party actions, a bill,
+and a team that has to keep it working. These are the questions a team running
+docs CI on GitHub Actions has to answer, with the answer this guide would give.
+
+**Third-party actions: how do you trust what you run?** Use as few as possible,
+prefer actions published by GitHub or by the tool's own maintainers, and lock
+the rest. On a plan where workflow dependency lockfiles are available, onboard
+the workflows with `gh actions-lock` and turn on the staleness check; otherwise
+pin every third-party action to a full commit SHA. Let Dependabot propose
+updates, and read the diff of an action before merging its update.
+
+**Permissions: what can each job do?** Set `permissions: contents: read` at the
+top of every workflow and elevate only in the publish job, exactly as the
+reference above shows. Never check out and build pull request code under
+`pull_request_target`. If a fork pull request needs a privileged step, such as
+posting a preview link, split it into a separate `workflow_run` workflow that
+never executes the contributor's code.
+
+**Forks and secrets: how do outside contributors get previews?** Build their
+pull requests without secrets, upload the built site as an artifact, and let a
+privileged follow-up workflow deploy that artifact to the preview host. The
+privileged workflow treats the artifact as untrusted data. This keeps [preview
+deployments](preview-deployments.md) for everyone without giving fork code your
+deploy token.
+
+**Required checks: which jobs block a merge?** The fast quality job and the
+sample job, set as required status checks in branch protection or a ruleset. Not
+the scheduled external link check, which is non-deterministic and should open an
+issue instead. Give required jobs stable names; renaming a job silently drops it
+from the required list until someone notices.
+
+**Speed: how fast should the pull request feedback be?** Under five minutes for
+the required jobs, and under two for the quality gates. Cache dependencies
+through `setup-python` or `setup-node`, use path filters so a docs-only change
+skips code jobs, and use `concurrency` with `cancel-in-progress` so a new push
+cancels the stale run. Move anything slower to a nightly schedule.
+
+**Failure: what happens when the publish job fails?** The previous site stays
+up, which is the point of building before deploying. Alert the owner, not the
+whole channel, and never fix a failed publish by deploying from a laptop. Make
+the publish job re-runnable and idempotent, and keep the last good artifact so a
+rollback is one re-run.
+
+**Cost: who pays for the minutes?** Public repositories rarely need to worry.
+For private repositories, watch the usage report monthly, cut matrix builds the
+docs do not need, and move heavy jobs such as full cold-start tests to a
+schedule. If the bill is still high, self-hosted runners are cheaper per minute
+and more expensive in operations; most docs teams should not run their own.
+
+**Ownership: who maintains the workflows?** One named owner, the same person or
+team who owns the docs build, with CODEOWNERS on `.github/workflows/`. Workflow
+changes get the same review as code, because a workflow edit can grant itself
+permissions. Keep the workflow thin enough that a writer can read it and
+understand what each job does.
+
 ## Explaining it to your team
 
 **Lead with the contributor loop, not the YAML.** "The thing I care about in a
@@ -322,6 +446,37 @@ in its own job.
 workflow. What a reviewer notices is a repository where `make check` and CI
 cannot disagree, because that is a structural decision rather than a copied
 file.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Understanding GitHub
+  Actions](https://docs.github.com/en/actions/get-started/understand-github-actions),
+  GitHub Docs. The official introduction to workflows, events, jobs, actions and
+  runners. Read it once so the vocabulary in every other page is familiar.
+- [Secure use
+  reference](https://docs.github.com/en/actions/reference/security/secure-use),
+  GitHub Docs. GitHub's own guidance on token permissions,
+  `pull_request_target`, script injection, pinning and Dependabot for actions.
+  The most important page here for anyone who owns a publish job.
+- [Workflow dependency
+  lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles),
+  GitHub Docs. What the `actions.lock` file covers and what it does not, and how
+  it relates to SHA pinning.
+- [GitHub Actions workflow lockfiles are generally
+  available](https://github.blog/changelog/2026-10-28-github-actions-workflow-lockfiles-are-generally-available),
+  GitHub Changelog, October 2026. Which plans have lockfiles, how Dependabot
+  keeps them current, and the reminder that locking a dependency does not make
+  it safe.
+- [Using custom workflows with GitHub
+  Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages),
+  GitHub Docs. The configure, upload and deploy actions for publishing a
+  generated site, and the permissions the deploy job needs.
+- [Supply Chain Compromise of Third-Party GitHub Action,
+  CVE-2025-30066](https://cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-github-action-cve-2025-30066),
+  CISA, 2025. The official alert on the `tj-actions/changed-files` compromise, a
+  concrete case for treating actions as dependencies.
 
 ## Related
 

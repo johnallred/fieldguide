@@ -28,6 +28,78 @@ Nearly every documentation complaint that gets reported as "too complicated"
 is extraneous load, and nearly every attempt to fix it by adding explanation
 makes it worse.
 
+## Overview
+
+A reader following technical content is doing two jobs at once. One is learning
+the subject: what a webhook is, why a token expires, how a build is configured.
+The other is processing the page: finding the next step, matching a name in the
+prose to a name in the code, deciding whether a link matters. Both jobs draw on
+the same small working memory. Cognitive load is the name for that shared
+budget, and the practical point is that every unit the page spends is a unit the
+subject cannot use.
+
+**The idea comes from educational psychology, not from writing advice.** John
+Sweller introduced cognitive load theory in the 1980s, and the 1998 paper he
+wrote with Jeroen van Merriënboer and Fred Paas set out the version most people
+cite. Its premise is an architecture: new information passes through a working
+memory that holds only a few elements for a short time, while long-term memory
+is effectively unlimited and stores knowledge as schemas. An expert reads a page
+easily because schemas let them treat a whole pattern as one element. A novice
+has to hold each piece separately, which is why the same page can be trivial for
+its author and overwhelming for its reader.
+
+**The theory is best known for its effects, which are design rules with
+experiments behind them.** The *worked example* effect says novices learn more
+from studying solved problems than from solving them unaided. The
+*split-attention* effect says a reader forced to integrate two separate sources,
+such as a diagram and a distant legend, pays for the integration. The
+*redundancy* effect says that repeating the same information in a second form
+can hurt rather than help. Each maps onto a documentation habit: complete code
+samples, explanation placed next to the code it explains, and the restraint not
+to say everything twice.
+
+**The three-way split on this page is useful vocabulary, and the theory itself
+has revised it.** In the 2019 review of twenty years of the theory, Sweller and
+his coauthors stopped treating germane load as a separate quantity. They
+describe it instead as working memory directed at the intrinsic material rather
+than at extraneous processing. That revision supports the practical rule here:
+you cannot add germane load by adding material, only free capacity for it by
+removing extraneous cost.
+
+**The most important finding for documentation is the expertise reversal
+effect.** Guidance that helps a novice, such as worked examples and step-by-step
+explanation, can slow down an experienced reader, who has to process material
+they no longer need. No single page is low-load for every audience. That is why
+this guide separates [tutorials](tutorial-design.md) from reference, sequences
+material in [learning paths](learning-paths.md), and treats [learner task
+analysis](learner-task-analysis.md) as the step that decides who the page is
+for.
+
+**Cognitive load overlaps with several neighbors and differs from each.**
+Readability formulas measure word and sentence length across a text and say
+nothing about cross-references, split attention or unstated prerequisites.
+Usability practice reaches similar conclusions from observing interfaces:
+Nielsen Norman Group advises cutting clutter, reusing familiar patterns and
+offloading work from the user. Cognitive load theory explains why those rules
+work, which makes it easier to apply them to new formats such as interactive
+labs or [guided workflows](guided-workflows.md).
+
+**Its limits are real, and they shape how the measurements on this page should
+be used.** Load cannot be observed directly. Research instruments are mostly
+self-report ratings, secondary tasks or performance differences, and the counts
+used here are proxies one step further removed. Most of the experiments used
+students in well-structured domains, which resemble a quickstart more than a
+design discussion. The theory says which presentation should cost less; only
+[assessment](assessment.md) or behavior such as [time to first
+success](time-to-first-success.md) shows that it did.
+
+**For documentation work the value is a way to diagnose complaints.** "Too
+complicated" can mean the subject is hard, the presentation is costly, or the
+reader lacks a prerequisite. Each has a different fix: a smaller first subject,
+an edit, or a prerequisite line. A team that can name which one it is dealing
+with stops answering every complaint by adding explanation, which is the
+response that most reliably makes the load worse.
+
 ## How this applies to your role
 
 This matters because "a developer reaches a working result in fifteen minutes" is a claim
@@ -309,6 +381,68 @@ look organized.
 | Fewer links | The fix is marking their kind, not deleting them |
 | One page per idea | Fragmentation adds navigation load |
 
+## Building it for real
+
+The golden path measures one corpus once, with one audit script and one reader
+in mind. A real documentation set has several audiences, changes every week, has
+many authors, and is read by people who never report confusion. These are the
+questions a team that wants to manage load has to answer, with the answer this
+guide would give.
+
+**Audiences: how do you serve novices and experts from the same docs?** Separate
+the material by job, not by adding layers to one page. Give novices a path with
+one default at each decision and expected output after every command, and give
+experts reference pages they can scan. Expandable "more detail" sections on a
+tutorial look like a compromise and usually bring the expert content back into
+the novice's view. [Diataxis](diataxis.md) and [learning
+paths](learning-paths.md) are the structures that make the split stick.
+
+**Gates: should the per-page maximum fail a build?** Report it on every pull
+request and fail only above a high ceiling, set where no sentence could be
+justified. A tight gate produces short, choppy sentences that pass and still
+read badly, as the explaining section warns. Put the threshold in [prose
+linting](prose-linting.md) and leave the judgment to [docs
+review](docs-review.md).
+
+**Drift: how do you stop load creeping back as pages change?** Load grows by
+accretion: a warning here, a second option there, an aside for one support
+ticket. Track the per-page maximum, the choices before first success and the
+cross-reference census over time, and review any quickstart change against them.
+A rising trend on a page that has not changed its subject is the signal to edit.
+
+**Cross-references: what link policy keeps the decision off the reader?** Use a
+prerequisites line for links the reader must follow first and a related list for
+links they may ignore. Keep inline links for terms a reader can safely skip, and
+do not link the same page repeatedly within one section. Write the rule into the
+[style guide](style-guide.md), so authors do not decide it page by page.
+
+**Code and prose: how do you avoid split attention in samples?** Put the
+explanation immediately before or after the code it explains, never in a
+separate section. Show the expected output after each command, so the reader
+does not hold uncertainty forward. Keep samples runnable and tested through
+[code sample validation](code-sample-validation.md), because a sample that fails
+adds the heaviest load there is.
+
+**Names: how do you stop near-identical terms costing the reader?** Keep a
+single term per concept and check for variants in CI. Two names for one thing,
+or one name for two things, forces the reader to hold a mapping in working
+memory on every page. [Terminology drift](terminology-drift.md) covers the
+inventory and the check.
+
+**Translation and accessibility: does lower load help other audiences?** Yes,
+and it is a cheap way to make the case. Short sentences and consistent terms
+make [localization](localization.md) cheaper and more accurate. Readers with
+cognitive disabilities and readers in a second language benefit most from
+removing extraneous load, which is why [accessibility](accessibility.md)
+guidance and load guidance agree.
+
+**Evidence: how do you know an edit reduced load for real readers?** Measure
+behavior on the page you changed: completion, drop-off at each step and [time to
+first success](time-to-first-success.md), before and after. Readability scores
+and this page's counts find candidates; they do not prove an effect. Where the
+stakes justify it, run a small usability session and watch where readers pause,
+using [docs analytics](docs-analytics.md) to pick the page.
+
 ## Explaining it to your team
 
 **Lead with the three-way split, briefly.** "Intrinsic load is the subject,
@@ -380,6 +514,27 @@ improved comprehension for a real reader, which would need
 [assessment](assessment.md) and a population. The
 [demonstrated](../demonstrated.md) page records this as `partial` on exactly
 that split: the instrument is demonstrated, the effect is not.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Cognitive Architecture and Instructional
+  Design](https://link.springer.com/content/pdf/10.1023/A:1022193728205.pdf),
+  John Sweller, Jeroen J. G. van Merriënboer and Fred G. W. C. Paas, Educational
+  Psychology Review, 1998. The classic statement of the theory: the memory
+  architecture and the instructional effects derived from it. Read it for the
+  worked example, split-attention and redundancy effects.
+- [Cognitive Architecture and Instructional Design: 20 Years
+  Later](https://core.ac.uk/download/237588613.pdf), John Sweller, Jeroen J. G.
+  van Merriënboer and Fred Paas, Educational Psychology Review, 2019. The
+  authors' own review of two decades of development, including the expertise
+  reversal effect and the revised view of germane load.
+- [Minimize Cognitive Load to Maximize
+  Usability](https://www.nngroup.com/articles/minimize-cognitive-load/), Kathryn
+  Whitenton, Nielsen Norman Group, 2013. A short practitioner's version for
+  interfaces: cut clutter, use familiar patterns and offload work from the user.
+  Useful for explaining the idea to a product team.
 
 ## Related
 

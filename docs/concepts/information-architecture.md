@@ -26,6 +26,75 @@ Three decisions make up almost all of it. **What is a page?** **What is a page
 about, formally, in a way a machine can read?** **How does a reader get from
 not knowing to the right page?**
 
+## Overview
+
+A documentation set can be well written page by page and still fail its readers,
+because they cannot find the page they need, or find three that each answer part
+of the question. Information architecture is the work that prevents that. It
+decides what the units of content are, what each is called, and how a reader, or
+now a machine, gets from a question to the right unit.
+
+**The discipline grew up with the web.** As sites grew past what a single menu
+could hold, practitioners borrowed from library science and from interface
+design to organize them. The standard text is Rosenfeld, Morville and Arango's
+*Information Architecture*, now in its fourth edition. For most of that history
+the audience was a person clicking through a site, and the methods matched: card
+sorting, sitemaps, breadcrumbs, menus.
+
+**The three decisions this page names map onto that tradition.** *What is a
+page* is the [content model](content-model.md): page types, their boundaries and
+their required fields. *What is it about* is classification, done with a
+[taxonomy](taxonomy.md) of closed vocabularies. *How is it found* is navigation,
+search and filtering, built on [metadata](metadata.md) and the techniques in
+[findability](findability.md). Each decision constrains the next, so a weak
+content model produces taxonomies that cannot discriminate and menus that hide
+the problem.
+
+**Two kinds of structure have to be organized, and they are easy to confuse.**
+Hierarchy puts each page in one place, like a folder tree or a sidebar. Facets
+classify pages along independent axes such as audience, product and version.
+Hierarchy is natural for navigation and breaks down when a page belongs in
+several places. Facets handle that case and need disciplined vocabularies. Deep
+navigation trees are often a sign that faceting was needed.
+
+**The shift that makes this concept core is a second audience.** A retrieval
+system or an [AI assistant](ai-assistants.md) never sees your menu. It matches
+passages and carries along whatever context was attached to them. Structure that
+exists only as folders and navigation configuration is invisible to it, while
+structure recorded in fields and headings survives. The practical rule on this
+page follows: if a structural fact matters, it belongs in a field. That rule
+also connects information architecture to [agent-ready
+content](agent-ready-content.md) and [knowledge
+architecture](knowledge-architecture.md).
+
+**Documentation has a specific lineage inside the field.** Topic-based writing
+treats each page as a self-contained unit that a reader may land on from search,
+without passing through a table of contents. Mark Baker's *Every Page is Page
+One* argues this case for technical communication, and frameworks like
+[Diátaxis](diataxis.md) supply a small set of page types. Both are answers to
+the first decision, what a page is.
+
+**The research methods still matter, and they test different things.** Card
+sorting asks people to group content, which reveals the categories they expect.
+Tree testing gives people a text-only hierarchy and a task, and measures whether
+they find the right place. The first informs a new structure; the second checks
+an existing one before anyone builds it. Neither tells you whether a retrieval
+system can find a passage, which needs [retrieval
+evaluation](retrieval-evaluation.md).
+
+**The limits are mostly organizational.** Structure is cheap to design and
+expensive to change, because paths become URLs and categories become habits. A
+structure designed by one team rarely matches how readers or other teams think,
+which is why categories like "advanced" or "misc" appear. Information
+architecture cannot fix pages whose content is wrong. It can only make wrong
+pages easier to find.
+
+**For documentation teams, information architecture is where content work and
+retrieval work meet.** Good structure helps a reader browsing the sidebar, a
+search engine indexing the site, and an assistant filtering by audience and
+version, from the same few decisions. Poor structure makes each of those depend
+on the prose alone.
+
 ## How this applies to your role
 
 Information architecture now has two purposes at once: content modeling,
@@ -237,6 +306,62 @@ If it matters, it belongs in a field.
 | Search works better than the menu | The structure is in the prose, not in the model |
 | Everything tagged `api` | A vocabulary with no discrimination is not a vocabulary |
 
+## Building it for real
+
+The golden path restructures a small corpus once, with a clear owner and no
+readers depending on the old URLs. Real information architecture changes slowly,
+across teams and products, with search engines, bookmarks and retrieval indexes
+all pointing at the current structure. These are the questions to answer, with
+the answer this guide would give.
+
+**Ownership: who decides the structure?** One person or a small group owns the
+content model and the top-level structure, and changes to either go through
+review. Teams own the pages inside their area. Structure decided separately by
+each team produces a site that mirrors the org chart rather than the reader's
+tasks.
+
+**Evidence: how do you decide on a structure before building it?** Use open card
+sorting when the categories are unknown, then tree testing to check the proposed
+hierarchy against real tasks. Add [search log analysis](search-log-analysis.md)
+for the words readers actually use. Run a [retrieval
+evaluation](retrieval-evaluation.md) as well, because a structure that tests
+well with people can still give machines nothing to filter on.
+
+**Restructuring: how do you move pages without breaking things?** Redirect every
+old URL to its new home in the same change, keep a redirect map in the
+repository, and check it with [link checking](link-checking.md) in CI. Reindex
+moved pages for search and retrieval. Treat a large restructure as a [content
+migration](content-migration.md), with a plan and a rollback.
+
+**Growth: how do you stop the structure decaying as content is added?** Require
+every new page to declare a page type and its facet values, validated in
+[documentation CI](documentation-ci.md). Review the structure once a year
+against analytics and search logs. Categories that collect unrelated pages, or
+that nobody visits, are the signal to change.
+
+**Multiple products: one information architecture or several?** One shared
+content model and shared facets such as audience and page type, with a product
+facet on every page. Product-specific navigation can sit on top. Separate
+architectures per product make cross-product search and retrieval inconsistent,
+and readers who use two products notice.
+
+**Versions: where do versions fit?** As a facet on every page, not as a separate
+tree per release copied by hand. The site can still present a version switcher,
+but retrieval needs the version as a field so it can filter; see
+[versioning](versioning.md).
+
+**Measurement: how do you know the structure works?** Watch search exits,
+zero-result searches and pages reached mostly from external search rather than
+navigation, through [docs analytics](docs-analytics.md). For machine readers,
+track whether filtered retrieval returns the expected pages. A structure that
+readers bypass with search is telling you something.
+
+**Audiences: what about internal or partner content?** Keep audience and access
+as fields, enforced at publication and at retrieval, rather than as separate
+folders alone. Folder-based separation leaks the moment content is reused or
+indexed together, as [partner documentation](partner-documentation.md)
+describes.
+
 ## Explaining it to your team
 
 **How to explain it.** Do not define the term. Describe a
@@ -305,6 +430,30 @@ category, tier and Diátaxis type, a prerequisite graph with a cycle check, and
 every route generated from it rather than hand-maintained. The honest limit is
 the third decision. Whether a reader actually gets from not knowing to the
 right page is a question about readers, and there are none yet.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Information Architecture, 4th
+  Edition](https://www.oreilly.com/library/view/information-architecture-4th/9781491913529/),
+  Louis Rosenfeld, Peter Morville and Jorge Arango, O'Reilly Media, 2015. The
+  standard book-length introduction to the field. Read it for the vocabulary
+  practitioners share.
+- [Every Page is Page One: Topic-based Writing for Technical Communication and
+  the Web](https://xmlpress.net/publications/eppo/), Mark Baker, XML Press (year
+  not shown on the publisher's page). The case for self-contained topics in
+  documentation that readers reach through search rather than a table of
+  contents.
+- [Card Sorting: Uncover Users' Mental Models for Better Information
+  Architecture](https://www.nngroup.com/articles/card-sorting-definition/),
+  Samhita Tankala and Katie Sherwin, Nielsen Norman Group, February 2024. How to
+  run open, closed and hybrid sorts, with guidance on participant numbers and
+  limits.
+- [Tree Testing: Evaluate Menu Labels and
+  Categories](https://www.nngroup.com/articles/tree-testing/), Page Laubheimer,
+  Nielsen Norman Group, August 2023. How to check a proposed hierarchy with
+  tasks before building it, and what the method cannot tell you.
 
 ## Related
 

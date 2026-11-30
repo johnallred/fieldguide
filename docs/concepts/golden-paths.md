@@ -27,6 +27,75 @@ The word that does the work in "a golden path" is *a*. A golden path is
 singular. The moment there are two, neither is golden, because you can no
 longer say "this is the route we test and support".
 
+## Overview
+
+Every product that can be installed, configured and run in more than one way
+creates the same problem for its documentation: a new developer has to choose
+before they know enough to choose well. Each choice is a place to get stuck, and
+each combination of choices is a route the documentation team has probably never
+walked. A golden path removes the choices from the first experience. It picks
+one route, writes it down in full, tests it, and sends everyone who needs
+something else to another page.
+
+**The term comes from platform engineering, not technical writing.** Spotify
+described its golden paths in 2020 as the opinionated, supported way to build
+something such as a backend service or a data pipeline, with a step-by-step
+tutorial for each. The problem they were solving was fragmentation: autonomous
+teams had built many tools, and engineers learned which to use by asking
+colleagues. The CNCF's platforms white paper later treated a golden path as a
+bundle of a reusable workflow, a starter project template and documentation.
+Both definitions put the documentation inside the path rather than beside it.
+
+**For a documentation team, a golden path is a decision before it is a page.**
+Somebody has to say which package manager, which operating system, which
+deployment model and which credentials the default route uses, and has to accept
+that some readers will not be in that default. The [quickstart](quickstarts.md)
+is the page that implements the decision, [templates and
+scaffolding](templates-scaffolding.md) can make the first steps a single
+command, and [reproducible environments](reproducible-environments.md) define
+the clean starting state the path assumes. Without the decision, all three drift
+toward covering every case.
+
+**The case for one route is testability.** A [cold-start
+test](coldstart-testing.md) runs the documented commands in order on a fresh
+machine, so it exercises exactly one route through the page. A page with
+branches multiplies its routes, and every route beyond the first is published
+but unverified. That is the argument the golden path section below turns into a
+number. It also explains why Spotify's rule for a tutorial that felt too long
+was to simplify the underlying path, not to cut steps from the tutorial: the
+page and the route have to stay identical.
+
+**A golden path is not a tutorial, though they are easily confused.** Diátaxis
+asks tutorials to leave out alternatives and to work for every reader every
+time, which sounds like the same discipline. The difference is the goal. A
+[tutorial](tutorial-design.md) may take a longer road because the detour teaches
+something; a golden path takes the shortest road to a working result and teaches
+only what the reader needs to get there. A [sample
+walkthrough](sample-walkthroughs.md) is different again, because it explains
+code that already exists instead of building toward it.
+
+**The alternatives to a golden path are the matrix and the choose-your-own
+page.** A matrix documents every supported combination in parallel, which is
+honest about what is supported and exhausting to read and to test. A
+choose-your-own page asks the reader to pick at each step, which feels inclusive
+and produces the multiplied routes described above. Both are right for reference
+material, where readers arrive knowing their configuration. Neither works for a
+first experience, where the reader does not yet know which answer applies to
+them.
+
+**The limits are real and worth naming.** The default route serves the largest
+group, so a minority always starts one click away from their case. The route
+ages as the product changes, and an unmaintained golden path is worse than none
+because it carries the authority of being the recommended way. Spotify's own
+account notes that ownership spread across many teams created coordination gaps.
+The [time to first success](time-to-first-success.md) measure only tells you
+whether the path is working if someone is watching it.
+
+The reason the idea matters to documentation work is that it moves a common
+argument out of taste. "This page is too accommodating" becomes a count of
+routes and a count of tested routes, and the team can decide what to do about
+the difference.
+
 ## How this applies to your role
 
 A golden path takes a developer from a clean environment to a working result,
@@ -242,6 +311,75 @@ Golden path and tutorial get conflated most. A tutorial may deliberately take a
 longer route because the detour teaches something. A golden path takes the
 shortest route to working and teaches nothing it does not have to.
 
+## Building it for real
+
+The golden path counts routes on two small pages and stops there. A real golden
+path belongs to a product with releases, several supported platforms, more than
+one team and readers who will not all be in the default case. These are the
+questions a team owning one has to answer, with the answer this guide would
+give.
+
+**Choosing the default: who decides which route is golden?** The team that owns
+the product's first experience decides, with the documentation lead holding the
+pen, and writes the decision down with its reasons. Use the criteria in the
+reference table, and when popularity and testability conflict, pick the route
+you can test in [CI](documentation-ci.md). Revisit the choice when usage data
+shows the default population has moved, not when one loud reader asks.
+
+**Ownership: who keeps the path working?** Name one owning team for the whole
+route, even when the steps cross several products. Spotify's account of its own
+golden paths reports that spreading ownership across many teams left
+coordination gaps. The owner gets the alert when the [cold-start
+test](coldstart-testing.md) fails and is expected to fix the path, or the
+product, before the next release.
+
+**Product changes: how does the path stay in step with the product?** Run the
+cold-start test on every product release candidate as well as nightly, so a
+change that breaks the path blocks the release instead of reaching readers
+first. When a tool in the path is replaced, change the path and its page in the
+same change. If the page is getting long, simplify the route itself; cutting
+steps from the page only hides them.
+
+**Versions: does each release get its own golden path?** Yes for supported major
+versions, no for every minor release. Keep one path per supported major version,
+each with its own cold-start test, and let the [versioning](versioning.md)
+scheme decide which one a reader lands on. Retire a path when its version leaves
+support, using the [content retirement](content-retirement.md) process.
+
+**Alternatives: how many secondary paths do you support?** Only as many as you
+are willing to test. Each alternative that earns its own page also earns its own
+cold-start test; an alternative you will not test belongs in a how-to with a
+clear statement of what has and has not been verified. Use support tickets and
+[search logs](search-log-analysis.md) to decide which alternatives deserve a
+tested page.
+
+**Audiences: what about partners, regulated customers and air-gapped sites?**
+Treat each as a different starting state, not a branch inside the main path.
+Give each audience with a genuinely different environment its own short path and
+test, and link to it from the one sentence at the bottom of the default path.
+[Partner documentation](partner-documentation.md) covers the case where those
+paths must not be visible to everyone.
+
+**Credentials and security: how do you test a path that needs an account?** Use
+a dedicated test account with the least privilege the path needs, stored as a CI
+secret and rotated on a schedule. Never put a real token in the page; show how
+to read it from the reader's own configuration. If the path cannot run without
+production credentials, that is a design problem to raise with the product team,
+because every reader will hit the same friction.
+
+**Monitoring: how do you know the path is still golden for readers?** A passing
+test proves the route works on your machine image, not that readers succeed.
+Track [time to first success](time-to-first-success.md) and drop-off between
+steps, and review the [developer feedback](developer-feedback-loops.md) attached
+to the page. A rising time with a passing test usually means an environment
+difference you have not modeled.
+
+**Platform teams: what if engineering already runs golden paths?** Join them
+rather than writing a parallel one. In platform engineering a golden path
+already bundles a workflow, a template and documentation, so the documentation
+team's job is to make the documentation part tested, findable and honest about
+its limits.
+
 ## Explaining it to your team
 
 **Lead with the number.** "A golden path is one route from a clean environment
@@ -289,6 +427,33 @@ tutorial literally and asserts the exact output string the tutorial promises.
 Measured at one route across nine sections. The combination is the evidence:
 not that the page is short, but that the one route it offers is the one the
 nightly build walks.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [How We Use Golden Paths to Solve Fragmentation in Our Software
+  Ecosystem](https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem/),
+  Gary Niemen, Spotify Engineering, 2020. The account that popularized the term,
+  including why the tutorial must match the path and what went wrong with
+  ownership.
+
+- [CNCF Platforms White
+  Paper](https://tag-app-delivery.cncf.io/whitepapers/platforms/), CNCF TAG App
+  Delivery, version 1.0 (no publication date on the page). Places golden paths
+  inside platform engineering as a workflow, a template and documentation
+  delivered together.
+
+- [Tutorials](https://diataxis.fr/tutorials/), Daniele Procida, Diátaxis (no
+  date on the page). The case for omitting alternatives and for a lesson that
+  works every time, which is the nearest documentation-theory relative of a
+  golden path.
+
+- [Backstage Software
+  Templates](https://backstage.io/docs/features/software-templates/), Backstage
+  Project Authors, current documentation (no date on the page). How a widely
+  used developer portal turns a golden path's first steps into a template that
+  creates a new project.
 
 ## Related
 

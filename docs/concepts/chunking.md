@@ -27,6 +27,66 @@ It is also what a [citation](grounding.md) can point at, so a chunk that mixes t
 The entire difficulty is that **splitting destroys context**, and the context it
 destroys is usually the thing that made the text findable.
 
+## Overview
+
+Retrieval systems do not search pages; they search pieces. An embedding model
+has a limited input length, a context window has a budget, and a single vector
+for a whole page averages its topics into something that matches none of them
+well. So every [RAG](rag.md) pipeline splits its corpus before indexing, and
+that split decides what can be found, what can be cited and what a model sees in
+one answer. Chunking is the name for that decision.
+
+**The problem is older than language models.** Information retrieval has long
+worked with passages rather than whole documents, because a long document that
+mentions a term once is a poor match for a question about it. What changed with
+[embeddings](embeddings.md) is that the passage became the unit of meaning as
+well as the unit of matching. A chunk is embedded alone, ranked alone and pasted
+into a prompt alone, so anything it needs in order to make sense has to travel
+inside it or beside it as [metadata](metadata.md).
+
+**The approaches differ in what they treat as a boundary.** Fixed-size windows
+count characters or tokens and ignore structure; they are easy and they cut
+tables, code blocks and sentences in half. Recursive splitters try paragraphs,
+then sentences, then words, so they respect prose but not headings.
+Structure-aware splitters follow the document's own markup, so a Markdown or
+HTML section becomes a chunk with its heading trail attached. Semantic splitters
+place boundaries where the meaning shifts, at the cost of an embedding call per
+sentence and results that are hard to reproduce. At the fine end, research on
+propositions argues for indexing single factual statements rather than passages.
+
+**A second family adds context instead of moving boundaries.** Anthropic's
+contextual retrieval has a model write a short note situating each chunk within
+its document and prepends it before indexing. Late chunking runs a long-context
+embedding model over the whole document first and splits only afterward, so each
+chunk's vector already reflects its surroundings. Both accept that a boundary
+will lose something and try to put it back. A heading trail is the cheap,
+deterministic version of the same idea.
+
+**The alternative to careful chunking is usually less chunking.** If the corpus
+is small, putting whole pages or the whole site into a long context window
+avoids the problem, and costs more per query and degrades as the corpus grows.
+One chunk per page is a middle position that works for short, single-topic
+pages. For a documentation set of any size, splitting on structure with a size
+cap is the practical default, and the reference section below explains why.
+
+**The limits come from the content, not the code.** A structure-aware chunker is
+only as good as the structure it is given: a page that is one heading over two
+thousand words of prose produces one oversized chunk. No published chunk size is
+right for every corpus, and an evaluation from Chroma found that some popular
+default settings performed relatively poorly on its benchmark. The only reliable
+way to choose is to score candidates against your own questions with [retrieval
+evaluation](retrieval-evaluation.md).
+
+**For documentation teams, chunking is the point where writing decisions become
+retrieval behavior.** A heading that names its subject, a section that answers
+one question, a table that keeps its header row near its data: these are choices
+a writer makes, and they decide whether the chunker produces findable units.
+That is why this guide treats chunking alongside [content
+models](content-model.md) and [information
+architecture](information-architecture.md) rather than as a parameter an
+engineer tunes once. The engineer owns the splitter; the writers own what it has
+to work with.
+
 ## How this applies to your role
 
 Structuring and packaging content for RAG comes down to this. It is the
@@ -420,6 +480,59 @@ section changes only for the section you edited.
 On a corpus of a few hundred pages that is the difference between re-embedding
 everything on each commit and re-embedding three chunks.
 
+## Building it for real
+
+The golden path chunks a handful of pages once and compares two strategies by
+eye. A production chunker runs on every publish over thousands of pages written
+by different people, some of them generated, some of them in formats Markdown
+never anticipated. These are the questions that decide whether it holds up, with
+the answer this guide would give.
+
+**Choosing the cap: how big should a chunk be allowed to get?** Pick the cap by
+measurement, not by convention. Score two or three caps against a reader-phrased
+question set and keep the one with the best recall at the number of chunks you
+actually pass to the model. Then hold it fixed; changing the cap later means
+re-embedding everything, so treat it as a schema decision.
+
+**Content that changes: what gets re-chunked on an edit?** Only the document
+that changed. Chunk per source file, give each chunk a stable id from its
+heading trail and ordinal, and replace a document's chunks as a set so no
+orphans survive. Store a content hash per chunk so an unchanged section is not
+re-embedded; [RAG pipelines](rag.md) covers the update path end to end.
+
+**Mixed formats: what about tables, code and reference pages?** Keep tables and
+code blocks whole, splitting an oversized table by rows with the header repeated
+on each piece. Generated API reference is better chunked per operation or per
+symbol than by headings, using the source spec rather than the rendered page;
+see [API reference generation](api-reference-generation.md). Never let a fence
+or a table end mid-chunk.
+
+**Testing: how do you know the chunker is still correct?** Keep a small set of
+fixture pages with known expected chunks, including the fence bug, a giant
+table, a page with no headings and a deeply nested section, and run them in
+[documentation CI](documentation-ci.md). Add a corpus-level check that reports
+chunk count and size distribution per run, and fail on sudden jumps.
+
+**Ownership: who decides how a page is split?** The platform team owns the
+chunker; writers own the structure it reads. Publish the rule in the [style
+guide](style-guide.md) in writer terms: one question per section, a heading that
+names it, a size beyond which a section should be split. Report oversized and
+headingless pages back to their owners rather than silently working around them.
+
+**Context beyond the heading: is it worth adding generated context to each
+chunk?** Only after the cheap context is in place. Heading trail, page title,
+summary and page type cost nothing and are deterministic. Model-written context
+per chunk, as in contextual retrieval, costs a model call per chunk on every
+re-index; add it if your evaluation shows the remaining failures are chunks that
+lack context, and cache it by content hash.
+
+**Audiences and versions: does the chunker care?** Yes, because it is where
+metadata gets attached. Copy audience, product version and access rule from the
+page onto every chunk at split time, so retrieval can filter before ranking. A
+chunk without that metadata will eventually be shown to the wrong reader;
+[partner documentation](partner-documentation.md) and
+[versioning](versioning.md) describe the fields.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the thing the window destroys
@@ -481,6 +594,36 @@ makes it an argument rather than an opinion.
 fence-bug test, and a scored comparison on reader-phrased queries. When a
 chunking change is decided by that score rather than by consensus, it is
 working.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Evaluating Chunking Strategies for
+  Retrieval](https://www.trychroma.com/research/evaluating-chunking), Brandon
+  Smith and Anton Troynikov, Chroma, 2024. A token-level evaluation of common
+  chunkers and settings, showing that the choice matters and that popular
+  defaults are not always good ones. Read it for the method as much as the
+  results.
+- [Introducing Contextual
+  Retrieval](https://www.anthropic.com/news/contextual-retrieval), Anthropic,
+  September 2024. Prepending a short model-written context to each chunk, with
+  measured reductions in retrieval failures. The clearest argument that a chunk
+  needs its surroundings.
+- [Dense X Retrieval: What Retrieval Granularity Should We
+  Use?](https://arxiv.org/abs/2312.06648), Tong Chen et al., 2023, revised 2024.
+  The case for indexing single factual propositions instead of passages. Useful
+  as the far end of the granularity spectrum, even if you never go there.
+- [Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding
+  Models](https://arxiv.org/abs/2409.04701), Michael Günther et al., 2024,
+  revised 2025. Embedding the whole document before splitting, so each chunk's
+  vector carries its context. A different answer to the same problem heading
+  trails solve.
+- [Split
+  markdown](https://docs.langchain.com/oss/python/integrations/splitters/markdown_header_metadata_splitter),
+  LangChain documentation. A working header-based splitter that records the
+  headings above each chunk as metadata. Read it next to the golden path to see
+  the same idea in a library.
 
 ## Related
 

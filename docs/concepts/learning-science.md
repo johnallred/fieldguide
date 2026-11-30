@@ -27,6 +27,74 @@ It is the theory under [instructional design](instructional-design.md). That
 page turns learning into structural commitments a script can check; this page
 is where those commitments come from, and what to do when two of them disagree.
 
+## Overview
+
+Every tutorial makes assumptions about how people learn: that explanation should
+come before practice, that a summary helps, that a reader who feels confident
+has understood. Some of those assumptions are wrong, and the evidence against
+them is decades old. Learning science is the body of research in cognitive and
+educational psychology that tests such assumptions. For documentation work it
+reduces to a few results that change how a page is built, and to a habit of
+asking which claim a design decision rests on.
+
+**The useful results come from two traditions.** One is instructional theory,
+which asks what good teaching contains. M. David Merrill's first principles
+distilled many such theories into a sequence: a real task, activation of prior
+knowledge, demonstration, application and integration. John Biggs's constructive
+alignment adds that outcomes come first and that teaching and assessment must
+both serve them. The other tradition is experimental psychology, which tests
+specific techniques under controlled conditions. That is where worked examples,
+fading, expertise reversal and the testing effect come from.
+
+**The experimental results mostly concern what happens in working memory and
+what survives in long-term memory.** Worked examples help novices because they
+do not have to search for a solution while also building a model of the problem;
+[cognitive load](cognitive-load.md) covers the mechanism. Fading from a complete
+example to an independent problem carries the reader across that gap gradually.
+Retrieval works the other way: a reader who has to recall an answer remembers
+more later than one who rereads, even though rereading feels more effective at
+the time.
+
+**Broad reviews sort study techniques by how well they hold up.** A 2013
+monograph by Dunlosky, Rawson, Marsh, Nathan and Willingham assessed ten common
+study techniques. Practice testing and distributed practice came out as high
+utility; rereading and underlining came out as low. Developers do not usually
+study documentation as students study textbooks, but the pattern still applies.
+A page that ends with a summary to reread is using a weak technique; one that
+ends with a question answered from memory is using a strong one.
+
+**The result most specific to developer audiences is the expertise reversal
+effect.** Sweller, Ayres, Kalyuga and Chandler reviewed studies showing that
+techniques which reduce load for novices can lose their benefit, or harm
+learning, for more experienced learners. A developer audience spans both. A
+tutorial that walks an experienced reader through every worked step costs them
+time and attention. This is the research case for giving experienced readers a
+route past the scaffolding, and for separating [tutorials](tutorial-design.md)
+from reference.
+
+**The main alternative is craft judgment, and it fails in a predictable way.**
+Writers and reviewers judge a page by how it reads, and readers report how it
+felt. The testing effect shows why both can mislead: the techniques that make
+material feel easy, such as rereading and complete explanation, are not the ones
+that make it stick. Page feedback measures reaction, the first of Kirkpatrick's
+four levels, and that level is the least reliable guide to learning.
+
+**The limits matter as much as the results.** Most studies used students in
+classrooms, working on material chosen by researchers, for short periods.
+Developers learn a tool at work, with a task of their own and limited time. Near
+transfer, applying a skill to a similar problem, is better supported than far
+transfer to a different one. And satisfying every principle is a design check,
+not evidence that anyone learned. That evidence comes from
+[assessment](assessment.md) and reader behavior.
+
+**For documentation work, the value is turning a matter of taste into a
+checkable claim.** "This reads fine to me" and "this does not work for learners"
+are both opinions. "The third objective is never demonstrated, practiced or
+checked" is a finding with research behind it, and an engineer can act on it.
+[Instructional design](instructional-design.md) turns these results into
+structural commitments, and [learner task analysis](learner-task-analysis.md)
+decides which tasks they are applied to.
+
 ## How this applies to your role
 
 This matters because every tutorial you review is a set of claims about how people learn,
@@ -281,6 +349,63 @@ Opened and checked on 2026-11-23:
 - Mayer, R. E. *Multimedia Learning* (3rd ed.). Cambridge University Press. [Contents](https://assets.cambridge.org/97811071/87504/toc/9781107187504_toc.pdf).
 - Kirkpatrick four-level evaluation model, in *Encyclopedia of Evaluation* (SAGE). [Entry](https://sk.sagepub.com/ency/edvol/embed/evaluation/chpt/kirkpatrick-fourlevel-evaluation-model).
 
+## Building it for real
+
+The golden path audits one short tutorial against three principles, in a drill
+where the structure is marked up for the script. Real content has no such
+markup, many authors and many audiences, and it rarely gets a direct measure of
+learning. These are the questions a team has to answer when applying the
+research for real, with the answer this guide would give.
+
+**Adoption: how do you get authors to use the research without training them in
+it?** Put the results into templates and review checklists, not reading lists. A
+tutorial template with sections for the task, a worked example, a completion
+exercise and a closing check does most of the work. [Templates and
+scaffolding](templates-scaffolding.md) and the [style guide](style-guide.md) are
+where the research lives day to day.
+
+**Automation: which principles can a script check?** Structure, and little else.
+A script can confirm that objectives are stated, that each has an exercise and a
+check, and that an exercise exists before the end. It cannot judge whether the
+worked example is a good one. Use automated checks to find candidates for [docs
+review](docs-review.md), never as proof of quality.
+
+**Experienced readers: how do you avoid slowing them down?** Give every tutorial
+a stated entry state and a visible way past the scaffolding, such as a link to
+the reference or a "complete sample" at the top. Do not add more explanation to
+satisfy novices on pages experts use. When the audiences diverge sharply, write
+separate paths through [learning paths](learning-paths.md).
+
+**Retrieval: how do you add practice testing to documentation?** End tutorials
+with a short task or question that the reader answers before seeing the answer,
+and keep it in the page rather than a separate quiz. In labs and courses, put
+checks between sections as well as at the end. Keep them low-stakes;
+[assessment](assessment.md) covers the design.
+
+**Spacing: can documentation use distributed practice?** Only where you control
+the schedule, as in courses, onboarding programs and [workshops](workshops.md).
+There, revisit the core task in later sessions instead of covering it once. In
+self-serve docs, the closest substitute is a path that returns to a concept in a
+new context, not a repeated page.
+
+**Evidence: how do you know a redesign improved learning?** Compare behavior
+before and after on the same task: completion, [time to first
+success](time-to-first-success.md) and repeat support questions. Treat page
+ratings as a measure of reaction only. Where the content is a course, run a
+short delayed check, because immediate tests favor the same rereading the
+research warns about.
+
+**Disagreement: what if a principle conflicts with a stakeholder's request?**
+Name the principle and the result behind it, and propose a measurement that
+would settle the question. "Put all the concepts first" against "demonstrate
+before asking" is resolvable with a small usability test. A principle earns its
+place by predicting reader behavior, so offer to check the prediction.
+
+**Currency: how do you keep up with the research?** Rely on reviews and
+handbooks rather than single studies, and update the team's checklist only when
+a review changes its advice. Single headline results often fail to replicate or
+apply only to narrow conditions. The sources below are stable starting points.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with a finding, not a framework. "Novices learn
@@ -331,6 +456,34 @@ here shows a redesigned tutorial teaches better, and the
 [demonstrated](../demonstrated.md) page records the concept as partial on that
 basis. In your own corpus, the sign is a delayed retrieval check that more
 readers pass after a redesign than before.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Improving Students' Learning With Effective Learning Techniques: Promising
+  Directions From Cognitive and Educational
+  Psychology](https://www.psychologicalscience.org/publications/journals/pspi/learning-techniques.html),
+  Dunlosky, Rawson, Marsh, Nathan and Willingham, Psychological Science in the
+  Public Interest, 2013. A review of ten study techniques rated by how well the
+  evidence supports them. The best single overview of what helps retention.
+- [Test-enhanced learning: taking memory tests improves long-term
+  retention](https://pubmed.ncbi.nlm.nih.gov/16507066/), Psychological Science, 2006.
+  The experiment showing that recall beats rereading on delayed tests
+  while rereading feels better. The case for ending a page with a question.
+- [The expertise reversal effect](https://ro.uow.edu.au/edupapers/136), J.
+  Sweller, P. L. Ayres, S. Kalyuga and P. A. Chandler, Educational Psychologist, 2003.
+  The review behind the warning that novice techniques can hurt
+  experienced readers. Read it before redesigning content for a mixed audience.
+- [First principles of
+  instruction](https://link.springer.com/content/pdf/10.1007/bf02505024.pdf), M.
+  David Merrill, Educational Technology Research and Development, 2002. The
+  synthesis of instructional theories this page's audit is built on: task,
+  activation, demonstration, application and integration.
+- [Constructive alignment in university
+  teaching](https://www.tru.ca/__shared/assets/herdsa33493.pdf), John Biggs,
+  HERDSA Review of Higher Education, volume 1. A short account by its originator
+  of designing outcomes, teaching and assessment so they serve one another.
 
 ## Related
 

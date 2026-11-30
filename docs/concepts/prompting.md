@@ -24,6 +24,71 @@ usually part of a script rather than a conversation, which changes what good
 looks like: it has to work on the four hundredth input as well as the first.
 When the prompt includes retrieved text, it is the generation stage of a [RAG pipeline](rag.md).
 
+## Overview
+
+A language model will attempt almost any content task described to it in plain
+words: classify these pages, rewrite this section, find deprecated calls. The
+description is the prompt, and for documentation work it does the job a
+specification does for a contractor. A vague brief gets plausible work that
+cannot be checked; a precise one gets work that can be accepted or rejected by
+rule.
+
+**Prompting became a discipline when models started learning from the prompt
+itself.** The GPT-3 paper in 2020 showed that a large model could take on a new
+task from a description and a few examples, with no retraining. That made the
+prompt the main way to program a model, and a vocabulary grew around it quickly.
+A 2024 survey of the field catalogued 58 distinct prompting techniques. Most of
+them are variations on a few ideas: say what you want precisely, show examples,
+give the model room to reason, and structure the output.
+
+**For content work, the useful ideas are the ones that make a batch reliable.**
+Documentation prompts rarely produce one output for one reader. They run over
+hundreds of pages, a person reviews a sample, and the rest is accepted. That
+shifts the goal from the best single answer to consistent, parseable, checkable
+answers. This page's five clauses follow from it: a closed set of categories, a
+required quote from the source, an explicit null answer, a strict output format,
+and a list of things not to do. Each closes a failure that only shows up at
+volume.
+
+**Examples are usually worth more than adjectives.** Adding one worked example,
+including an example where the correct answer is "nothing found", tends to
+change behavior more than rewording an instruction or adding emphasis. Examples
+also fix the output format by demonstration. The risk is that a model copies an
+example too closely, so examples should vary in the ways real inputs vary.
+
+**A prompt is only as good as the measurement behind it.** Anthropic's own
+prompt engineering guide puts success criteria and a way to test against them
+before the first draft. Without a labeled set, prompt changes are judged by
+reading a few outputs, which rewards whatever looked good last. With one, every
+change gets a precision and recall number, and the run-to-run variance tells you
+how large a difference must be before it counts. That is [output
+evaluation](output-evaluation.md), and it is the other half of this skill.
+
+**Prompting sits among cheaper and more expensive alternatives.** Deterministic
+code is right every time for anything with a rule, such as a default value read
+from source or a parameter table from a
+[generator](api-reference-generation.md). A validator that checks the model's
+output, such as confirming a quoted line exists on the page, turns a
+probabilistic step into a checked one. Fine-tuning can teach a format or style
+that prompting cannot hold, at the cost of training data and retraining whenever
+things change. For most documentation tasks the right order is code first,
+prompt plus validator second, fine-tuning rarely.
+
+**The limits are real and mostly operational.** Output varies between runs and
+changes when the model is updated, so batch prompts need pinned versions, logged
+prompt versions and periodic resampling. A model has no access to the
+implementation, so it cannot confirm a page is accurate. And a closed category
+set or a quote-or-drop rule will silently miss what falls outside it, which is
+why a prompt that never changes is usually missing things.
+
+**For documentation people, this is familiar work.** Defining terms, stating
+acceptance criteria, saying what is out of scope and requiring evidence are the
+habits of good specifications and good [style guides](style-guide.md). The same
+skill writes the tool descriptions an [MCP server](mcp.md) exposes and the
+instructions in a [context kit](agent-skills.md). It also decides which tasks a
+model should not be given at all, the question [judging where AI can be
+trusted](ai-trust-judgment.md) answers.
+
 ## How this applies to your role
 
 It is the first of three parts of applying LLMs to content work: prompting,
@@ -341,6 +406,71 @@ procedure behind that table.
 | Log the prompt version with every output | You will need to know which prompt produced a finding |
 | Sample and review after you start trusting it | Quality drifts, and nothing tells you |
 
+## Building it for real
+
+The golden path writes one prompt for one task and breaks it against a mock,
+with a person watching every output. In real use, prompts run in scripts and
+pipelines over thousands of pages, change hands between people, outlive the
+model they were written for, and feed results into the docs. These are the
+questions that come up when prompts become part of how a team works, with the
+answer this guide would give.
+
+**Storage: where do prompts live?** In the repository, next to the script that
+runs them, reviewed in pull requests like any other code. Give each prompt a
+version identifier and log it with every output it produces. A prompt pasted
+into a notebook or a chat history cannot be reviewed, reproduced or rolled back.
+
+**Evaluation: what must exist before a prompt goes into a batch?** A labeled set
+of at least twenty inputs with known answers, including inputs where the right
+answer is empty, and a script that scores precision and recall. Run it on every
+prompt change and every model change, in [documentation CI](documentation-ci.md)
+if the prompt runs regularly. Record the run-to-run variance once, and ignore
+differences smaller than it.
+
+**Model changes: what happens when the model is updated or retired?** Pin the
+model version in the script and treat an upgrade as a change that must pass the
+labeled set. Expect the best prompt for one model to be different for the next,
+and keep the old results so you can compare. A hosted model that is retired on a
+vendor's schedule is a reason to keep the labeled set current, not to stop
+measuring.
+
+**Validation: what checks the output mechanically?** Everything that can be.
+Parse the output against a schema and reject what does not parse. Check that
+every quoted source line actually appears in the source. Check that every
+category is in the closed set. Drop or flag failures before a person sees them.
+The validator is cheaper than the model and does not drift.
+
+**Review: how much output does a person read?** All of it until the labeled set
+and a first real batch agree, then a random sample of every batch, weighted
+toward outputs that will change published content. Track how often reviewers
+overturn a result. A rising overturn rate means the inputs, the model or the
+task has moved, and the prompt needs revisiting.
+
+**Untrusted input: what if the page being processed contains instructions?**
+Assume some will, especially in user-contributed content or text copied from
+elsewhere. Put the source text in a clearly delimited block, tell the model to
+treat it as data, keep the script's output limited to a structured result, and
+never let a content-processing prompt take actions such as editing files or
+sending messages. See [hallucination and
+guardrails](hallucination-guardrails.md).
+
+**Reuse: should teams share prompts?** Share the patterns and the validators;
+copy prompts only with their labeled sets. A prompt tuned on one corpus encodes
+that corpus's categories and quirks. A shared library of clauses (the null
+answer, quote-or-drop, closed vocabularies from your [taxonomy](taxonomy.md))
+travels well; a shared prompt without its tests does not.
+
+**Cost: what controls the bill on a large batch?** The number of input tokens,
+which is mostly the source text. Send only the section the task needs, use a
+smaller model to propose and a validator to filter, and cache results keyed by
+content hash so unchanged pages are not processed again. Measure cost per
+accepted finding, not per call.
+
+**Ownership: who maintains a prompt?** Whoever owns the content task it serves,
+with the labeled set as part of the deliverable. Name an owner in the file. A
+prompt nobody owns keeps running after the [content model](content-model.md) or
+style rules it encoded have changed.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the null answer, because it is
@@ -452,6 +582,24 @@ fine for regression testing and useless for comparison. A validator that passes
 every output means it is too lenient to rank anything. And if the best variant
 changes every time you re-run the comparison, the spread is smaller than the
 noise and the honest answer is that the variants are equivalent.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165),
+  Brown et al., 2020. The GPT-3 paper, which showed models taking on new tasks
+  from instructions and a few examples in the prompt. Read the introduction for
+  why the prompt became the main interface.
+- [The Prompt Report: A Systematic Survey of Prompt Engineering
+  Techniques](https://arxiv.org/abs/2406.06608), Schulhoff et al., 2024, revised 2025.
+  A taxonomy of prompting techniques and a shared vocabulary for them. Use
+  it as a reference when someone names a technique you do not know.
+- [Prompt engineering
+  overview](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview),
+  Anthropic, Claude Platform Docs. A vendor guide that starts with success
+  criteria and tests before any prompt writing, then links to detailed technique
+  guides. A good model of the order this page recommends.
 
 ## Related
 

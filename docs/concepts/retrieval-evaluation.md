@@ -28,6 +28,61 @@ A useful breakdown of the scores is by [Diátaxis](diataxis.md) type, because re
 It is the only check in a documentation pipeline that asks whether the corpus
 is **useful** rather than whether it is **correct**.
 
+## Overview
+
+Every change to a retrieval system is a bet: a new chunker, a bigger embedding
+model, a reranker, a rewritten page. Without measurement the outcome is judged
+by trying a few questions and forming an impression, and impressions favor
+whoever made the change. Retrieval evaluation replaces the impression with a
+number. It pairs real questions with the pages that should answer them, runs the
+retriever, and scores how often and how high the right page comes back.
+
+**The method is older than any language model.** Information retrieval research
+has evaluated systems this way for decades, using a test collection: a fixed set
+of documents, a set of queries, and judgments of which documents are relevant to
+each. The Text REtrieval Conference, run by NIST since 1992, made that practice
+shared and repeatable, publishing collections and evaluation software for
+researchers to reuse. The standard textbook treatment is the evaluation chapter
+of Manning, Raghavan and Schütze's *Introduction to Information Retrieval*. A
+documentation golden set is a small, local test collection built on the same
+idea.
+
+**A working evaluation has four parts.** The questions, phrased the way readers
+phrase them and drawn from real traffic as soon as possible. The expected
+answers, recorded as source pages that are validated against the corpus so a
+rename fails loudly. The metrics, chosen for the failures you care about: hit@k
+for whether the right page appears, mean reciprocal rank for how high, and
+routing accuracy for whether it is the right kind of page. And a baseline,
+usually plain keyword search, so that a complex pipeline has to beat something
+simple before it earns its cost.
+
+**There are three other ways teams try to measure retrieval, and each answers a
+different question.** Public benchmarks such as BEIR compare models across many
+datasets; BEIR's authors found BM25 remained a robust baseline across its
+eighteen datasets. That is useful context, and it says nothing about your
+corpus. Model-judged frameworks such as Ragas and ARES score relevance and
+faithfulness without hand-labeled answers, which scales well and adds a judge
+whose errors need checking. Online signals, such as clicks, refusals and support
+tickets, reflect real use and arrive too late and too noisily to gate a change.
+A small labeled golden set is the one that can sit in CI and block a regression.
+
+**The limits are about size and incentives.** A set of twenty questions can show
+that a page became unreachable, and it cannot separate two retrievers a few
+points apart. Hand-written questions measure what the author imagined readers
+would ask, which is not what readers ask. And any visible number becomes a
+target: tune against the same questions long enough and the score rises while
+readers see no difference. The defenses are honest resolution, fresh questions
+from logs, and never sweeping parameters against the set that judges them.
+
+**For documentation teams, evaluation is where retrieval work turns back into
+writing work.** A failed case is a reader's question the corpus could not answer
+well, stated in the reader's words. Sorting failures by cause shows how many are
+[chunking](chunking.md) or ranking problems and how many are missing, misnamed
+or misclassified pages. That makes the golden set a planning tool for [docs
+prioritization](docs-prioritization.md) as much as a test for [RAG](rag.md), and
+the honest basis for any claim that an assistant or a [content
+model](content-model.md) change made things better.
+
 ## How this applies to your role
 
 Evaluation sets for answer accuracy sit beside the other AI-ready outputs:
@@ -512,6 +567,61 @@ do with real logs is replace them.
 | Publish the scores, gate on a lower floor | The floor survives edits; the published number gets explained |
 | Add a case with every reported failure | The set grows from real traffic rather than imagination |
 
+## Building it for real
+
+The golden path scores one retriever against a handful of hand-written questions
+on one corpus, once. A real evaluation runs on every change, has to survive
+pages being renamed and retired, and is quoted in planning meetings. These are
+the questions that decide whether it stays trustworthy, with the answer this
+guide would give.
+
+**Sourcing: where do real questions come from?** From search queries that got no
+click, support ticket subjects and assistant logs, in that order of usefulness.
+Export a sample monthly, strip anything personal, cluster near-duplicates, and
+have a writer turn each cluster into one case with an expected page. [Search log
+analysis](search-log-analysis.md) and [repeat questions](repeat-questions.md)
+feed this directly.
+
+**Size: how many cases before you trust a decision?** Enough that the difference
+you care about is several cases wide. Twenty is a regression gate; fifty to a
+few hundred is a decision tool. Report the case count next to every score, and
+refuse to act on a difference smaller than the set can resolve.
+
+**Labeling: who decides the expected page, and what if several pages are
+right?** A writer who knows the corpus, with a second writer reviewing a sample.
+Allow a list of acceptable pages per case rather than forcing one, and record a
+one-line reason for each. Disagreements between labelers usually mean two pages
+overlap, which is a content problem to fix, not a labeling one.
+
+**Corpus changes: what happens when pages move?** Validate every expected source
+against the current corpus in CI and fail on any that no longer exist. Treat
+redirects as updates to the case, made in the same pull request as the move. A
+[retired](content-retirement.md) page's cases are either re-pointed or deleted
+with a note, never left to fail silently.
+
+**Gating: how does it fit into CI?** Run the full set on every change to the
+retriever, chunker, model or index configuration, and a fast subset on content
+changes. Gate on a floor somewhat below the current score so ordinary edits
+pass, and publish the actual number on every run. Raise the floor deliberately
+after an improvement; [documentation CI](documentation-ci.md) covers the wiring.
+
+**Overfitting: how do you stop tuning to the test?** Hold out part of the set.
+Tune on one portion, report on the other, and rotate fresh cases in from logs
+each quarter. If a parameter sweep is ever run against the full set, the next
+report is not evidence of anything.
+
+**Model judges: when should a model score relevance instead of a label?** When
+the set is too large to label by hand, or when you are scoring generated answers
+rather than retrieved pages. Validate the judge against a labeled sample first,
+and re-validate whenever the judge model changes; [output
+evaluation](output-evaluation.md) covers the method.
+
+**Segments and audiences: is one score enough?** No. Break scores down by page
+type, audience, product area and question source, because a stable average can
+hide one segment collapsing. Partner and internal corpora get their own sets,
+scored separately, since mixing them hides access-control mistakes as well as
+quality ones.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with what it decides, not with the
@@ -571,6 +681,35 @@ including the bad ones, and a CI floor.
 validator that fails on a renamed page, a lexical baseline next to every other
 number, and a published score nobody is proud of. When a proposed change is
 settled by that score, it is working.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Evaluation in information
+  retrieval](https://nlp.stanford.edu/IR-book/html/htmledition/evaluation-in-information-retrieval-1.html),
+  from *Introduction to Information Retrieval* by Christopher D. Manning,
+  Prabhakar Raghavan and Hinrich Schütze, Cambridge University Press, 2008. The
+  standard textbook chapter on test collections, relevance judgments and
+  ranked-retrieval metrics. Read it once and the metric names stop being jargon.
+- [Text REtrieval Conference (TREC)
+  Overview](https://trec.nist.gov/overview.html), NIST (undated). A short
+  description of how TREC builds test collections and pools participants'
+  results for judging. The origin of the practice a golden set imitates.
+- [BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information
+  Retrieval Models](https://arxiv.org/abs/2104.08663), Nandan Thakur et al.,
+  NeurIPS 2021 Datasets and Benchmarks Track. Evidence that BM25 is a strong
+  baseline across domains, and the best argument for always measuring one.
+- [ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation
+  Systems](https://arxiv.org/abs/2311.09476), Jon Saad-Falcon, Omar Khattab,
+  Christopher Potts and Matei Zaharia, 2023, revised 2024. Model judges for
+  context relevance and answer faithfulness, corrected with a small set of human
+  labels. A careful example of using model judges without trusting them blindly.
+- [Ragas: Automated Evaluation of Retrieval Augmented
+  Generation](https://arxiv.org/abs/2309.15217), Shahul Es, Jithin James, Luis
+  Espinosa-Anke and Steven Schockaert, 2023, revised 2025. Reference-free
+  scoring of retrieval and answer quality. Useful once your hand-labeled set has
+  shown you what good looks like.
 
 ## Related
 

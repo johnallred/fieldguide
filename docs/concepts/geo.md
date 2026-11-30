@@ -26,6 +26,75 @@ Whether it worked is measured as [AI answer quality](ai-answer-quality.md), not 
 **The useful framing: a search engine ranks pages, an assistant extracts
 passages.** Everything that differs follows from that.
 
+## Overview
+
+Developers increasingly get answers about a product from an assistant rather
+than from the product's documentation site. The assistant searches, retrieves
+passages, and writes an answer that may or may not cite where it came from. If
+the passage it picked is wrong, stale or missing its qualifier, the developer
+gets a confident wrong answer with your product's name on it. Generative engine
+optimization is the name that has attached to making your content the source
+those answers draw on, and making sure it survives being extracted.
+
+**The term comes from a 2023 research paper.** Aggarwal and colleagues defined
+GEO as optimizing content for visibility in generative engines, built a
+benchmark of queries, and tested rewriting strategies. They reported visibility
+gains of up to 40 percent, with results that varied by domain. Since then the
+acronym has been taken up by marketing vendors, which is why the Reference
+section treats its status with caution. The mechanism underneath is well
+understood even where the branding is not.
+
+**The mechanism is retrieval over passages.** An assistant does not read a page
+from top to bottom. It splits pages into [chunks](chunking.md), retrieves the
+few that best match a question, and writes from those. That is the same
+machinery as [RAG](rag.md), and it is why the useful framing on this page is "a
+search engine ranks pages, an assistant extracts passages." Anthropic's write-up
+on contextual retrieval gives the canonical failure: a chunk that reports
+revenue growth without saying which company or which quarter. A passage that
+depends on its neighbors is a passage that will be misread.
+
+**From that mechanism, the practical work follows.** Each section should name
+its subject, so it makes sense alone. A value and its version qualifier belong
+in the same sentence. Two passages should not give two answers. Exact
+identifiers should appear as text, not only in tables or images. None of these
+is exotic. They are good technical writing with one assumption changed: the
+reader may see only this paragraph.
+
+**GEO is best understood as a layer on SEO, not a replacement.** Google's own
+guidance on AI features in Search says that standard SEO practice still applies
+and that no special optimization is needed to appear in them. Pages still have
+to be crawlable and indexed, so [crawlability](crawlability.md) and [SEO for
+documentation](seo-for-docs.md) remain the foundation. What changes is the unit
+of success: a page that ranks well can still produce a bad passage, and the
+remedy is rewriting, not ranking.
+
+**Related proposals target the same goal from the other side.**
+[llms.txt](llms-txt.md) offers models a curated index of a site and clean
+markdown copies of its pages. [Structured data](structured-data.md) labels facts
+in a form machines read reliably. [Agent-ready content](agent-ready-content.md)
+generalizes the idea to tools and agents that act on documentation, not just
+quote it. Each helps; none fixes a passage that is ambiguous on its own.
+
+**The limits are mostly about measurement.** There is no ranking to watch and no
+click to count, because assistants answer without sending traffic, and their
+retrieval systems are not public. What a team can measure is its own corpus:
+whether the right passage comes back in a [retrieval
+evaluation](retrieval-evaluation.md), whether cited passages are correct, and
+whether chunks contradict each other. Asking assistants directly and recording
+what they say is crude and remains the only external signal.
+
+**There is also a real cost.** Writing for extraction adds mild redundancy that
+a human reader does not need: the subject repeated, the version stated again.
+For developer documentation, where a wrong default costs someone an afternoon,
+the trade is worth it.
+
+**For documentation teams, GEO matters because it moves the point of failure.**
+A correct page used to mean correct help. Now a correct page can produce an
+incorrect answer, and the reader may never see the page at all. Writing passages
+that carry their own context is how documentation keeps its accuracy when
+someone else does the quoting, and it is measured as [AI answer
+quality](ai-answer-quality.md).
+
 ## How this applies to your role
 
 It almost always arrives paired with SEO, and that pairing is the instruction: the same work
@@ -411,6 +480,59 @@ everyone else.
 | Are identifiers findable? | Query your own index for each flag name |
 | Does an assistant cite you? | Ask it, repeatedly, and record. Crude and the only direct signal |
 
+## Building it for real
+
+The golden path fixes one page, measures it with a local index, and checks it
+for contradictions. A real corpus has thousands of passages, several product
+versions, writers who have never heard the term, and external assistants you
+cannot inspect. These are the questions that decide whether the work holds, with
+the answer this guide would give.
+
+**Prioritization: which pages do you rewrite first?** Start with the pages
+behind the questions assistants get wrong, taken from support tickets and
+[repeat questions](repeat-questions.md), then reference pages with defaults and
+limits. Do not start with conceptual overviews, which extract poorly no matter
+what and are rarely the source of a wrong number.
+
+**Enforcement: how do you keep new content extractable?** Encode the habits as
+[prose linting](prose-linting.md) rules where they are mechanical: no section
+opening with a pronoun, identifiers present in prose, version stated near
+values. Run the contradiction check from the golden path in [documentation
+CI](documentation-ci.md) and fail the build on a hit.
+
+**Versions: how do you handle values that differ by release?** State the version
+in the same sentence as the value, on every page that gives it, and publish
+separate pages per major version rather than one page with a history section.
+[Versioning](versioning.md) covers the site side; the rule here is that no
+passage should require another passage to be correct.
+
+**Single sourcing: what about content reused across pages?** Reuse helps,
+because one definition of a default cannot contradict itself. Make the reused
+snippet self-contained, including its subject and version, since it will be
+extracted from whichever page it appears on. See [single
+sourcing](single-sourcing.md).
+
+**Measurement: how do you track progress when there is no ranking?** Keep a
+fixed list of real questions, run it monthly against your own retrieval index
+and against two or three public assistants, and record whether the answer is
+correct and whether it cites you. Treat the external results as a trend, not a
+score, because those systems change without notice.
+
+**Vendors: should you buy a GEO tool or service?** Not until the rewriting is
+done. Tools that track citations can be useful for monitoring, but nothing a
+vendor offers fixes a passage whose qualifier is in another section. Be wary of
+anything that promises ranking in an assistant.
+
+**Ownership: who owns this?** The documentation team owns the passages, and
+whoever owns SEO owns crawlability and indexing. Agree once that GEO findings
+are content bugs, filed and fixed like any other, rather than a separate
+marketing initiative.
+
+**Retired content: what about pages you removed?** Assistants and their indexes
+keep old passages longer than search does. Redirect retired pages, return proper
+status codes, and update [llms.txt](llms-txt.md) in the same change, as [content
+retirement](content-retirement.md) describes.
+
 ## Explaining it to your team
 
 **How to explain it.** Define it by the unit, then give the
@@ -471,6 +593,27 @@ rewritten for extraction, a chunk-level audit showing which passage gets
 lifted, and a CI check for cross-chunk contradictions mean the team is working
 with what assistants actually do with your content, and the wrong-default
 complaints stop.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [GEO: Generative Engine Optimization](https://arxiv.org/abs/2311.09735),
+  Aggarwal et al., 2023, revised 2024, KDD 2024. The paper that named the field,
+  with a benchmark and tested rewriting strategies. Read it for the method, and
+  note that its gains vary by domain.
+- [AI features and your
+  website](https://developers.google.com/search/docs/appearance/ai-features),
+  Google Search Central, last updated December 2025. Google's statement that AI
+  Overviews and AI Mode need no special optimization beyond normal SEO and
+  indexing.
+- [Introducing Contextual
+  Retrieval](https://www.anthropic.com/news/contextual-retrieval), Anthropic,
+  September 2024. The clearest illustration of a chunk that loses its subject,
+  and what that does to retrieval.
+- [The /llms.txt file](https://llmstxt.org/), Jeremy Howard, proposed September
+  2024, updated since. The proposal for giving models a curated index and
+  markdown copies of a site.
 
 ## Related
 

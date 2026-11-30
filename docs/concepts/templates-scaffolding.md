@@ -30,6 +30,70 @@ you copy and scaffolding is a program that generates one. The program can fill
 in what it knows, which on a corpus with a
 [content model](content-model.md) is most of the metadata.
 
+## Overview
+
+Every documentation team has standards, and most of them live in a style guide
+that authors read once. The next page an author writes is usually copied from
+whichever neighboring page looked closest, so the standard that actually spreads
+is the one in that neighbor. Templates and scaffolding change the starting
+point. Instead of describing the right shape, they hand the author a file that
+already has it, so following the standard is the easiest thing to do.
+
+**The idea came to documentation from software engineering.** Project generators
+such as Cookiecutter create a new project from a template, asking a few
+questions and filling in the answers. Developer portals took the same step for
+whole services: Backstage's software templates load a code skeleton, fill in
+variables and publish the result to a repository. Repository hosts added the
+lightweight version, and GitHub's issue and pull request templates standardize
+what a contributor writes before anyone reviews it. Documentation projects such
+as The Good Docs Project apply the pattern to page types.
+
+**There are three levels, and each removes one kind of drift while adding a
+program to maintain.** A template is a file you copy, and nothing ensures you
+copied the current one. A scaffold is a program that generates a new file and
+can fill in what it already knows, which on a corpus with a [content
+model](content-model.md) is most of the metadata. A generator produces whole
+pages from data, which is the [single-sourcing](single-sourcing.md) end of the
+range. The reference table below sets these side by side.
+
+**A good scaffold computes what it can and asks only for the real work.**
+Titles, tags, required sections, prerequisites from the [knowledge
+graph](knowledge-architecture.md) and dates can all come from data, and every
+field an author types by hand is a field they can get wrong. The summary and the
+body cannot be computed, and a scaffold that fills them with plausible
+placeholder text produces pages that look finished and are not. The prompts in
+each section matter more than the structure, and the most useful sentence in a
+prompt names the mistake the author is about to make.
+
+**Scaffolding sits beside validation, not in place of it.** A scaffold gives an
+author a correctly shaped page on the first day; a validator, usually in
+[documentation CI](documentation-ci.md), checks the page is still correctly
+shaped after every edit. They are separate programs with separate ideas of a
+valid page, so they can disagree, and the cheapest test in this area checks that
+scaffolded output passes the validator. [Guided workflows](guided-workflows.md)
+are the next step up: they walk a person through a whole process, calling
+validators and sometimes scaffolding as they go.
+
+**The surprising failure is that a helpful template can weaken a gate.** The
+golden path below finds a word-count threshold that a scaffold mostly satisfied
+by itself, because the prompts were counted as prose. Any metric that counts a
+generated artifact has to be rederived when a generator is added, or it starts
+measuring the generator.
+
+**The limits are versioning and adoption.** When the standard changes, pages
+generated from the old template are out of date, and a plain template gives no
+way to know which ones. Some project generators address this: Copier, for
+example, records the answers used to generate a project and can reapply a newer
+template version over local changes. Adoption is the other limit. A scaffold
+nobody runs is just a template, so it has to be the documented way to start a
+page.
+
+For documentation teams, templates and scaffolding matter because they move the
+standard to the moment of writing. A [style guide](style-guide.md) explains why
+a page has its shape; a scaffold makes that shape the default. The same move
+works for [security guidance](security-documentation.md), [release
+readiness](release-readiness.md) checklists and pull request expectations.
+
 ## How this applies to your role
 
 The point is templates **rather than static documents**, which is the whole
@@ -257,6 +321,69 @@ moving from a template to a scaffold, and it is cheap to check.
 | `TODO` markers fail a `complete` status | Otherwise they ship |
 | The scaffold is the documented way to start | A scaffold nobody runs is a template |
 
+## Building it for real
+
+The golden path generates pages from one registry, in one repository, with one
+page contract that does not change while you work. A real scaffold serves
+several page types and teams, outlives several versions of the standard, and
+competes with copy-and-paste. These are the questions a team building one has to
+answer, with the answer this guide would give.
+
+**Distribution: where does the scaffold live?** In the documentation repository,
+as a command the contributing guide names as the way to start a page. A scaffold
+in a separate tool that authors must install will be skipped. For several
+repositories that share a standard, publish the templates as one versioned
+package and pin it in each repository.
+
+**Contract changes: what happens to pages built from the old template?** Record
+the template version in each page's front matter when it is generated, and let
+the validator report pages built from older versions after a contract change.
+That turns "which pages are now non-conforming" into a query. For whole
+projects, a generator with an update command, such as Copier, can carry template
+changes into existing output; for pages, a migration script plus the validator
+is usually enough.
+
+**Validator agreement: how do you keep the two from drifting?** Generate every
+page type in CI on every build and run the validator over the result, as the
+golden path does. Share the list of required sections and fields between the two
+programs, in one module or file, rather than writing it twice. A disagreement is
+a build failure, not a ticket.
+
+**Page types: one template or many?** One per content type in the [content
+model](content-model.md), and no more. A template for every slight variation
+multiplies maintenance and lets authors pick the one with the fewest
+requirements. Variation inside a type belongs in optional sections the validator
+allows, not in a separate template.
+
+**Placeholder text: how do you stop prompts from shipping?** Keep prompts in
+comments, exclude comments from every count, and fail a page marked complete if
+it contains a `TODO` marker or an unanswered prompt. Check the rendered site as
+well as the source, since some toolchains render comments in ways the source
+check misses.
+
+**Metrics: what must be rederived after adding a scaffold?** Every gate that
+counts something in the generated file: word counts, section counts, link counts
+and "has a summary" checks. Rerun each one on a fresh scaffold and confirm it
+fails; if a blank scaffold passes a gate, the gate is measuring the template.
+Add that test to CI so the next template change cannot reopen the hole.
+
+**AI authoring: should the scaffold call a model to fill sections?** Not for the
+body or the summary. Let the scaffold compute metadata and let the author, or an
+author working with an assistant, write the prose against the prompts. Generated
+filler that looks finished defeats the review the scaffold was meant to make
+easier; [agent skills](agent-skills.md) cover giving an assistant the same
+standard the scaffold encodes.
+
+**Ownership: who changes the template?** The owner of the page contract, by pull
+request, with the validator change in the same pull request. Announce template
+changes in the place authors already read, and include what existing pages need
+to do. A template that changes quietly produces pages nobody can explain.
+
+**Contributors outside the team: do they get the same scaffold?** Yes, plus
+issue and pull request templates that ask the judgment questions a scaffold
+cannot. Issue forms with required fields work better than free-text templates
+when the information has to be structured.
+
 ## Explaining it to your team
 
 **Lead with least resistance.** "A template rather than a static document means
@@ -305,6 +432,36 @@ placeholder, and this guide's `fieldguide new` is checked against the
 validator in CI. The story to tell is step 4: the
 scaffold was quietly supplying 84 percent of a gate meant to hold authors to
 a standard, and nothing was wrong with either piece on its own.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Cookiecutter: Better Project
+  Templates](https://cookiecutter.readthedocs.io/en/stable/), Audrey M. Roy
+  Greenfeld, Cookiecutter documentation (version 2.7.1). The best-known project
+  generator; start here to see how prompts, templated files and hooks fit
+  together.
+
+- [Updating a project](https://copier.readthedocs.io/en/stable/updating/),
+  Copier project, Copier documentation (no date on the page). How one generator
+  carries a newer template version into an already generated project, and how it
+  handles conflicts; the clearest answer to template versioning.
+
+- [Backstage Software
+  Templates](https://backstage.io/docs/features/software-templates/), Backstage
+  Project Authors, current documentation (no date on the page). Scaffolding at
+  the scale of whole services, with input forms, skeletons and per-step logs.
+
+- [About issue and pull request
+  templates](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates),
+  GitHub Docs (no date on the page). Where issue templates, issue forms and pull
+  request templates live and when a structured form beats free text.
+
+- [Quickstart Guide](https://www.thegooddocsproject.dev/template/quickstart),
+  The Good Docs Project (no date on the page). An example of a documentation
+  page template with a guide to each section, written as a template authors
+  copy.
 
 ## Related
 

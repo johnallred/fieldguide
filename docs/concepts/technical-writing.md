@@ -25,6 +25,68 @@ The best evidence that it failed is [repeat questions](repeat-questions.md), and
 It is a craft in the specific sense that it improves with deliberate practice on
 feedback, and that people who are good at it can say *why* a sentence is wrong.
 
+## Overview
+
+Technical writing is judged by what the reader does next. A page succeeds when a
+competent stranger can follow it to the right result without asking anyone, and
+fails when they cannot, however well it reads. That standard sounds modest and
+is hard to meet, because the writer always knows more than the page says and
+stops seeing the gaps. Most of the craft is a set of habits for seeing the page
+the way a reader will.
+
+**The problem it solves is accurate text that people cannot act on.** Engineers
+routinely produce paragraphs that are true and unusable: they open with history,
+use several names for one thing, bury the command in the middle of a sentence,
+and never say what happens when it goes wrong. Nothing in that text is wrong
+enough for a review to reject. The cost shows up later, as [repeat
+questions](repeat-questions.md), support tickets and readers who give up.
+
+**The field has two main lines of descent.** One is the plain-language movement
+in government, which treats clarity as an obligation to the reader; in the
+United States the Plain Writing Act of 2010 made it a requirement for public
+content, and Digital.gov maintains the federal guidance. The other is the
+corporate style guide. Microsoft's Manual of Style became the online Microsoft
+Writing Style Guide, and Google publishes both a developer documentation style
+guide and free technical writing courses aimed at engineers. They differ on
+details, and they push toward the same reader-first habits as the passes
+described below.
+
+**In practice it is a few passes over a draft rather than a talent.** Cut what
+the reader does not need to act. Put the thing they came for first. Name each
+concept once and keep the name. Say what fails and what to do then. At the
+sentence level, a handful of habits carry most of the weight, and the one most
+worth learning is putting the condition first, so a scanning reader knows
+whether a sentence applies to them before reading it.
+
+**It is easy to mistake for neighboring skills.** It is not literary writing,
+where voice and variety are virtues; in documentation, a synonym introduced for
+variety is a defect. It is not marketing, where adjectives do the work; in a
+how-to guide they hide missing facts. It is not simplification, which makes text
+shorter by making it less true. And it is not brevity for its own sake: a
+reference page should be exhaustive, and a tutorial is as long as the learner
+needs.
+
+**Its limits are that it has no test suite and that it costs goodwill.** A
+sentence cannot fail a build the way a broken link can, so writing quality is
+easy to leave unbudgeted. [Prose linting](prose-linting.md) catches the
+mechanical part, such as banned words and inconsistent terms, but not whether
+the page answers the question. And editing other people's text hard enough to
+make it usable spends political capital, most of all with the experts whose
+knowledge you need. The answer is to move rules into [style
+guides](style-guide.md), linters and [templates](templates-scaffolding.md), so
+the argument is with the rule rather than with a person.
+
+**For documentation work now, it matters more because machines read it too.** A
+paragraph that depends on the one before it becomes a confusing
+[chunk](chunking.md) when retrieved alone. Inconsistent terms split one concept
+across several embeddings. A missing failure path becomes an assistant
+confidently answering a question the page never addressed. The habits that help
+a human scanning a page, answer first, one name per concept, self-contained
+sections, are the same ones that make content
+[agent-ready](agent-ready-content.md). Good technical writing is still the
+foundation that everything else in this guide is built on, from [information
+architecture](information-architecture.md) to [retrieval](rag.md).
+
 ## How this applies to your role
 
 Everything else in this guide rests on it. Strong technical writing goes hand
@@ -215,6 +277,68 @@ link between this page and the automation half of the job.
 | Simplification | Never make it less true to make it shorter |
 | Explaining everything | An explanation inside a how-to guide is a defect |
 
+## Building it for real
+
+The golden path edits one engineer's paragraphs into one usable page. Real
+technical writing happens across a large corpus, with many contributors who are
+not writers, several audiences, translation, review queues, and a growing share
+of drafts produced by models. These are the questions a team has to answer, with
+the answer this guide would give.
+
+**Style guide: write your own or adopt one?** Adopt a published one, such as
+Google's or Microsoft's, as the base, and keep a short house guide of deliberate
+differences and product terms on top. Writing a full guide from scratch costs
+months and produces the same rules. The [style guide](style-guide.md) page
+covers what belongs in the house layer and how to keep it short.
+
+**Enforcement: what should a linter catch and what should a person?** Linters
+take everything mechanical: banned words, product names, terminology, sentence
+length, heading case. People review for whether the page answers the question,
+whether the order is right, and whether anything true was lost. Turn every
+comment you make three times in review into a [prose linting](prose-linting.md)
+rule, and drop rules whose warnings people ignore.
+
+**Contributors: how do you get usable text from engineers?** Do not ask them to
+write pages. Ask for the facts in a [template](templates-scaffolding.md) with
+labeled fields, such as what it does, the default, the failure and the fix, and
+treat what comes back as source material. Ask engineers to review your page for
+accuracy only. [Working with engineers](working-with-engineers.md) covers the
+relationship; the template is what makes it scale.
+
+**Terminology: how do you keep names consistent across a large corpus?** A
+glossary that is also a lint vocabulary, owned by one person, with every product
+term, its preferred form and its forbidden variants. Changes to a term are made
+in the glossary first and rolled out by a scripted replacement, not by hand.
+[Terminology drift](terminology-drift.md) covers detecting where it has already
+gone wrong.
+
+**Translation: does writing for translation change the rules?** It tightens
+them. Short sentences, one term per concept, no idioms, no sentences that rely
+on a pronoun from the previous paragraph, and no text baked into images. These
+rules also help readers working in a second language.
+[Localization](localization.md) covers the pipeline itself.
+
+**Accessibility: what does writing contribute?** Descriptive link text, headings
+that form a real outline, alternative text that says what an image shows and why
+it matters, and instructions that do not depend on color or position alone.
+These are writing decisions, not only front-end ones;
+[accessibility](accessibility.md) covers the rest.
+
+**AI drafts: how do you use model-written text?** As a first draft held to the
+same review standard as a contributor's, with every fact checked against the
+source by the method in [reading code to verify](reading-code-to-verify.md).
+Models write fluent, confident prose, which makes missing failure paths and
+invented defaults harder to spot, not easier. [AI trust
+judgment](ai-trust-judgment.md) and [output evaluation](output-evaluation.md)
+cover how to check at scale.
+
+**Measurement: how do you know the writing is working?** Watch reader behavior,
+not prose metrics. Questions in support and chat about topics a page covers,
+task completion in a usability session, and searches that end on a page and then
+repeat all point to text that did not land. [Docs analytics](docs-analytics.md)
+and [repeat questions](repeat-questions.md) supply the numbers; readability
+scores mostly measure sentence length, which the linter already handles.
+
 ## Explaining it to your team
 
 **How to explain it.** Do not call your writing clear and
@@ -319,6 +443,32 @@ enforces a page contract, a duration, a stated result and a verification
 section. Those are the floor. The craft is what happens above it, and the
 distance between a page that satisfies the contract and a page that works is
 the whole subject.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Google developer documentation style
+  guide](https://developers.google.com/style), Google, updated 2026. A complete,
+  current style guide for developer documentation, with a sensible rule for
+  precedence: project style first, then this guide, then outside references. A
+  good default base for a house style.
+- [Technical Writing courses](https://developers.google.com/tech-writing),
+  Google for Developers. Free courses aimed at engineers, including Technical
+  Writing One and Two, accessibility, and writing helpful error messages. The
+  fastest structured practice available, and easy to recommend to engineers who
+  contribute docs.
+- [Microsoft Writing Style
+  Guide](https://learn.microsoft.com/en-us/style-guide/welcome/), Microsoft,
+  updated January 2025. The online successor to the Microsoft Manual of Style,
+  with voice guidance and a large terminology section. Useful as a second
+  opinion when Google's guide is silent or your product sits in the Microsoft
+  ecosystem.
+- [Plain language guide series](https://digital.gov/guides/plain-language),
+  Digital.gov, U.S. General Services Administration, 2025. Federal guidance on
+  writing, designing and testing content the public can understand, grounded in
+  the Plain Writing Act of 2010. The best source for the reader-first principle
+  stated without any product context.
 
 ## Related
 

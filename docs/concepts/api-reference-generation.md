@@ -29,6 +29,70 @@ does not. Generation makes signatures correct automatically. It does nothing
 for prose that describes behavior, and it does nothing for the links *into*
 the reference unless you use the right reference syntax.
 
+## Overview
+
+An API has two sources of truth about its surface: the code, and the reference
+that describes it. When the reference is written by hand, the two start drifting
+on the first refactor, and the drift is invisible until a reader calls a
+function with a parameter that no longer exists. API reference generation
+removes one of the two sources. The reference is produced from the code, its
+signatures, type annotations and doc comments, so the published signature cannot
+disagree with the real one.
+
+**The approach long predates docs-as-code.** Doc comments that a tool turns into
+pages, such as Javadoc for Java, Doxygen for C and C++, and docstrings for
+Python, made reference generation the normal way to document a library long
+before docs-as-code had a name. Python's documentation tooling shows the two
+main implementations side by side. Sphinx's `autodoc` imports the modules it
+documents and reads their docstrings at build time, which is accurate but
+executes any side effects of importing them. [MkDocs](mkdocs.md) with
+`mkdocstrings` does the same job inside a Markdown site, with handlers for
+several languages. For HTTP APIs the source of truth is usually an
+[OpenAPI](openapi.md) description rather than code, and the same idea applies to
+the spec.
+
+**A generation pipeline has three parts, and the third is the one teams skip.**
+The first collects symbols: modules, classes, functions and their signatures,
+either by importing the code or by analyzing it statically. The second renders
+them into pages, parsing a chosen docstring style into parameter tables. The
+third resolves references, so that a link written in prose to a symbol is
+checked against the collected symbols at build time. Without that third part,
+the reference is correct but the links into it rot exactly as hand-written
+anchors do, which is the gap the golden path demonstrates.
+
+**Generated reference is one layer of a documentation set, not the whole of
+it.** In [Diátaxis](diataxis.md) terms, it is reference: austere, structured
+like the product, consulted rather than read. Daniele Procida's description of
+the reference quadrant warns specifically against the belief that generated
+reference is all the documentation a project needs. A reader who does not
+already know which function to call gets nothing from a complete list of
+functions. That knowledge comes from [tutorials](tutorial-design.md), [golden
+paths](golden-paths.md) and [sample walkthroughs](sample-walkthroughs.md), which
+no generator can write.
+
+**The main alternative is hand-written reference, and it has one real
+advantage.** A writer can order, group and explain a reference for readers,
+where a generator mirrors the code's structure, which may reflect how the code
+was built rather than how it is used. Many teams combine the two: generated
+pages for completeness and accuracy, with hand-written overview pages that group
+the important symbols and link into the generated detail. The combination works
+only when the links are checked symbol references.
+
+**Its limits are the limits of the source.** Generation is only as good as the
+doc comments, and it fixes signatures, not behavior. A docstring that describes
+old behavior is published faithfully. Generation also puts pressure on engineers
+to write doc comments that satisfy the tool, a line per parameter restating its
+name, rather than ones that help a reader. And building the reference requires
+building, or at least loading, the code, which makes the docs build depend on
+the product's dependencies.
+
+**For a documentation team, generation changes where the work is.** Writers stop
+transcribing signatures and start owning the docstring style, the review of doc
+comments in code pull requests, the reference syntax that keeps links honest,
+and the hand-written layer that makes the reference usable. It also moves part
+of documentation quality into the engineering workflow, where [documentation
+CI](documentation-ci.md) can enforce it on every change.
+
 ## How this applies to your role
 
 You will maintain reference documentation that assumes no prior context,
@@ -244,6 +308,66 @@ developer documentation: complete, accurate, and unusable by a newcomer.
 
 Reference is necessary and it is the easy half.
 
+## Building it for real
+
+The golden path generates reference for one small Python package from one
+repository, built in the same environment as the docs. Real reference spans
+packages and languages, has public and private surfaces, ships in versions, and
+depends on docstrings written by engineers who are not on the docs team. These
+are the questions to answer, with the answer this guide would give.
+
+**Where the build happens: does the docs build import the product?** Prefer
+static analysis where the tool supports it, because it does not execute the code
+and does not need the product's runtime dependencies. If the tool imports
+modules, as Sphinx autodoc does, build in an environment created from the
+product's lockfile and mock heavy optional dependencies, which autodoc supports
+for exactly this purpose. Never let a docs build run import-time side effects
+against real services.
+
+**Docs in a separate repository: how does the reference stay in step with the
+code?** Generate the reference in the product's CI, from the release tag, and
+publish it as a build artifact that the docs site pulls in. Do not vendor a copy
+of the code into the docs repository. The reference should change when the
+product releases, not when someone remembers to sync it.
+
+**Public surface: what gets documented?** Only the public API, defined
+explicitly, through `__all__`, an export list or the language's visibility
+rules, not by naming convention alone. Undocumented public symbols should fail
+CI, and private symbols should not appear at all, because anything in the
+reference becomes something users depend on.
+
+**Docstring quality: who reviews the source of the reference?** The docs team
+reviews doc comments in product pull requests that change the public surface,
+through a code owners rule on the files that define it. Enforce the docstring
+style with a linter, as the reference section recommends, and add [prose
+linting](prose-linting.md) on docstrings for terminology. Reviewing generated
+pages after the fact is too late.
+
+**Versioning: how many versions of the reference do you publish?** One per
+supported release, built from that release's tag and frozen afterward, with a
+version switcher and a default of the latest stable. Mark symbols with the
+version they were added and deprecated in, in the docstring, so readers on older
+versions can tell. See [versioning](versioning.md).
+
+**Cross-project links: how do you link to another library's reference?** Through
+that project's published inventory, with intersphinx or the mkdocstrings
+equivalent, so the links are checked like internal ones. Pin the inventory URL
+to the version you depend on, and run the external inventory fetch in the build
+where a network failure is visible, not silently skipped.
+
+**Multiple languages: one site or several?** One site with one navigation, using
+a toolchain per language and a common page template. Readers should not need to
+know which generator produced a page. Where SDKs in several languages wrap one
+HTTP API, generate them from the shared [OpenAPI](openapi.md) description so
+their reference pages agree.
+
+**Migrating from hand-written reference: how do you switch without losing
+content?** Generate the new reference alongside the old, compare the two symbol
+lists, and move any explanation that exists only in the hand-written pages into
+docstrings or overview pages before switching. Redirect every old reference URL
+to its generated equivalent, and run [link checking](link-checking.md) on the
+result; see [content migration](content-migration.md).
+
 ## Explaining it to your team
 
 **Lead with the split.** "Generating reference from source means the published
@@ -294,6 +418,25 @@ so the docstrings that feed the reference are themselves executed. The
 combination is the thing to point at: generation keeps the signature honest,
 and [doctests](doctests.md) keep the examples in it honest, which are two different kinds of
 lie.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [sphinx.ext.autodoc: Include documentation from
+  docstrings](https://www.sphinx-doc.org/en/master/usage/extensions/autodoc.html),
+  the Sphinx developers (undated, current release). The reference for the most
+  widely used Python generator, including its warning that it imports the
+  modules it documents and the setting for mocking missing dependencies.
+- [mkdocstrings](https://mkdocstrings.github.io/), Timothée Mazzucotelli
+  (undated). The generator used in the golden path, with its cross-reference
+  syntax and support for other projects' inventories. The overview notes that
+  the project is in maintenance mode, which is worth weighing before adopting
+  it.
+- [Reference](https://diataxis.fr/reference/), Daniele Procida, Diátaxis
+  (undated). What reference documentation is for, why its structure should
+  mirror the product, and why generated reference alone is not enough
+  documentation.
 
 ## Related
 

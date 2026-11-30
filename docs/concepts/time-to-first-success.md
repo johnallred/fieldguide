@@ -31,6 +31,70 @@ them substitutes for it.
 Defining it requires two decisions, and both are where the metric usually goes
 wrong: when the clock starts, and what counts as success.
 
+## Overview
+
+Most documentation metrics describe the documentation: how many pages exist, how
+many links resolve, how many samples pass, how often a page is viewed. None of
+them says whether a developer who arrived with an intention left with something
+working. Time to first success measures exactly that, which is why it is the
+hardest metric in this area to game and the most uncomfortable to adopt.
+
+**The idea has roots in two places.** In API developer relations it is usually
+called time to first call or time to first "hello world", and Postman's
+developer relations team has argued it is the most important metric for a public
+API: the time from discovering an API to making a first call. In user experience
+research it is a form of task success. Google's HEART framework, published at
+CHI in 2010, lists task success beside happiness, engagement, adoption and
+retention, and pairs the framework with a goals, signals and metrics process for
+choosing what to measure. Time to first success is the task success measure for
+one particular task: getting started.
+
+**The number is only as good as its two endpoints.** The clock has to start
+somewhere, and the reference tables below show how different starting points
+measure different things, from the whole funnel to the API's learnability alone.
+Success has to be defined, and every definition trades honesty against ease of
+measurement. An exit code is trivial to collect and says nothing about whether
+the reader understood what happened. A result the reader recognizes is the real
+thing and needs a judgment for every task. Most teams get the metric wrong by
+choosing these endpoints for convenience and then forgetting they chose them.
+
+**There are three ways to collect it, and they see different things.** An
+automated run, such as a [cold-start test](coldstart-testing.md) with
+timestamps, measures the documented route on a clean machine; it repeats cheaply
+and never sees a confused reader. Product telemetry measures real readers at
+scale, but only on the surfaces that emit events. Watching people measures
+everything that matters for a handful of readers. Jakob Nielsen's well-known
+argument for small usability studies is the practical case for doing the last
+one often, with a few people at a time. The golden path below shows why one of
+the three is not enough: the automated number was excellent on a route the
+reader never took.
+
+**Reducing it is mostly a matter of removing things.** Deleting a step or a
+choice before first success moves the number more than any rewrite, which is why
+the metric belongs with the [golden path](golden-paths.md) decision and the
+[quickstart](quickstarts.md) rather than with prose review. Showing expected
+output, supplying working defaults and leading with a command that produces
+something help too. Vendor measurements point the same way. Postman reported
+that developers made a first successful call between 1.7 and 56 times faster
+with a ready-made collection, though that is a vendor measuring its own product.
+
+**The limits matter as much as the number.** A fast first success says nothing
+about whether the reader understood it, whether the second task was easy, or
+whether they came back; those need [assessment](assessment.md), retention data
+and a second measurement. Postman's own article warns against hiding the hard
+parts of an API to shorten the first call, because the friction reappears at
+implementation. And a single average across audiences hides everything
+actionable, so the number has to be segmented by entry point and by reader.
+
+**For documentation teams, the metric matters because it is the one number
+writing alone cannot satisfy.** Prose, link health, sample correctness and
+search ranking all feed it, and none substitutes for it. When it is long,
+[repeat questions](repeat-questions.md) and [developer
+feedback](developer-feedback-loops.md) usually say where the time went, and
+[cognitive load](cognitive-load.md) explains why. It sits in [documentation
+analytics](docs-analytics.md) as an outcome measure, not an activity measure,
+which is the reason to put it at the top of a dashboard.
+
 ## How this applies to your role
 
 This matters because every other documentation metric can be green while nobody can get
@@ -287,6 +351,71 @@ team and the reason the metric belongs next to the tooling.
 A fast first success followed by a wall is a real pattern, and this metric
 reports the good half of it.
 
+## Building it for real
+
+The golden path times one tutorial on one machine and finds the unmeasured
+second front door through one reader. A real measurement program has many entry
+points, real readers who cannot be watched, privacy rules, and a dashboard that
+people will try to make look good. These are the questions a team doing this for
+real has to answer, with the answer this guide would give.
+
+**Definition: which start and which success do you publish?** Publish arrival at
+the docs to a result the reader recognizes, for each named entry point, and
+write the definition next to the number. Use the narrower definitions in the
+reference table for diagnosis, not for the headline. A number without its
+definition will be compared with somebody else's number that measures something
+different.
+
+**Entry points: how do you find every front door?** List them from analytics and
+search logs: the README, the docs home, the quickstart, the package index page,
+a sample repository, a search result that lands mid-tutorial. Give each its own
+measurement or an explicit "not measured" line. The failure in the golden path
+was a door with no number at all, and absence is the failure no dashboard will
+show you.
+
+**Telemetry: what can you instrument without overreaching?** Instrument the
+product's own first meaningful event, such as a first successful API call or a
+first build, and join it to docs sessions only through consent and an anonymous
+identifier. Do not fingerprint readers or put identifiers in URLs. Where
+telemetry is not allowed, as in many self-hosted and regulated deployments, rely
+on automated runs and scheduled observation instead.
+
+**Observation: how often do you watch real people?** Every quarter at least, and
+after any large change to the first experience, with a few new readers per
+audience. Recruit people who have never used the product, give them the goal
+rather than the page, and time them. A handful of sessions will explain more of
+the number than a month of telemetry.
+
+**Automation: where do the automated timings run?** In the [cold-start
+test](coldstart-testing.md) job, with each step timestamped, on every release
+candidate and nightly. Store the per-step times so you can see which step grew.
+Report the composition rather than the headline seconds, because the total
+varies by machine and the shares do not.
+
+**Segments: how do you keep the average from lying?** Split by entry point,
+platform and audience at minimum, and never average across them on the main
+dashboard. A slow segment hidden inside a good average is the most common reason
+a team believes its first experience is fine. If you can only afford one
+segment, pick the largest audience and say that is what you measured.
+
+**Targets and gaming: should there be a goal number?** Set a target per entry
+point and pair it with a guard: success must be a recognized result, and the
+second task must not get slower. Without the guard, the easiest way to hit the
+target is to hide the hard parts, which moves the friction to implementation.
+Review the definition whenever someone proposes changing it to hit the number.
+
+**Ownership: who acts when the number gets worse?** The team that owns the first
+experience, which is usually product and documentation together. The reference
+table's levers are mostly product changes, such as fewer steps, working defaults
+and a faster install, so a documentation team that owns the metric alone will
+own a number it cannot move. Agree before launch who changes what.
+
+**AI assistants: does an assistant-guided start count?** Yes; measure it as its
+own entry point. A reader who asks an [assistant](ai-assistants.md) to set up
+the product takes a different route, and success depends on [answer
+quality](ai-answer-quality.md) as much as on the quickstart. If you cannot
+measure that route, list it as unmeasured.
+
 ## Explaining it to your team
 
 **Lead with why it is the best metric and what it costs.** "It is the only
@@ -348,6 +477,32 @@ What is missing is any measurement over more than one reader: n is one, so
 nothing here supports a claim about distributions, medians or trends, and the
 [demonstrated](../demonstrated.md) page records the cold-start half as
 demonstrated and the reader-side half as not.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Measuring the User Experience on a Large Scale: User-Centered Metrics for Web
+  Applications](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/),
+  Kerry Rodden, Hilary Hutchinson and Xin Fu, Google, CHI 2010. The HEART
+  framework and the goals, signals and metrics process; the best general method
+  for choosing what a metric like this should count.
+
+- [The Most Important API Metric Is Time to First
+  Call](https://blog.postman.com/the-most-important-api-metric-is-time-to-first-call/),
+  Postman, 2021. The developer relations version of the idea: definition, how to
+  measure it in segments, and a warning against hiding complexity to shorten it.
+
+- [Improve your time to first API call by
+  20x](https://blog.postman.com/improve-your-time-to-first-api-call-by-20x/),
+  Postman, 2023. Measurements from API publishers comparing first calls with and
+  without a ready-made collection; useful evidence, from a vendor measuring its
+  own product.
+
+- [Why You Only Need to Test with 5
+  Users](https://www.nngroup.com/articles/why-you-only-need-to-test-with-5-users/),
+  Jakob Nielsen, Nielsen Norman Group, 2000. The argument for frequent, small
+  observation studies, with its own caveats about distinct user groups.
 
 ## Related
 

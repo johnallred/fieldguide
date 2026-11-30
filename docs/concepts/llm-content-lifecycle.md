@@ -25,6 +25,76 @@ A model drafting for the corpus needs the [style guide](style-guide.md) in its p
 
 The work is deciding where that is.
 
+## Overview
+
+Every documentation corpus decays. Products ship, flags are renamed, defaults
+change, and pages written for one release keep being read during the next three.
+Teams have always known this, and the standard answer, periodic human audits,
+does not scale: nobody rereads 400 pages every quarter. Language models looked
+like the missing labor. This page is about where that labor actually helps, and
+where it makes the decay harder to see.
+
+**The lifecycle has three activities.** *Drafting* produces new or replacement
+text. *Updating* changes existing pages when the product changes. *Auditing*
+finds what has already gone wrong: stale versions, drifting terminology, code
+that no longer matches the implementation. The [content
+lifecycle](content-lifecycle.md) page covers the governance around these stages;
+this page covers what happens when a model joins them.
+
+**The central finding is that most of the work is not model work.** Freshness is
+a date comparison. Code accuracy is a comparison against [generated
+reference](api-reference-generation.md). Terminology drift is a substitution
+list, and style is a [prose linter](prose-linting.md). Each of these is faster,
+cheaper and more reliable as ordinary code. The model earns its place at two
+points: drafting a replacement for a finding that a deterministic check has
+already located, and ranking or classifying findings so a reviewer sees the
+important ones first.
+
+This shape is not unique to documentation. Anthropic's guidance on agentic
+systems distinguishes *workflows*, where code fixes the sequence of steps, from
+*agents*, where the model chooses its own. It describes prompt chains with
+programmatic gates between steps. A content lifecycle pipeline is a workflow of
+exactly that kind, and the gates are the deterministic checks.
+
+**The binding constraint is reviewer attention, not model quality.** A pipeline
+tuned for recall produces more findings than anyone will read, and an unread
+queue changes nothing while making the corpus look audited. The design work is
+batching identical mechanical findings into one decision, separating mechanical
+items from judgment items, and rationing judgment items to the hours a team
+actually has. A small queue that is cleared every week beats a complete one that
+is ignored.
+
+**Drafting is safe only inside bounds.** The model should respond to a specific
+located finding, its output should be a diff rather than an applied edit, and
+the draft should pass [grounding](grounding.md) and
+[vocabulary](hallucination-guardrails.md) checks before a person sees it. The
+open instruction "refresh this page" is the failure case: the model rewrites
+claims it cannot verify, fluently, and the result reads like an improvement.
+Vendor guidance on reducing hallucinations makes the same point. Techniques such
+as citing sources and allowing "I don't know" reduce errors, and they do not
+remove the need for validation.
+
+**The alternatives each fail in a known way.** Manual audits are accurate and
+too slow, so they happen once and then stop. Fully automated rewriting is fast
+and unaccountable, because no one has checked the facts that changed. Doing
+nothing is the default for most teams, and its cost appears later as support
+tickets and as assistants that confidently cite outdated pages. The approach
+here sits between the first two: automate detection completely, use a model for
+proposals, and keep a person on every decision that changes what a page claims.
+
+**The limits are worth stating plainly.** No pipeline can confirm that a page is
+accurate without access to the implementation, and a model cannot supply that
+access. Age is a weak signal on its own, so [freshness
+monitoring](freshness-monitoring.md) needs better inputs such as code changes,
+page views and support tickets. And every metric here can be gamed by a queue
+that grows quietly.
+
+**For documentation work, this is where the economics are.** A single good
+assistant answer saves one reader a few minutes. A lifecycle that keeps a corpus
+current saves every reader, and it also improves every downstream use of the
+content, including [RAG](rag.md) systems that can only be as current as the
+pages they retrieve.
+
 ## How this applies to your role
 
 The work has three activities
@@ -488,6 +558,59 @@ means you built a pipeline that generates work faster than the team absorbs it,
 which is a worse outcome than not having one, because the corpus now also looks
 audited.
 
+## Building it for real
+
+The golden path runs the pipeline once, by hand, over a handful of pages in one
+repository. A real lifecycle runs on a schedule, across products and teams,
+while the model, the corpus and the people all change. These are the questions
+to settle before it does, with the answer this guide would give.
+
+**Scheduling: when should the pipeline run?** Run the deterministic checks on
+every pull request in [documentation CI](documentation-ci.md), and run the full
+audit and drafting pass weekly, sized to fit before the team's review slot.
+Running nightly only produces a queue faster than anyone clears it.
+
+**Ownership: who works the queue?** Assign each finding to the owner of the
+page, taken from front matter or a CODEOWNERS file, not to a shared inbox.
+Findings with no owner go to the documentation lead, and a page that keeps
+landing there is a candidate for [retirement](content-retirement.md).
+
+**Capacity: how big should the weekly queue be?** Set it from measured review
+time, not from the number of findings. If a reviewer clears twelve judgment
+items in an hour and the team has two hours a week, the queue holds twenty-four,
+and the rest are deferred in a visible backlog.
+
+**Multiple products: one pipeline or many?** One pipeline with per-product
+configuration: term lists, version sources and ownership maps. Separate
+pipelines drift apart in behavior, and nobody notices until two products are
+audited to different standards.
+
+**Model changes: how do you upgrade the drafting model safely?** Keep a fixed
+set of past findings with accepted drafts, rerun them on the new model, and
+compare acceptance and [grounding](grounding.md) failures before switching.
+Record the model and prompt version on every proposal so a regression can be
+traced.
+
+**Failure: what happens when a run breaks halfway?** Make each stage write its
+output to a file before the next one starts, so a rerun resumes from the last
+good stage. A failed drafting call should leave the finding in the queue without
+a draft, never drop it.
+
+**Cost: what does it cost to run?** Almost nothing for the deterministic stages;
+the model calls are the cost, and they scale with findings, not pages. Drafting
+only for located mechanical findings, and never for judgment items, keeps model
+spend proportional to real defects.
+
+**Measurement: how do you know the lifecycle is working?** Watch queue depth
+first, then acceptance rate and time from finding to merge, as the Reference
+section lists. Report them monthly to whoever funds the work, alongside [docs
+analytics](docs-analytics.md) for the pages that changed.
+
+**Security: what content can go to the model?** Only what is already approved
+for publication, unless the provider contract and the security team say
+otherwise. Unreleased features and customer details stay out of prompts, which
+usually means drafting runs after the change is public rather than before.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with how little of it needs a
@@ -589,6 +712,27 @@ model's drafts pass your validator at a higher rate than your humans' do,
 suspect that the validator checks structure and the humans are writing content.
 And if migration accuracy is 100%, the sample did not include the awkward cases,
 which are the only ones that cost anything.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Building effective
+  agents](https://www.anthropic.com/engineering/building-effective-agents), Erik
+  S. and Barry Zhang, Anthropic, December 2024. The clearest account of
+  workflows versus agents, prompt chaining with gates, and evaluator loops; a
+  lifecycle pipeline is one of its workflows.
+- [Reduce
+  hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations),
+  Anthropic, Claude Platform Docs (undated). Practical prompt techniques for
+  bounded drafting, with the explicit caveat that output still needs validation.
+- [Docs for Developers: An Engineer's Field Guide to Technical
+  Writing](https://link.springer.com/book/10.1007/978-1-4842-7217-6), Bhatti,
+  Corleissen, Lambourne, Nunez and Waterhouse, Apress, 2021. The human side of
+  the lifecycle, including maintaining documentation alongside code releases.
+- [Vale documentation](https://docs.vale.sh/), Vale project (Joseph Kato),
+  undated. The deterministic half of auditing: style and terminology rules as
+  YAML, with awareness of code blocks and headings.
 
 ## Related
 

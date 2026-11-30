@@ -26,6 +26,74 @@ Every interesting bug in this area comes from that sentence. A [Markdown](markdo
 looks like lines, so you process lines; the meaning lives in nesting, fences
 and front matter, which lines cannot see.
 
+## Overview
+
+Documentation teams spend a surprising amount of time on work a short program
+could do: checking that every page has a summary, finding links to a renamed
+page, counting what changed between releases, converting a batch of files,
+pulling content out of one system and pushing it into another. Python for
+content is the skill of writing those programs well. The language part is
+ordinary; the standard library covers almost all of it. The specialist part is
+the data, because documentation is text that carries structure, and the tools
+text invites you to use cannot see that structure.
+
+**The problem it solves is scale with judgment.** A writer can check ten pages
+by hand and cannot check a thousand. A script can check a thousand in a second,
+and it will also produce a confident wrong number if it misreads the content.
+Most of the craft on this page is about the second half: making sure the number
+a script prints is the number you meant to measure.
+
+**The work comes in three jobs.** The first is automating tasks over the corpus:
+audits, bulk edits, reports, checks that become [custom
+linters](custom-linters.md) and run in [documentation CI](documentation-ci.md).
+The second is [transforming content into data](content-data-transformation.md):
+chunk records, search indexes, flat files for a model's context window. The
+third is [API integration](api-integration.md): talking to the CMS, tracker,
+vendor or service that holds the rest of the content. All three rest on the same
+foundation, which is reading documentation correctly.
+
+**Reading documentation correctly is the hard part.** A [Markdown](markdown.md)
+file looks like a list of lines, so the natural first program processes lines
+and uses regular expressions. That works until it meets the structure that lines
+cannot see. Front matter is YAML, not prose. A `#` inside a code block is a
+shell comment, not a heading. Fences nest, and a fence can contain fence
+markers. Links can contain parentheses. Each of these defeats a regular
+expression quietly, and the result is not an exception but a plausible number.
+The answer is to parse structure with a parser (a YAML library for front matter,
+a tested fence parser or a CommonMark library for the body) and to keep regular
+expressions for flat patterns within text you have already isolated.
+
+**The standard toolkit is small.** `pathlib` walks a tree of files. A YAML
+library's safe loader reads front matter, and its dumper writes it; building
+front matter with string formatting breaks on the first colon in a value.
+`collections.Counter` handles counting and grouping, `hashlib` gives stable
+identifiers, `json` writes one record per line, and `subprocess` runs a code
+sample and captures what it printed. Third-party Markdown parsers are worth
+adding when you need a full syntax tree; for many checks, a small parser you own
+and test is enough.
+
+**Correctness is a habit more than a technique.** Give every measurement a
+fixture with a hand-counted answer. Print the worst item, not only the total,
+because a sum hides sparse errors and parsing bugs are sparse. Measure the size
+of each correction before optimizing it, and measure again on the sample you
+will actually run against, since the dominant error can change completely
+between samples. Distinguish present, absent and out of scope instead of
+collapsing them into true and false.
+
+**Compared with the alternatives, a script is the most inspectable option.**
+Editor find-and-replace is fine for one change and leaves no record. Spreadsheet
+exports lose structure. Off-the-shelf tools such as [prose
+linters](prose-linting.md) and link checkers should be used where they fit, and
+a script fills the gap where no tool knows your corpus's rules. Shell pipelines
+are quick for a one-off and become unreadable as soon as they need state.
+
+**For documentation work, this is what turns opinions into checks.** Every claim
+a team makes about its corpus, from "every page has a summary" to "no sample is
+broken", can become a short program that runs on every change. That is the
+foundation for [code-sample validation](code-sample-validation.md), analytics
+and most of the AI-ready work elsewhere in this guide, and it is why scripting
+is a core skill rather than a nice extra.
+
 ## How this applies to your role
 
 Python in content work does three jobs: automate content tasks, transform
@@ -255,6 +323,59 @@ want from a check.
 | Re-deriving every metric after adding a generator | A template satisfying its own gate |
 | Normalizing whitespace before matching | Wrapped prose defeating a pattern |
 
+## Building it for real
+
+The golden path runs one measurement, five times, on one machine, written and
+read by one person. Scripts that a team relies on run in CI, are edited by
+people who did not write them, meet content nobody anticipated and outlive their
+authors. These are the questions that come up, with the answer this guide would
+give.
+
+**Where scripts live: a folder of scripts or a package?** Start with a
+`scripts/` or `tools/` folder in the docs repository, one script per job, each
+with a docstring saying what it checks and how to run it. Once two scripts share
+parsing code, move that code into a small importable module with tests, so a fix
+to the fence parser fixes every consumer at once.
+
+**Environments: how do you make a script run the same everywhere?** Pin the
+Python version and dependencies in the repository, with a lock file, and run CI
+with exactly those. Prefer the standard library where it does the job, because
+every dependency is something that can change under you; see [reproducible
+environments](reproducible-environments.md).
+
+**Testing: what does a test for a content script look like?** A small fixture
+directory of pages with known, hand-counted answers, including the awkward
+cases: nested fences, a colon in a YAML value, a heading inside a code block, an
+empty file. Assert the exact numbers. Add a fixture every time a real bug is
+found, so it cannot come back.
+
+**Bulk edits: how do you change a thousand files safely?** Never edit by regular
+expression across raw files. Parse, change the structure, and write it back;
+then review the diff, which should contain only the lines you meant to change.
+Run the full check suite before and after, and land the change as its own commit
+with no other edits so it can be reverted cleanly.
+
+**Failure: what should a script do with content it cannot parse?** Report it,
+with the file and line, and fail the run in CI. Never skip silently, and never
+guess. A script that quietly ignores an unparseable page produces a correct
+number about the wrong population, which is the hardest error to notice.
+
+**Performance: when does speed matter?** Rarely, for documentation-sized
+corpora. Parse each file once and pass the structure to every check, rather than
+re-reading files per check. Reach for concurrency only when a run is slow enough
+that people stop running it, and measure first.
+
+**Ownership: who maintains scripts the team depends on?** Name an owner per
+script in the repository, review script changes like code, and require a test
+with any change to what a script measures. A check nobody owns gets disabled the
+first time it fails at an inconvenient moment.
+
+**Learning: how much Python does a writer need?** Enough to read and modify the
+team's scripts, write a new check from a fixture, and run them locally: files
+and paths, dictionaries and counting, functions, a YAML library, and writing a
+test. That is weeks of practice, not a computer science degree, and the fixture
+habit matters more than any language feature.
+
 ## Explaining it to your team
 
 **Lead with the data, not the language.** "Python for content automation is not
@@ -317,6 +438,26 @@ two repositories. What is not demonstrated is scale: the largest corpus here is
 120 pages, and nothing on this page has been tested against the tens of
 thousands where streaming, incremental parsing and caching would start to
 matter.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [pathlib: Object-oriented filesystem
+  paths](https://docs.python.org/3/library/pathlib.html), Python Software
+  Foundation, Python 3 documentation. The reference for walking a documentation
+  tree, including `rglob` and its notes on result order and suppressed errors.
+- [PyYAML Documentation](https://pyyaml.org/wiki/PyYAMLDocumentation), PyYAML
+  project. The documentation for the usual front matter library; read the
+  warning about `yaml.load` on untrusted input and why `safe_load` is the
+  default to use.
+- [markdown-it-py](https://markdown-it-py.readthedocs.io/en/latest/), Executable
+  Books project. A CommonMark-based Markdown parser for Python with a token
+  stream and plugins, for when a small hand-written parser is no longer enough.
+- [Automate the Boring Stuff with Python](https://automatetheboringstuff.com/),
+  Al Sweigart, third edition. A free, practical introduction aimed at people who
+  are not programmers; the chapters on files, regular expressions and organizing
+  files cover most of what content scripting needs.
 
 ## Related
 

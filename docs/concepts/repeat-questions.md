@@ -30,6 +30,73 @@ The reason it earns a concept of its own, next to
 the volume is not. Deflection tells you how much load the documentation could
 carry. A repeat tells you **which sentence to write**.
 
+## Overview
+
+Every support channel has questions it answers again and again. The usual
+response treats them as workload: write a canned reply, add a macro, hire for
+volume. Repeat-question analysis treats them as evidence. A question asked forty
+times is a defect report about the documentation, and unlike most defect reports
+it arrives with the reader's own words attached. The problem the practice solves
+is the gap between the team that sees the repeats (support) and the team that
+could make them stop (documentation).
+
+The idea has two roots. Support organizations built it into their process:
+Knowledge-Centered Service, maintained by the Consortium for Service Innovation,
+makes searching for and reusing existing knowledge part of solving every case,
+so a frequently reused article is a signal of demand. Information retrieval
+research supplied the diagnosis. Furnas and colleagues showed in 1987 that two
+people pick the same word for the same thing less than a fifth of the time, so a
+system that relies on one designer-chosen term fails most of the people who look
+for it. That is the vocabulary problem, and it is the cause behind most repeats
+on a mature corpus.
+
+**A repeat has a small number of causes, and they need different fixes.** The
+answer may be absent, which needs writing. It may be present but phrased in the
+corpus's words rather than the reader's, which needs one sentence. It may be
+buried in the wrong section, split across pages, or wrong, which need a heading,
+consolidation, or a tested correction. Or it may be a product defect that no
+page can fix. The analysis is the work of telling these apart, because the
+ticket looks the same in every case.
+
+**The surprising finding is how often the answer is already there.** On a corpus
+that has existed for a while, the most common cause is not a missing page. It is
+a correct, complete page that never uses the word the reader types. The golden
+path below shows this with two missing words that blocked two questions, and a
+two-sentence fix that moved most of the retrieval scores. The fix pattern is
+always the same: put the reader's word beside the precise term, on the page that
+answers the question, and keep both.
+
+**It sits between two neighboring practices.** [Support
+deflection](support-deflection.md) measures the corpus in aggregate and tells
+you how much load it could carry. Repeat analysis works one question at a time
+and tells you which sentence to write. [Search log
+analysis](search-log-analysis.md) supplies what repeat analysis most lacks:
+frequency, so that a question asked four hundred times a month outranks one
+asked twice. Without frequency the method still finds real candidates, but it
+cannot order them, and [prioritization](docs-prioritization.md) has nothing to
+work with.
+
+**The alternatives mostly move the problem.** A FAQ page becomes an unmaintained
+second corpus. A glossary is a place nobody searches. A synonym list in the
+search configuration helps one search box and no other consumer, including the
+[AI assistant](ai-assistants.md) that answers from the same pages. A
+[retrieval-augmented](rag.md) assistant over a corpus with a vocabulary gap
+fails the same question the same way, with more confidence, so repeats now show
+up as [AI answer quality](ai-answer-quality.md) failures as well as tickets.
+
+**Its limits are about evidence.** A small, author-written question set finds
+candidates but cannot prove a fix reduced real volume, and a rewritten page can
+pull a query away from the page that should own it. The safeguards are to
+re-measure the mechanism (vocabulary coverage, not just scores) and to keep
+explanatory pages from competing with the how-to pages they describe.
+
+**For documentation work, the value is the ratio of effort to effect.** Most
+repeats on a mature corpus are closed by a sentence or a heading, which is the
+cheapest change in the job, and the measurement that finds them needs nothing
+but the corpus and a list of real questions. It also gives the documentation
+team a concrete way into the support queue: not "send us your tickets", but
+"send us your top ten repeats, and we will tell you which sentence fixes each".
+
 ## How this applies to your role
 
 This matters because a repeat question is the cheapest high-quality signal in this entire
@@ -224,6 +291,67 @@ fails the same query the same way, with more confidence.
 | Needs weighting | Yes, badly | Less: a repeat is self-weighting |
 | Output | A percentage | An edit |
 
+## Building it for real
+
+The golden path diagnoses two failures in a twenty-question set that the author
+wrote, against a corpus that holds still. In a real team the questions come from
+support queues, forums and search logs in their thousands, the people who see
+them are not the people who can fix them, and a fix has to be shown to work.
+These are the questions that come up, with the answer this guide would give.
+
+**Intake: where do the repeat questions come from?** From the systems that
+already record them: ticket categories or tags, the internal search log, forum
+threads marked as duplicates, and the questions an AI assistant answered badly.
+Ask support for a monthly export of the top repeats with counts, not a stream of
+individual tickets. One shared list, refreshed on a schedule, beats an open
+channel that nobody owns.
+
+**Clustering: how do you decide two questions are the same?** Group by the
+answer they need, not by their wording. Start with a person sorting a sample by
+hand, because the categories are the finding. Use embeddings or keyword
+clustering only to scale a scheme a person has already defined, and spot-check
+the clusters every cycle; automatic clustering happily merges questions that
+need different pages.
+
+**Ownership: who fixes a repeat, and how does support hand it over?** The
+documentation team owns the fix and support owns the report. Create a standing
+issue type for "repeat question" that carries the reader's wording and the
+count, and give it a service level, such as triage within a week. Close the loop
+by telling support which page and sentence now answer it, so the canned reply
+can link there.
+
+**Diagnosis: how do you tell a vocabulary gap from a missing answer at scale?**
+Run the two cheap checks from this page on every cluster. Is the answer present
+anywhere in the corpus, and does the reader's wording appear on the page that
+holds it? Present and absent-word is a one-sentence fix. Absent altogether is a
+writing task. Both present and still failing is a ranking or structure problem;
+see [retrieval evaluation](retrieval-evaluation.md).
+
+**Proof: how do you show the fix worked?** Record the repeat's count for a fixed
+period before the change and the same period after, as a rate per active user,
+not a raw count. Add the question to your [golden set](retrieval-evaluation.md)
+so the retrieval improvement is measured in CI. Do not claim the ticket drop was
+caused by the page unless the comparison controls for releases and traffic;
+[support deflection](support-deflection.md) explains why.
+
+**Terminology: what if the reader's word is wrong?** Use it anyway, beside the
+correct term, and say which is which. Readers search with the words they have,
+including outdated product names and competitors' terms. Record the pair in the
+[style guide](style-guide.md) so the next writer does not remove it as sloppy,
+and so [terminology drift](terminology-drift.md) checks know it is deliberate.
+
+**Placement: where does the sentence go when several pages are candidates?** On
+the one page that answers the question, ideally in its first paragraph or a
+heading. Never add it to every related page, and never to an explanation page
+about the topic, because each copy competes for the same query. If two pages
+answer it, consolidate them first.
+
+**Recurrence: how do you know a fixed repeat stays fixed?** Keep each closed
+repeat as a case in the golden set, with its expected source page, and run the
+set on every documentation change. A rename or restructure that removes the
+reader's word will then fail a build instead of reopening the support queue
+months later.
+
 ## Explaining it to your team
 
 **Lead with the reframing.** "A question asked forty times is a defect report
@@ -282,6 +410,33 @@ repository. What is missing is frequency: there is no ticket queue and no query
 log, so these are candidates rather than a ranked backlog, and the
 [demonstrated](../demonstrated.md) page records that limit rather than implying
 the method was validated against real repeat volume.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The Vocabulary Problem in Human-System
+  Communication](https://bibbase.org/network/publication/furnas-landauer-gomez-dumais-thevocabularyprobleminhumansystemcommunication-1987),
+  Furnas, Landauer, Gomez and Dumais, Communications of the ACM, 1987. The
+  classic study showing how rarely two people choose the same word for the same
+  thing, and why many aliases beat one chosen term. The mechanism behind the
+  vocabulary gaps this page measures.
+- [KCS v6 Practices
+  Guide](https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide),
+  Consortium for Service Innovation, v6 released 2016, updated 2025. The support
+  industry's method for capturing, reusing and improving knowledge as cases are
+  solved. Read the Solve Loop sections for how support teams treat reuse as a
+  signal.
+- [Search-Log Analysis: The Most Overlooked Opportunity in Web UX
+  Research](https://www.nngroup.com/articles/search-log-analysis/), Susan
+  Farrell, Nielsen Norman Group, 2017. A step-by-step method for reading top
+  queries, reformulations and zero-result searches, and for comparing visitors'
+  vocabulary with the site's.
+- [Search
+  analytics](https://docs.readthedocs.com/platform/stable/guides/search-analytics.html),
+  Read the Docs. What a documentation host records about searches, and how to
+  read frequent queries with no results as content gaps, and frequent queries
+  for existing pages as findability gaps.
 
 ## Related
 

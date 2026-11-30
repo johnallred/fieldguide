@@ -27,6 +27,73 @@ The second half is what makes it a mindset rather than a slogan: it includes
 knowing when the answer is "nothing, this was genuinely a one-off", because
 building a system for every instance is its own failure.
 
+## Overview
+
+Documentation teams spend much of their time fixing things readers report: a
+broken link, a sample that no longer runs, a page that uses the wrong term, a
+feature that shipped without a page. Each fix takes minutes, and each leaves the
+conditions that produced the defect in place. A systems mindset treats the
+defect as evidence about those conditions. You still fix the instance, and then
+you ask what let it reach a reader and change that, so the next one is caught or
+cannot happen.
+
+**The problem it solves is a backlog that grows with the product.** A team that
+only fixes instances has as much work next quarter as this one, plus whatever
+the product added. A team that turns recurring defects into gates has a backlog
+that grows with what is genuinely new, which is much slower. The difference
+compounds, and it is the main reason two documentation teams of the same size
+can end up in very different places.
+
+**The idea comes from several fields that reached it independently.** Systems
+thinkers such as Donella Meadows argued that the rules of a system, its
+information flows and its feedback loops are far stronger places to intervene
+than individual quantities. Site reliability engineering made it operational.
+Google's SRE book describes blameless postmortems that look for systemic causes
+rather than at the person involved, and it defines toil as manual, repetitive,
+automatable work that grows with the service and should be engineered away.
+Manufacturing has long had error-proofing: designing a part so that it cannot be
+assembled the wrong way.
+
+**In practice it is four questions asked in order.** What allowed this to reach
+a reader? What is the smallest thing that closes the whole class? What does that
+gate not cover? And is this class worth a gate at all? The answers usually point
+to something in this guide: [link checking](link-checking.md), [code-sample
+validation](code-sample-validation.md), [cold-start
+testing](coldstart-testing.md), [prose linting](prose-linting.md), a required
+field in the [content model](content-model.md). The pages for those concepts are
+long because each is one answer to the first question.
+
+**The strongest answers make the defect impossible rather than detectable.** A
+gate catches a mistake after someone makes it. A [closed
+vocabulary](taxonomy.md) means an invalid value cannot be written down, and a
+[generator](templates-scaffolding.md) means the conforming page is also the
+easiest one to start. This is what "the right way is easier than the wrong way"
+means, and it is stronger than validation, which only makes the right way
+mandatory.
+
+**It is easier to see against the alternatives.** Heroics, fixing every report
+quickly and personally, feel responsive and scale with headcount. More review
+catches more defects but adds the same cost to every change, including the ones
+that were fine. Blaming or retraining the person who made the mistake treats a
+missing gate as a character flaw, which the postmortem literature argues against
+for good reason: people act reasonably on what the system shows them.
+
+**Its limits are the costs of gates themselves.** Every check is friction on
+every future contributor, and the people who pay it are not the ones who
+benefit. A check that fails spuriously teaches people to ignore red builds,
+which is worse than having no check. Two instances are not yet a pattern, and a
+gate built on a guess gets routed around. And some classes belong to someone
+else: if the API changes without warning, a documentation gate is a workaround,
+and the real fix is a conversation with engineering through [implementation
+feedback](implementation-feedback.md).
+
+**For documentation work, it is what turns the role from producing pages into
+building mechanisms.** Pages are one mechanism among several, alongside tests,
+templates, validators, defaults and [guided workflows](guided-workflows.md). The
+same habit applies to social problems: a page an engineer keeps getting wrong
+has a class, and the fix is usually a template or a [review](docs-review.md)
+checklist rather than another conversation.
+
 ## How this applies to your role
 
 The short version is: you fix the class of problem, not just the instance. The
@@ -211,6 +278,68 @@ The phrase for this is "systems where the right way is easier than the wrong
 way", and it is a stronger claim than validation. Validation makes the
 right way mandatory, which is a different and more annoying thing.
 
+## Building it for real
+
+The golden path turns one defect into one gate in one repository. In a real
+organization, gates accumulate, contributors outnumber the people who built the
+checks, some classes cross team boundaries, and every check has to keep earning
+its place. These are the questions that come up when you run a documentation
+operation this way, with the answer this guide would give.
+
+**Choosing: which instance fixes become class fixes?** The ones you have seen at
+least twice, that reached a reader, and that a reliable check can detect. Keep a
+simple log of instance fixes with a class label; review it monthly and build the
+gate for the class that recurs most and costs readers most. Building on the
+first instance is guessing, and guessing produces gates that misfire.
+
+**Reliability: what false positive rate is acceptable?** Close to none for a
+blocking check. Start every new check as a warning or a report, measure how
+often it is wrong on the real corpus, and promote it to blocking only when
+nearly every failure is real. Give it a narrow, visible escape hatch with a
+limit, as the Explaining section's skip-ratio example does, because an unlimited
+skip becomes the default.
+
+**Ownership: who maintains a gate after it is built?** The team that built it,
+named in the check's configuration, with a documented way to report a false
+positive. An unowned check outlives the people who understood it and becomes the
+kind of mystery failure contributors disable. Put every gate in a list with its
+owner, what class it closes and when it last caught something.
+
+**Pruning: how do you know when to remove a gate?** When it has caught nothing
+real in a long period, or when its warnings are routinely ignored. Removing a
+check is as much a systems fix as adding one; [content
+retirement](content-retirement.md) is the same discipline applied to pages.
+Review the list of gates on a schedule, for example twice a year, and remove or
+demote at least the worst one.
+
+**Cross-team classes: what if the cause is in someone else's system?** Build the
+cheapest detection on your side, so the problem is visible with a named cause,
+and take the class fix to the owning team with evidence: count, examples and
+cost to readers. [Working with engineers](working-with-engineers.md) and
+[implementation feedback](implementation-feedback.md) cover the conversation. Do
+not build an elaborate workaround that hides the problem from the people who
+could fix it.
+
+**Contributors: how do you keep gates from driving people away?** Make every
+failure message say what is wrong, where, and how to fix it, and make the common
+fix automatic where you can. Run the same checks locally as in CI, through
+[documentation CI](documentation-ci.md) and pre-commit hooks, so contributors
+learn about a failure in seconds rather than after a push. A gate that teaches
+is tolerated; a gate that only blocks is resented.
+
+**Measurement: how do you show the mindset is paying off?** Track recurring
+defects by class over time: reports per class before and after its gate, and the
+share of new reports that fall into a class you already gate. The second number
+should fall. If the backlog still grows at the rate the product grows, you are
+fixing instances under another name. [Docs analytics](docs-analytics.md) and
+[repeat questions](repeat-questions.md) supply the reader-side numbers.
+
+**Judgment: how do you avoid over-engineering?** Before building a gate,
+estimate what the class costs readers per quarter and what the gate will cost
+contributors per day, and write both numbers in the pull request that adds it.
+If you cannot estimate the first, you do not understand the class yet. If the
+second is larger, fix the instance and move on.
+
 ## Explaining it to your team
 
 **How to explain it.** Tell a two-level story with a number.
@@ -312,6 +441,26 @@ hindsight and the reasoning is not. A reader cannot tell from the commit whether
 the class was seen at the time or found later during an audit, and in at least
 two of those four cases it was found later. Saying so is the only honest version
 of this page.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Leverage Points: Places to Intervene in a
+  System](https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/),
+  Donella Meadows, Donella Meadows Project archive. The ranked list of places to
+  intervene, from parameters at the bottom to rules, information flows and
+  paradigms above them. The clearest short case for changing structure instead
+  of adjusting numbers.
+- [Postmortem Culture: Learning from
+  Failure](https://sre.google/sre-book/postmortem-culture/), John Lunney and Sue
+  Lueder, Google SRE book, 2017. How blameless postmortems find systemic causes
+  and produce preventive fixes. A template for the first of the four questions
+  on this page.
+- [Eliminating Toil](https://sre.google/sre-book/eliminating-toil/), Vivek Rau,
+  Google SRE book, 2017. A precise definition of toil and the argument for
+  engineering it away. Maps closely onto the instance fixes that fill
+  documentation backlogs.
 
 ## Related
 

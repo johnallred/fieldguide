@@ -26,6 +26,68 @@ code with your library.
 The distinguishing property is that **it acts on your examples directly and
 cannot ask whether one was meant to be complete.**
 
+## Overview
+
+Many developers now meet a library's documentation second-hand. They ask a
+coding agent in their editor to write the integration, and the agent reads the
+docs, or remembers an older version of them, and writes the code. The
+documentation still decides whether the result works, but its reader is now a
+program that copies examples into files and keeps going.
+
+**The problem is old; the volume is new.** Documentation has always mixed
+complete examples with fragments that assume earlier setup, and human readers
+have always stitched fragments from several pages into code that never existed
+anywhere. A person who got stuck asked a question or gave up. An agent does the
+same stitching quickly, confidently and at scale, and the result arrives as a
+support ticket that looks like your documentation is broken.
+
+**Agents get library knowledge from three places, and only one of them is
+current.** The first is training data, which is months or years behind and mixes
+every version the model ever saw. The second is what the agent fetches while
+working: your pages, a Markdown copy of them, or an [llms.txt](llms-txt.md)
+index that points to those copies. The third is a tool that injects
+documentation on request, through [MCP](mcp.md) or a skill; services such as
+Context7 exist because the first source keeps producing APIs that do not exist.
+Your documentation only influences the second and third, so it has to be
+reachable as clean text and has to win against the model's memory.
+
+**Guessing is the default when the page is silent.** A sample with no import
+line invites the agent to infer one, and inferred names are where invented APIs
+come from. Research on package hallucination makes the scale concrete: across
+sixteen code-generating models, a meaningful share of suggested packages did not
+exist, and a package name that does not exist is one anyone can register. A
+complete, versioned, tested example removes the need to guess.
+
+**What helps an agent is specific and checkable.** Imports in every sample,
+defined names or an explicit marker saying where they come from, the version a
+sample targets, one canonical complete example, and text equivalents for
+anything shown only in a diagram. This page treats the unmarked fragment as the
+defect and offers two fixes: make a sample self-contained, or mark it as a
+fragment and name its prerequisite. Both can be enforced in CI with an AST check
+and [sample validation](code-sample-validation.md).
+
+**It is a different reader from an assistant, and a different job from agent
+instructions.** An [assistant](ai-assistants.md) retrieves a chunk to answer a
+question, so it rewards findable headings and complete sentences. A coding agent
+copies code, so it rewards runnable samples. [Context kits and
+skills](agent-skills.md) tell an agent how to work inside a repository; this
+page is about the public documentation it reads to use someone else's library.
+The three overlap in the corpus and should not be confused in the plan.
+
+**The limit is that you do not control the agent.** You cannot choose its model,
+its prompt or whether it reads your page at all instead of relying on memory.
+Measuring the effect of documentation changes means running real agents on
+checkable tasks, as this page's last section describes, and that work is still
+young. Benchmarks such as SWE-bench measure agents on real repository issues,
+but no standard benchmark measures documentation as the variable.
+
+**For documentation teams the payoff is a stricter version of an old standard.**
+Self-contained, tested, versioned samples were always good practice for people.
+Agents make the cost of skipping them visible and measurable, which turns a
+style preference into a defect with a ticket attached. The same work helps
+[crawlability](crawlability.md), [accessibility](accessibility.md) and every
+human who copies a sample.
+
 ## How this applies to your role
 
 Coding agents are an audience of their own, separate from AI assistants, and
@@ -420,6 +482,68 @@ thing.
 | More samples | Three unmarked fragments are worse than one complete example |
 | An `llms.txt` alone | A map does not make a sample runnable |
 
+## Building it for real
+
+The golden path checks the samples on a handful of pages for undefined names. A
+real documentation set has thousands of samples in several languages, several
+supported versions, generated reference pages and contributors who do not know
+the rules. These are the questions that come up when making documentation work
+for coding agents becomes routine, with the answer this guide would give.
+
+**Enforcement: how do you keep samples agent-safe as people add them?** Run the
+undefined-names check and [sample validation](code-sample-validation.md) on
+every pull request in [documentation CI](documentation-ci.md), and fail on an
+unmarked fragment. Standardize one marker set in the [style
+guide](style-guide.md) and the contributor template. Reviewers should not be the
+enforcement; they miss imports for the same reason readers do.
+
+**Languages: does this work beyond Python?** Yes, with a parser per language.
+Use each language's own compiler or type checker where you can, because "does it
+compile in isolation" is the cheapest honest test. For languages where that is
+slow, extract samples into a test project per page type and build the project.
+Do not settle for regular expressions; they cannot tell a definition from a use.
+
+**Versions: which version does a sample claim to be for?** Every sample on a
+versioned site belongs to the version of the page it sits on, and the canonical
+complete example states its pinned dependency versions in the code itself.
+Publish older [versions](versioning.md) with a visible banner and keep them out
+of llms.txt by default, so an agent fetching the index sees current material
+first.
+
+**Machine access: how does an agent get clean text?** Serve a Markdown copy of
+each page beside the HTML, publish an [llms.txt](llms-txt.md) that points to
+them, and keep URLs stable with redirects for every move. If your product is
+used heavily through agents, also expose the docs through an [MCP
+server](mcp.md) or a tool such as Context7, built from the same source. Never
+maintain a separate corpus written for agents; it drifts.
+
+**Measurement: how do you know a change helped?** Run a small set of checkable
+tasks with a real agent against two versions of the docs, as described above,
+before and after a significant change. Between those runs, track support tickets
+that contain stitched or invented code, and count unmarked fragments and
+undefined names in CI as the leading indicator. Hold the model fixed when
+comparing.
+
+**Generated reference: does this apply to API reference pages?** Yes, and it is
+easier there. [Reference generators](api-reference-generation.md) can emit a
+self-contained example per operation from the specification, with imports and
+client construction included. Make the generator do it once rather than asking
+writers to do it a thousand times.
+
+**Security: what about samples that touch credentials or invented packages?**
+Never put a real-looking key in a sample; use an environment variable and say
+so. Name every dependency explicitly with its install command, because an agent
+that guesses a package name can install a malicious one registered under that
+name. Treat a sample that tells the reader to disable a security check as a
+defect, because an agent will copy it without the paragraph of caveats.
+
+**Ownership: who decides which pages get self-contained samples?** The
+documentation team, per page type, written into the [content
+model](content-model.md): reference pages self-contained, how-to steps marked
+fragments with a named prerequisite, one canonical example per product area.
+Engineers own keeping the canonical example passing, because it runs in their CI
+as well as yours.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the concatenation failure,
@@ -521,6 +645,28 @@ actually opened the files before concluding the content does not matter. A 100%
 pass rate on both means the task is too easy. And if success depends on which
 model you used more than on which documentation you supplied, the experiment is
 measuring the model and has to be re-run with that held fixed.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [We Have a Package for You! A Comprehensive Analysis of Package Hallucinations
+  by Code Generating LLMs](https://arxiv.org/abs/2406.10279), Spracklen et al.,
+  2024, USENIX Security 2025. The measured case for why an unstated dependency
+  is a security problem as well as a usability one.
+- [The /llms.txt file](https://llmstxt.org/), Jeremy Howard, September 2024. The
+  proposal for a Markdown index at the site root and Markdown copies of each
+  page. Short, and the clearest statement of how a site can offer agents clean
+  text.
+- [Context7](https://github.com/upstash/context7), Upstash. An open-source tool
+  that feeds current, version-specific library documentation into coding agents
+  through MCP or a skill. Read its README for the problem statement and for how
+  your docs might be consumed this way.
+- [SWE-bench: Can Language Models Resolve Real-World GitHub
+  Issues?](https://arxiv.org/abs/2310.06770), Jimenez et al., ICLR 2024. A
+  benchmark built from real GitHub issues, where a model must edit the actual
+  codebase to resolve each one. A model for designing checkable documentation
+  tasks of your own.
 
 ## Related
 

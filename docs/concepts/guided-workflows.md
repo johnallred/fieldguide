@@ -28,6 +28,70 @@ The concrete form is usually a command rather than a page: `release-check`,
 `onboard`, `new-integration`. It replaces a checklist page where a human reads
 an item, decides whether it is done, and ticks it.
 
+## Overview
+
+Most standards in a documentation team live as pages: a release checklist, a
+contributor onboarding guide, a list of steps for adding an integration. A page
+can describe a standard but cannot tell whether anyone met it. The person
+following it decides each item is done, usually under time pressure, and the
+record that results is self-reported. A guided workflow moves the standard out
+of the page and into a process that checks each step as the person goes, so
+finishing the process and meeting the standard become the same thing.
+
+**It is the third of three ways to encode a standard.** A
+[template](templates-scaffolding.md) produces an artifact with the right shape.
+A validator, such as a [custom linter](custom-linters.md) or a [documentation
+CI](documentation-ci.md) check, says whether an artifact is right. A guided
+workflow walks a person through a process, calling validators at each step and
+sometimes scaffolding. It is the most ambitious of the three because it owns the
+order of work as well as the result, and it usually takes the form of a command,
+such as a release check or an onboarding command, rather than a page.
+
+**The idea has close relatives in interface design.** The wizard pattern in
+software walks a user through a rare or unfamiliar process one step at a time.
+Nielsen Norman Group's guidance recommends wizards for novices and infrequent
+tasks, and warns against them for experts and repeated work. The GOV.UK service
+manual's "one thing per page" advice for forms applies the same thinking to
+public services. Command-line design guidelines add the conventions a terminal
+workflow needs: suggest the next command, write errors that say what to do, and
+never make a prompt the only way to provide input.
+
+**A guided workflow differs from a wizard in one important way.** A wizard
+collects input, so a fixed order makes sense: later questions depend on earlier
+answers. A guided workflow mostly verifies, and verification steps are usually
+independent of one another. The golden path below shows what happens when a
+workflow treats a written order as a dependency: it stops at the first failure,
+and the person learns about one problem per run. The fix is to separate sequence
+from dependency, keep an explicit and short list of steps that genuinely gate
+the rest, and run everything else.
+
+**What makes the result trustworthy is the step design.** Each step needs a name
+that reads like a checklist item, a specific detail when it passes, a specific
+remedy when it fails, and deterministic behavior. A flaky step does more damage
+than a missing one, because it teaches people to rerun until green and to
+distrust the record. The blocking message is also documentation: it is read at
+exactly the moment the reader is stuck and motivated, which makes it the most
+reliably read text the team will write.
+
+**The alternatives are the checklist page and the [playbook](playbooks.md).** A
+checklist is cheap to change and honest about nothing. A playbook routes a
+person through decisions that depend on judgment, which a linear workflow cannot
+do. The workflow wins where the steps are mechanical and checkable, such as
+[release readiness](release-readiness.md), contributor onboarding and content
+audits. It loses where the next step depends on interpreting what was observed,
+as in much of incident response.
+
+**The limits are cost and coverage.** Every checklist line becomes a function
+that must be written, tested and maintained, and steps that need human judgment,
+such as whether a release note is clear, cannot be fully checked. A workflow
+that claims to verify those is self-reporting again, just with better
+formatting.
+
+For documentation work the payoff is a record that is true. A release that
+passed a guided workflow has evidence attached to each claim, and a new writer
+who ran the onboarding workflow has been taught the standard by the places it
+stopped them.
+
 ## How this applies to your role
 
 This matters because a checklist asks a question the reader is badly placed to answer.
@@ -230,6 +294,67 @@ answers "is the repository correct" for a machine; a guided workflow answers
 "what do I do next" for a person, with names, details and a record. The same
 function can serve both, and the presentation is the difference.
 
+## Building it for real
+
+The golden path builds a three-step workflow over one repository and shows that
+sequence is not dependency. A real workflow is run by many people, on several
+machines and in CI, changes as the standard changes, and has to handle steps
+that need a person. These are the questions a team building one has to answer,
+with the answer this guide would give.
+
+**Interactive and CI use: one workflow or two?** One workflow with two modes.
+Every step must run unattended, with prompts only when a person is at a terminal
+and a flag equivalent for every prompt, as the command-line guidelines
+recommend. CI runs the same steps with no input, so the local record and the CI
+record cannot disagree.
+
+**Human judgment: how do you include a step a machine cannot check?** Make it an
+explicit attestation step that records who confirmed it and when, and present it
+differently from verified steps in the output. Keep these few and name them
+honestly. When an attestation is regularly wrong, that is the signal to find a
+partial automated check for it.
+
+**Gates: who decides what is on the gate list?** The workflow's owner, in
+review, with a one-line reason per gate in the code. Default to no gate. A step
+belongs on the list only when later steps read what it creates or need its
+state, as the reference table says. Review the list whenever a step is added,
+because new steps tend to arrive with `break` attached.
+
+**Change: how does the workflow keep up with the standard?** Treat the workflow
+as the standard. A change to the standard is a pull request to the workflow,
+reviewed by the people who own the standard, and the prose description of the
+standard is generated from the step names and reasons. If a separate standards
+page exists, it will drift from the workflow, and readers will trust the wrong
+one.
+
+**Resume: what if a run takes a long time or is interrupted?** Make steps
+idempotent and record results per step, so a rerun can skip what already passed
+on the same inputs. Wizard guidance makes the same point for interfaces: let
+people leave and resume. Never cache a pass across a change to the files the
+step reads.
+
+**Flakiness: what do you do with a step that sometimes fails?** Fix it or remove
+it the same week, and never add an automatic retry that hides the cause. A
+workflow's value is that a pass means something, and one nondeterministic step
+makes every pass doubtful. Track failure rates per step so the flaky one is
+visible.
+
+**Audiences: do contributors outside the team run it too?** Yes, and that is
+where it pays most, because outside contributors know the standard least. Ship
+it with the repository, document how to run it in the contributing guide, and
+make each failure message link to the page that explains the rule. [Partner
+documentation](partner-documentation.md) programs benefit the same way.
+
+**Records: is the output evidence?** Store the output of every release run with
+the release, including step names, details and versions. When someone later asks
+whether a release met the standard, the answer is a file, not a memory. Do not
+store anything sensitive that a step happened to print.
+
+**Measuring it: how do you know the workflow helps?** Count runs per completed
+release and the time from first run to pass. A rising run count usually means a
+new gate that should not be one, or failure messages that do not say what to
+fix.
+
 ## Explaining it to your team
 
 **Lead with the self-report problem.** "A checklist asks the reader to decide
@@ -335,6 +460,32 @@ at once and says nothing about what to do next, and both are worth having for
 different readers. What travels beyond this repository is the measurement, four
 runs against two for the same three defects, and the finding that six of seven
 steps in an apparently sequential process do not gate the next one.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Wizards: Definition and Design
+  Recommendations](https://www.nngroup.com/articles/wizards/), Raluca Budiu,
+  Nielsen Norman Group, 2017. When step-by-step guidance helps, when it gets in
+  the way of experts and repeated tasks, and how to show progress and allow
+  resuming.
+
+- [Command Line Interface Guidelines](https://clig.dev/), Aanand Prasad, Ben
+  Firshman, Carl Tashian and Eva Parish (no date on the page). The conventions a
+  terminal workflow should follow: prompts only at a terminal, a flag for every
+  prompt, actionable errors and suggested next steps.
+
+- [Structuring forms](https://www.gov.uk/service-manual/design/form-structure),
+  Government Digital Service, GOV.UK Service Manual, 2018. The "one thing per
+  page" approach and the discipline of justifying every question before asking
+  it.
+
+- [Backstage Software
+  Templates](https://backstage.io/docs/features/software-templates/), Backstage
+  Project Authors, current documentation (no date on the page). A production
+  example of a guided multi-step process that collects input, runs steps and
+  shows per-step logs when one fails.
 
 ## Related
 

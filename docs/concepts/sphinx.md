@@ -27,6 +27,70 @@ build fails**.
 It is the strictest of the generators and the hardest to adopt, and those are
 the same fact.
 
+## Overview
+
+Sphinx solves the problem of documentation that has to stay true to a codebase.
+Most generators treat a page as text with links in it, and a link is just a URL
+that may or may not still exist. Sphinx treats a page as a structured document
+whose references point at named objects: a function, a class, a configuration
+option, a label. When the object disappears or changes name, the reference
+cannot resolve, and a strict build fails. That turns a whole class of drift from
+a reader's problem into a build error.
+
+**It came out of the Python project.** The Python documentation's own "About"
+page describes Sphinx as a generator originally created for Python and now
+maintained as an independent project, and Python's docs are still built with it.
+It builds on Docutils, the Python library that defines
+[reStructuredText](restructuredtext.md), and adds what a multi-page technical
+manual needs: a table-of-contents tree across files, cross-references between
+them, indexes, and output to HTML, LaTeX for PDF, ePub and other formats from
+the same source. Its users now include the Linux kernel and Project Jupyter as
+well as most of the Python ecosystem.
+
+**The architecture explains both its strength and its learning curve.** Sphinx
+reads every source file into a doctree, collects every label and documented
+object into an environment, then resolves references and writes output. Domains
+give each language its own namespace of object types, so a Python function and a
+C++ class are checked against different symbol tables. Directives and roles are
+the extension points: `autodoc` pulls signatures and docstrings from code,
+[doctests](doctests.md) run examples, and `intersphinx` resolves references to
+other projects through the inventory file each Sphinx build publishes. All of
+this is configured in `conf.py`, which is a Python program rather than a data
+file.
+
+**Authors no longer have to write reStructuredText.** The MyST parser lets pages
+be written in a [Markdown](markdown.md) dialect that keeps Sphinx's roles and
+directives, so a team can get typed cross-references without asking every
+contributor to learn a second markup language. The golden path below uses it.
+reStructuredText remains the native format and the one most existing Sphinx
+projects, and most of its documentation, assume.
+
+**Compared with the alternatives, Sphinx trades ease for guarantees.**
+[MkDocs](mkdocs.md) with Material produces an attractive site faster, and
+`mkdocstrings` gives it checked Python API references, but its build verifies
+much less by default. [Docusaurus](docusaurus.md) and other JavaScript [static
+site generators](static-site-generators.md) suit interactive, component-heavy
+sites and have no notion of a symbol. Doxygen covers C and C++ reference well
+and narrative documentation poorly, which is why many C++ projects pair it with
+Sphinx through a bridge extension. Where the deliverable is reference
+documentation for a library, especially across languages or projects, Sphinx's
+checks are hard to match.
+
+**Its limits are cost and polish.** The first page takes longer to produce than
+in any other common generator. Error messages use Docutils vocabulary. Theme
+choice is narrower and customization is more involved. Strictness has a price
+too: `nitpicky` mode warns about every reference it cannot resolve, including
+third-party types, and an existing project needs a session of `nitpick_ignore`
+entries before the build is clean.
+
+**For documentation work, Sphinx is the clearest example of a build as a
+correctness gate.** Its value is not the HTML it produces. It is that renaming a
+function, deleting a section or moving a page breaks the build at the moment of
+the change, in the pull request that made it, which is the promise of
+[docs-as-code](docs-as-code.md) made concrete. Even teams that choose another
+generator benefit from knowing what Sphinx checks, because those are the gates
+they will have to build themselves.
+
 ## How this applies to your role
 
 Documentation for Python and C++ tooling, such as simulation and graphics
@@ -288,6 +352,66 @@ set coherent.
 | Symbols are renamed often enough to hurt | The team has no Python experience |
 | You need cross-project references | You need a site this afternoon |
 
+## Building it for real
+
+The golden path documents one small package, in one language, with a clean build
+and no history. A real Sphinx project has a large API, warnings that accumulated
+before anyone enforced them, several output formats, versions to publish and
+contributors who have never seen reStructuredText. These are the questions a
+team running Sphinx for real has to answer, with the answer this guide would
+give.
+
+**Strictness: how do you turn on `-W` and `nitpicky` for an existing project?**
+In stages. Build once with `--keep-going` to see every warning, fix the real
+ones, and put the rest in `nitpick_ignore` or `nitpick_ignore_regex` with a
+comment saying why. Then turn on `-W` in [CI](documentation-ci.md) so the count
+can only fall. Avoid broad `suppress_warnings` entries; they hide new problems
+along with the old ones.
+
+**Authoring format: MyST or reStructuredText?** MyST for new narrative pages
+when contributors already write Markdown, and reStructuredText where the project
+already uses it or where docstrings must render in `autodoc`. Do not convert a
+working reStructuredText corpus just to switch; mixed projects build fine, and a
+conversion risks breaking references for no reader benefit.
+
+**Docstrings: who owns the reference content?** The engineers who own the code,
+with a docstring style enforced by a linter in the code's own CI. Writers own
+the narrative pages, the docstring style guide and the review of public API
+docstrings. `autodoc` only publishes what is in the source, so a weak docstring
+is a code review problem; see [generated API
+reference](api-reference-generation.md).
+
+**Imports: how does `autodoc` get at the code in CI?** Install the package into
+the docs build environment instead of editing `sys.path`, and pin the
+documentation dependencies separately from runtime ones. Use
+`autodoc_mock_imports` for heavy optional dependencies, such as GPU libraries,
+that the docs build cannot install, and check that mocked modules are not hiding
+real import errors.
+
+**Cross-project references: how many `intersphinx` mappings should you keep?**
+Only the projects you actually reference, pinned to the version you document
+against where the project publishes versioned inventories. Inventory fetches are
+network calls that can fail or slow a build, so cache them in CI and decide
+whether an unreachable inventory should fail the build or only warn.
+
+**Build time: what do you do when builds get slow?** Use incremental builds
+locally with `sphinx-autobuild`, and parallel reading with `-j auto` in CI where
+your extensions declare themselves parallel safe. Cache the environment pickle
+between CI runs for pull request builds, and keep a full clean build for
+publishing so a stale cache never ships.
+
+**Outputs and hosting: where does the PDF come from, and who publishes?** Build
+HTML on every pull request and other formats only where readers need them,
+because the LaTeX toolchain is large and fails in its own ways. Hosting on Read
+the Docs gives versioned builds and pull request previews with little setup;
+self-hosting needs [preview deployments](preview-deployments.md) and
+[versioning](versioning.md) built by hand.
+
+**Ownership: who owns `conf.py`?** One named maintainer, because `conf.py` is
+code. Keep logic in it small, move anything complex into a local extension
+module with tests, and upgrade Sphinx and its extensions in a dedicated pull
+request that builds the full site with warnings as errors.
+
 ## Explaining it to your team
 
 **Lead with the rename.** "Sphinx's build fails when a function referenced in
@@ -343,6 +467,30 @@ function and the build fails with `py:func reference target not found` and exit
 what it buys back incrementally. Both corrected this page: one fixed a quoted
 output line, the other replaced a six-times claim with a comparison that
 inverts.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Sphinx documentation](https://www.sphinx-doc.org/en/master/), the Sphinx
+  developers. The official site: tutorial, usage guide, extension reference and
+  changelog. The tutorial is the right first hour; the usage guide is where you
+  live afterward.
+-
+  [Configuration](https://www.sphinx-doc.org/en/master/usage/configuration.html),
+  the Sphinx developers. Every `conf.py` setting, including `nitpicky`,
+  `nitpick_ignore` and `suppress_warnings`, with the warning codes you need to
+  adopt strict mode gradually.
+- [sphinx.ext.intersphinx: Link to other projects'
+  documentation](https://www.sphinx-doc.org/en/master/usage/extensions/intersphinx.html),
+  the Sphinx developers. How inventories map object names to URLs, and how to
+  configure the mappings that make cross-project references checkable.
+- [MyST Parser overview](https://myst-parser.readthedocs.io/en/latest/),
+  Executable Book Project. The Markdown route into Sphinx, with roles and
+  directives intact.
+- [Read the Docs documentation](https://docs.readthedocs.com/platform/stable/),
+  Read the Docs, Inc. A widely used hosting platform for Sphinx projects,
+  covering builds on push, multiple versions and pull request previews.
 
 ## Related
 

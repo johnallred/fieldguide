@@ -27,6 +27,71 @@ The retrieval is the easy half. The hard half is everything around it: when to
 refuse, what to do with a follow-up question, and how a wrong answer gets
 noticed and fixed.
 
+## Overview
+
+Readers have always arrived at documentation with a question rather than a page
+in mind. Search gives them a list of pages and leaves the reading to them; an
+assistant reads for them and answers in a paragraph, with links to where the
+answer came from. The appeal is obvious, and so is the risk: the assistant
+speaks for the documentation, and a wrong answer in that voice is worse than a
+missing page.
+
+**Underneath, it is retrieval wrapped in a conversation.** The core is a [RAG
+pipeline](rag.md): find passages, assemble them, generate an answer that cites
+them. What turns that into a product is the layer around it. The assistant has
+to decide whether a question is in scope, whether the retrieved text is good
+enough to answer from, how to read a follow-up that only makes sense after the
+previous turn, and what to record so someone can improve it. This page argues
+that most of those decisions are editorial, which is why documentation teams
+should own them.
+
+**Conversation is the part most teams underestimate.** People ask a first
+question in full and the second one in fragments. A retriever that sees only the
+latest turn gets "what about for quantized models" with no subject, retrieves
+nothing useful, and refuses. The fix is to rewrite each turn into a standalone
+query before retrieval, an approach the research literature calls rewrite,
+retrieve, read. Without it, an assistant behaves like a search box with better
+prose, and turns per conversation quietly settle near one.
+
+**Refusal is the main design decision, not an edge case.** An assistant that
+never refuses fabricates whenever the corpus is silent. One that refuses too
+often loses its readers, usually without anyone filing a bug. The useful design
+separates two refusals: out of scope, which points elsewhere, and low
+confidence, which records a documentation gap in the reader's own words. The
+threshold between answering and refusing has to be set on labeled questions, as
+this page's golden path shows, not guessed.
+
+**Wrong answers carry the organization's name.** In Moffatt v. Air Canada, a
+Canadian tribunal held the airline responsible for a support chatbot that
+described a bereavement refund policy differently from the airline's own linked
+page. The tribunal rejected the idea that the chatbot was separate from the rest
+of the website. For a documentation team, the lesson is that an assistant's
+answer is published content, with the same need for review, correction and
+ownership as a page.
+
+**It competes with search and with the page itself.** Search is cheaper, more
+transparent and shows the reader the ranking. A page carries caveats,
+prerequisites and related links that an answer drops. An assistant wins when
+questions span several pages or use vocabulary the pages do not, and when
+readers are willing to click a citation to check. It loses when the corpus is
+thin or stale, because it cannot be better than what it retrieves.
+
+**Internal and external assistants are different products.** An internal
+assistant has a known audience, a forgiving failure mode and colleagues who will
+report a bad answer, which is why this page recommends starting there. A public
+assistant needs stricter scope, visible citations,
+[guardrails](hallucination-guardrails.md) in front of the answer, and
+[permission filtering](partner-documentation.md) for anything not meant for
+everyone.
+
+**For documentation work, its best output is not the answers.** The question log
+is a record of what readers ask in their own words. Gap refusals are a
+prioritized backlog. [Repeat questions](repeat-questions.md) point at pages that
+exist and do not land. Measured with [answer-quality
+evaluation](ai-answer-quality.md) and read alongside [search
+logs](search-log-analysis.md), an assistant becomes the research instrument most
+documentation teams never had.
+
 ## How this applies to your role
 
 You meet assistants from two sides. Sometimes you build or feed one, usually
@@ -536,6 +601,75 @@ and people learned not to try.
 | It cannot say "nobody wrote this yet" without you logging it | Gaps look like failures |
 | Internal and external need different scope and tone | And different [visibility filtering](partner-documentation.md) |
 
+## Building it for real
+
+The golden path builds the assistant layer over a small fixed corpus, with one
+audience, one language and a person reading every answer. A deployed assistant
+has none of that. These are the questions that come up once real readers are
+asking real questions, with the answer this guide would give.
+
+**Ownership: who is responsible for what it says?** The documentation team, for
+scope, refusal thresholds and the corpus; engineering, for uptime and the
+retrieval stack. Write that down before launch. An assistant's answers are
+published content, so a reported wrong answer needs the same path as a reported
+wrong page: triage, a fix to the page or the threshold, and a reply to the
+reader.
+
+**Internal or public: where do you launch first?** Internal. Colleagues report
+bad answers, the audience is known, and a wrong answer costs a correction rather
+than a support case or a liability. Launch publicly only when the internal
+version has a calibrated threshold, a working gap report and a refusal rate in
+the healthy band from the reference section. A public assistant also needs a
+visible note that answers can be wrong and a link to the source page on every
+answer.
+
+**Access control: who can see which answers?** Filter at retrieval by the
+reader's identity, never in the prompt. Partner-only, internal-only and
+unreleased content must be excluded before ranking, as [RAG](rag.md) and
+[partner documentation](partner-documentation.md) describe. Where audiences must
+never mix, run separate indexes and, if needed, separate assistants.
+
+**Freshness: what happens when the docs change?** Rebuild the index from the
+docs publish in [documentation CI](documentation-ci.md), and show the index date
+in the interface. Remove [retired](content-retirement.md) pages in the same run.
+If the product has versions, ask or infer the reader's version and filter on it;
+an answer that mixes two [versions](versioning.md) is wrong in a way that looks
+right.
+
+**Recalibration: when does the threshold need to move?** Whenever the corpus,
+the retriever, the embedding model or the generation model changes. Keep the
+labeled set of answerable and unanswerable questions in the repository, run it
+in CI, and fail the build when false refusals or fabrications cross a limit. Add
+real questions from the log to the set every month, because a set written by the
+corpus's author makes the assistant look better than it is.
+
+**Monitoring: how do you know it is helping?** Watch refusal rate, gap refusals
+per week, turns per conversation, citation click-through and feedback, from the
+reference section's metrics table. Review a random sample of answers every week,
+not just the ones with negative feedback, because most readers who get a bad
+answer leave without saying so. Track whether support tickets on the covered
+topics fall; see [support deflection](support-deflection.md).
+
+**Abuse and injection: what if a reader or a page tries to steer it?** Keep the
+assistant's tools read-only, so the worst a manipulated answer can do is be
+wrong. Ingest only content you control, and keep user-generated content such as
+forum posts out of the index or in a separate one. Rate-limit by user, and log
+prompts that try to change the assistant's instructions so you can see the
+pattern.
+
+**Languages: what about readers who ask in another language?** Answer from the
+[localized](localization.md) corpus when it exists and is current, and say when
+an answer comes from the source-language page instead. Calibrate refusal per
+language, because retrieval scores shift with language. Do not let the model
+translate an answer from the English page silently; that hides which version the
+reader is relying on.
+
+**Cost: what drives the bill?** Generation, scaled by context size and number of
+turns. The follow-up rewriting step adds a small model call per turn, which is
+worth it. Cap the context budget, cache answers to common questions only if you
+invalidate them on publish, and measure cost per answered question rather than
+per request.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the two refusals, because they
@@ -639,6 +773,26 @@ ceiling means the model is answering from its own weights, so the test is not
 measuring your corpus. Accuracy that does not drop when you shuffle the
 retrieved chunks means the same thing, and it is the cheapest check available:
 corrupt the context deliberately and confirm the answers get worse.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Moffatt v. Air Canada, 2024 BCCRT
+  149](https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do),
+  Civil Resolution Tribunal of British Columbia, February 2024. The decision
+  holding an airline responsible for its support chatbot's wrong answer. Short
+  and readable, and the clearest case for treating assistant answers as
+  published content.
+- [Query Rewriting for Retrieval-Augmented Large Language
+  Models](https://arxiv.org/abs/2305.14283), Ma et al., 2023. The rewrite,
+  retrieve, read framework: rewriting the reader's question before retrieval.
+  Read the introduction for why the query is a separate thing to get right.
+- [Guidelines for Human-AI
+  Interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/),
+  Amershi et al., Microsoft Research, CHI 2019. Eighteen design guidelines for
+  AI products. A checklist for the product decisions around the model, which is
+  where this page says the hard work is.
 
 ## Related
 

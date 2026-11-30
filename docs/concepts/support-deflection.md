@@ -31,6 +31,74 @@ the documentation and measurable today with no audience. **Deflection achieved**
 is whether support volume actually fell because of it, which is a property of
 the world and needs a comparison almost nobody sets up.
 
+## Overview
+
+Support costs money per question, and documentation can answer a question
+without costing anything per reader. Deflection is the name for that saving: a
+question the documentation answered, so nobody had to answer it in a ticket, a
+chat or a call. It is the outcome that ties documentation most directly to a
+budget line, which is why teams are funded on it and why it is so often
+overstated.
+
+The idea comes from the support industry's move toward self-service. Support
+organizations noticed that most customer demand never reaches an assisted
+channel at all, and that the knowledge used to solve cases could be published
+and reused. The Knowledge-Centered Service practices, maintained by the
+Consortium for Service Innovation, built that into a method. The same body's
+guidance on measuring self-service is candid that page views, searches and
+sessions do not map neatly to issues resolved, and that not every successful
+self-service visit is a ticket avoided.
+
+**The core difficulty is that deflection is a counterfactual.** It claims a
+ticket would have been filed and was not, which is a statement about an event
+that did not happen. You cannot count it directly. You can only infer it from a
+comparison, and the comparison is usually missing. That is why this page splits
+the idea in two.
+
+**Deflection capability is a property of the corpus.** Does the documentation
+contain the answer, and does it hand that answer over when asked? Both halves
+can be checked today with a [golden set](retrieval-evaluation.md) of questions
+and no audience: *answerable* means the facts are somewhere in the corpus, and
+*findable* means the right page comes back first. The gap between the two is the
+most useful number on the page, because it identifies questions that more
+writing will not fix. Those need better ranking, better structure, or the
+reader's word on the page, which is the subject of [repeat-question
+analysis](repeat-questions.md).
+
+**Deflection achieved is a property of the world.** Did support volume actually
+fall because of the documentation? Answering that needs a baseline and a
+comparison that holds other causes still. Releases, traffic growth, triage
+policy, product fixes and seasonality all move ticket volume, often further than
+a documentation change does. The rigorous answer is a controlled experiment,
+such as a staged rollout where some users see the new page and others do not
+yet. Cheaper approaches, such as reporting a rate per active user or tagging
+tickets with whether the asker saw the page, remove some confounds and should be
+named as what they are.
+
+**Proxies fill the space between the two.** Zero-result searches show content
+gaps with high reliability. Search volume for a topic is directional.
+Helpfulness widgets and page views say very little about resolution. The
+practical skill is to report each figure under its real name: a capability
+figure labeled as capability, a proxy labeled as a proxy, and an achieved figure
+only when a comparison supports it. A before-and-after ticket chart with nothing
+controlled is the most common artifact in this area and supports no causal
+claim.
+
+**Weighting is the other limit.** A golden set counts every question once, but
+real demand is uneven: one question may be asked hundreds of times a month and
+another twice. Frequency comes from [search logs](search-log-analysis.md) or a
+ticket queue, and without it a capability figure is a ceiling on a sample, not a
+forecast of savings.
+
+**For documentation work, the value is in what the split lets you say.** It lets
+a team report a real, reproducible number today without claiming more than it
+knows, and it turns the request "prove docs reduce support" into a concrete plan
+for the instrumentation that would. It also points the work in the right
+direction, because a content gap needs a writer and a retrieval gap needs a
+sentence, a heading or a ranking fix. [Documentation
+analytics](docs-analytics.md) supplies the instruments, and the support team
+supplies the queue that makes the achieved half measurable.
+
 ## How this applies to your role
 
 This matters because deflection is the one documentation outcome that converts directly into money,
@@ -194,6 +262,64 @@ conversation rather than during it.
 | "Just give me a percentage" | The capability figure, labeled as capability |
 | "Our competitor claims 40%" | Ask what they controlled for |
 
+## Building it for real
+
+The golden path measures capability on twenty author-written questions with no
+ticket queue, no audience and no money at stake. A real deflection program has a
+support organization, a finance team asking for a number, real ticket data and
+confounds everywhere. These are the questions it has to answer, with the answer
+this guide would give.
+
+**Baseline: what do you need before you can claim anything?** At least one full
+quarter of ticket data with a consistent category or tag for the topic, and the
+active-user count for the same period. Agree the category definitions with
+support before the documentation change ships, because a taxonomy changed
+afterward makes the comparison meaningless.
+
+**Attribution: how do you connect a ticket to the documentation?** Ask in the
+ticket form which pages the user read, or capture the documentation pages viewed
+in the session that led to the ticket, if your privacy review allows it. Tag
+each ticket as content gap, retrieval gap, or not a documentation problem during
+triage. That three-way tag is the cheapest high-value instrumentation in this
+area.
+
+**Experiment design: how do you get a real comparison?** Stage the rollout.
+Release the new or rewritten page to one locale, plan or product area first, and
+compare ticket rates on that topic against the groups that have not received it
+yet. If staging is impossible, compare against a similar topic that did not
+change, and say that this is weaker evidence.
+
+**Reporting: what number goes to leadership?** The capability figure, labeled as
+capability, plus the trend of the ticket rate per thousand active users for the
+topics you changed. Never convert either into dollars saved without the
+controlled comparison. If asked for one percentage, give the capability figure
+and the sentence explaining what it is not.
+
+**Weighting: how do you rank which gaps to close first?** Weight each golden-set
+question by how often it is actually asked, from support tags or [search
+logs](search-log-analysis.md). Then close the highest-frequency
+answerable-but-not-findable questions first, because they are the cheapest
+deflection available. [Prioritizing documentation work](docs-prioritization.md)
+covers the rest of the queue.
+
+**Channels: what about deflection through an AI assistant?** Treat the
+[assistant](ai-assistants.md) as a separate channel with its own capability
+measure: grounded answers on the same golden set, measured as [AI answer
+quality](ai-answer-quality.md). Log when a conversation ends in a ticket. A
+confident wrong answer that prevents a ticket is not deflection; it is a
+deferred and more expensive ticket.
+
+**Ownership: who owns the deflection number?** Support owns ticket volume and
+the tagging; documentation owns the capability figure and the fixes. Put both in
+one shared report with each team's half labeled. A deflection metric owned by
+one side alone tends to be either inflated or ignored.
+
+**Durability: how do you keep capability from eroding?** Run the golden set in
+CI on every documentation change and every search configuration change, and add
+a case for each new repeat question support reports. Capability drops quietly
+when pages are renamed or restructured, and the ticket queue notices weeks
+later.
+
 ## Explaining it to your team
 
 **Lead with the split, because it is the part most people have not separated.**
@@ -252,6 +378,32 @@ of 70 percent, and a gap of six named cases. What does not exist is a ticket
 queue, an audience, or any baseline, so nothing here is a claim about support
 volume, and the [demonstrated](../demonstrated.md) page records the achieved
 half as having no demonstration in either repository.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Self-Service
+  Measures](https://library.serviceinnovation.org/KCS/Measuring_Self-Service_Success/30_Self-Service_Measures),
+  Consortium for Service Innovation, 2020, revised 2026. The support industry's
+  own guidance on measuring self-service, including why activity counts do not
+  equal avoided cases and why trending against your own baseline beats an
+  absolute figure.
+- [KCS v6 Practices
+  Guide](https://library.serviceinnovation.org/KCS/KCS_v6/KCS_v6_Practices_Guide),
+  Consortium for Service Innovation, v6 released 2016, updated 2025. The method
+  behind most support-side knowledge programs, useful for speaking the support
+  team's language about capture, reuse and content health.
+- [Trustworthy Online Controlled Experiments: A Practical Guide to A/B
+  Testing](https://experimentguide.com/), Ron Kohavi, Diane Tang and Ya Xu,
+  Cambridge University Press, 2020. The standard reference on running a
+  controlled comparison properly, which is what any claim of deflection achieved
+  ultimately needs.
+- [Search-Log Analysis: The Most Overlooked Opportunity in Web UX
+  Research](https://www.nngroup.com/articles/search-log-analysis/), Susan
+  Farrell, Nielsen Norman Group, 2017. A practical method for the search-log
+  proxies, especially zero-result queries, that supply the frequency weights a
+  golden set lacks.
 
 ## Related
 

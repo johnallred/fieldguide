@@ -27,6 +27,78 @@ It is the content-task cousin of [AI answer quality](ai-answer-quality.md), whic
 back. This asks whether the text produced from it was any good, which is a
 harder question because there is no single correct output to compare against.
 
+## Overview
+
+A prompt or model change in a content workflow is usually judged by someone
+reading a few outputs and deciding they look better. That is how a change ships
+that quietly halves recall: the outputs a person can see got cleaner, and the
+defects it stopped finding are, by definition, not on the screen. Output
+evaluation replaces that impression with a number computed against examples
+someone labeled by hand.
+
+**It descends from two older practices.** One is the test suite: a fixed set of
+inputs with known expected results, run on every change. The other is
+information retrieval and classification, which gave the field precision, recall
+and the habit of reporting both. Generated text complicates both inheritances,
+because there is rarely one correct output to compare with. The work of
+evaluation is mostly deciding what "correct" means for a task and writing that
+down as labels.
+
+**There are three ways to grade an output.** *Code-based grading* checks
+something mechanical: a required string, a valid format, a flag that matches the
+source. It is the fastest and most reliable, and it covers more content tasks
+than people expect. *Human grading* is the most flexible and the slowest.
+*Model-based grading*, often called LLM-as-judge, asks a second model to score
+an output against a rubric. Anthropic's evaluation guidance ranks them in
+roughly that spirit: use code where it works, a tested model judge where it does
+not, and people sparingly, because they are slow and expensive.
+
+**Model judges need their own evaluation.** The research that popularized the
+method found that strong judges agreed with human preferences about as often as
+humans agreed with each other. It also documented systematic biases, including
+favoring the first answer shown, favoring longer answers and favoring the
+judge's own outputs. A judge is therefore a second system to measure, on a
+labeled set, before its scores mean anything. Where no answer key exists,
+pairwise comparison, which asks which of two outputs is better, is easier to do
+consistently than absolute scores.
+
+**For content tasks, the labeled set is the asset.** A small set of real pages,
+labeled by people, including clean pages and deliberately ambiguous ones, is
+worth more than any public benchmark. Benchmarks such as HELM measure models
+across many scenarios and dimensions, which is useful for choosing a model and
+says little about your audit prompt on your corpus. Your set is the only thing
+that can say whether this week's change helped.
+
+**The metrics are simple and the reporting is where people go wrong.** Precision
+and recall fail in opposite directions, and a single combined score hides which
+one moved. Which failure is acceptable depends on who pays for it: a
+human-reviewed audit should favor recall, and anything that edits or blocks
+without review should favor precision. The Reference section has the table; the
+point is that the choice is a product decision, not a statistical one.
+
+**Evaluation also has hard limits.** It measures agreement with labels, so it is
+only as good as the labeling, and a small set can detect large changes but not
+small ones. It cannot judge whether writing is good, whether a page is true to
+the implementation, or whether readers succeeded. Those need
+[review](docs-review.md), [reading the code](reading-code-to-verify.md) and
+[time to first success](time-to-first-success.md). Treating an evaluation score
+as a quality score is the most common misuse.
+
+**Compared with the alternatives, it is cheap.** Spot-checking costs nothing up
+front and fails silently. Production A/B tests are powerful but need traffic and
+a mature product. A labeled set of a few dozen cases takes a day to build, runs
+in seconds and catches the regressions that matter most. Practitioners writing
+about AI products describe the same layering: fast automated checks on every
+change, regular review of real outputs, and experiments only once the product is
+mature.
+
+**For a documentation team, evaluation is what makes the rest of this category
+trustworthy.** [Judging where AI can be trusted](ai-trust-judgment.md) depends
+on knowing how often a task fails. [Hallucination
+guardrails](hallucination-guardrails.md) need a measured false-positive rate.
+And every prompt change in the [content lifecycle](llm-content-lifecycle.md)
+needs a number to defend it.
+
 ## How this applies to your role
 
 It is the third part of applying [LLMs](llm-content-lifecycle.md) to content work, after prompting, and
@@ -491,6 +563,55 @@ is this concept again one level up. **Pairwise comparison** asks which of two
 outputs is better, which humans do far more reliably than absolute scoring and
 which is the right method when the task has no answer key at all.
 
+## Building it for real
+
+The golden path scores one prompt against one small labeled set, once, on a
+laptop. In practice the set grows, the prompts multiply, labelers disagree and
+the model underneath changes without warning. These are the questions a team has
+to answer, with the answer this guide would give.
+
+**Ownership: who owns the labeled set?** The team that owns the task owns its
+set, kept in the same repository as the prompt, with a short note per case.
+Changes to labels go through review like code, because relabeling a case is the
+easiest way to make a score go up.
+
+**Labeling: how do you handle disagreement between labelers?** Have two people
+label a sample independently and measure how often they agree. Where they
+disagree, discuss and record the decision in the case note. The agreement rate
+is the ceiling on any automated score, so report it next to the score.
+
+**Growth: how should the set change over time?** Add every real failure found in
+production as a new case, labeled, so the same bug cannot return unnoticed.
+Never remove a case because it is hard. Version the set, and compare scores only
+across runs on the same version.
+
+**Overfitting: how do you stop tuning to the set?** Split it: a development set
+you look at while changing prompts, and a held-out set you run only before
+release. If the two diverge, the prompt has learned your examples rather than
+the task.
+
+**Model judges: when is LLM-as-judge acceptable?** Only after you have measured
+its agreement with human labels on your own cases and found it close to the
+human-to-human rate. Randomize the order of compared outputs, keep the rubric
+specific, and recheck agreement whenever the judge model changes; see [AI answer
+quality](ai-answer-quality.md).
+
+**Automation: where does evaluation run?** Code-graded cases run in
+[documentation CI](documentation-ci.md) on every prompt or configuration change,
+and fail the build on a regression beyond the set's resolution. Model-graded and
+human-graded runs happen before release and on a schedule, because a provider
+can change a model with no change on your side.
+
+**Production: how do you evaluate what users actually see?** Log inputs and
+outputs, sample them weekly, and have a person grade the sample with the same
+rubric. Disagreements between production samples and the offline set mean the
+set no longer represents real traffic.
+
+**Cost: what does evaluation cost to run?** Code grading is close to free. Model
+grading costs one extra model call per case per run, which is small for a set of
+fifty. Human grading is the real cost, so spend it on building and auditing
+labels rather than on routine runs.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the tradeoff that eyeballing
@@ -597,6 +718,26 @@ claim that matches loosely. A refusal rate of 100% means the prompt is
 over-constrained and the system is useless rather than safe. And if scores do
 not move when you deliberately corrupt the retrieved context, the grader is
 reading the answer rather than comparing it with anything.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot
+  Arena](https://arxiv.org/abs/2306.05685), Zheng et al., NeurIPS 2023 Datasets
+  and Benchmarks Track. The paper behind most model-judge practice, including
+  measured agreement with humans and the position, verbosity and
+  self-enhancement biases.
+- [Holistic Evaluation of Language Models](https://arxiv.org/abs/2211.09110),
+  Liang et al., 2022, later in TMLR. Why accuracy alone is not enough, and a
+  model for evaluating across several dimensions and scenarios.
+- [Define success criteria and build
+  evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests),
+  Anthropic, Claude Platform Docs (undated). A practical guide to code-based,
+  human and model-based grading, with rubric advice for judges.
+- [Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/), Hamel
+  Husain, March 2024. A practitioner's account of layered evaluation: unit
+  tests, review of logged traces and A/B tests, with a real case study.
 
 ## Related
 

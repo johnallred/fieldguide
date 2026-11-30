@@ -30,6 +30,64 @@ requires the model to supply it from elsewhere, which is the behavior you are
 trying to prevent. **Retrieval quality is an upper bound on grounded answer
 quality**, and the bound is measurable without a model in the loop at all.
 
+## Overview
+
+When an assistant answers from your documentation, the reader judges the
+documentation by the answer. A wrong answer does not show the page that would
+have corrected it, and a right answer does not show which page earned the
+credit. Measuring answer quality is how a documentation team finds out what
+readers are actually being told, and how much of that is the corpus's doing.
+
+**The difficulty is that three systems produce one answer.** Retrieval chooses
+the passages, a prompt frames them, and a model writes the reply. A
+documentation team usually owns only the corpus that retrieval searches. This
+page's answer is to measure in layers: whether the retrieved context could
+support a correct answer, whether the answer was built correctly from it, and
+whether it helped the reader. The first layer costs almost nothing and needs no
+model; the second needs a model and a grader; the third needs people.
+
+**Retrieval sets the ceiling, and the ceiling is the documentation team's
+number.** If the facts an answer needs are not in the retrieved chunks, a
+correct answer can only come from the model's own training, which is the
+behavior a grounded assistant is built to avoid. So grounded@k, the share of
+questions whose top k chunks contain the required facts, bounds grounded answer
+quality. Its curve across k separates ranking problems from content problems,
+which decides whether to spend on a reranker or on writing.
+
+**Model-graded evaluation came next, and it brought its own measurement
+problems.** Frameworks such as Ragas score the context, the answer's
+faithfulness to it, and the answer itself, without hand-written reference
+answers. The research on model judges is encouraging and cautionary at once: the
+MT-Bench study found strong judges agreeing with human preferences about as
+often as humans agree with each other, and also named position, verbosity and
+self-enhancement biases. A grader is an instrument that needs
+[calibrating](output-evaluation.md) against human labels before its numbers mean
+anything.
+
+**Each layer is compared with cheaper and dearer alternatives.** Feedback
+buttons are cheap and nearly useless on their own, because most readers who get
+a bad answer leave without clicking. Support tickets are a strong signal but
+arrive late and mixed with everything else. Human review of sampled answers is
+the most trustworthy measure and does not scale. A practical program uses all of
+them, with the free deterministic metrics running on every change and the
+expensive ones on a schedule.
+
+**The limits are about what a number can hide.** A golden set written by the
+corpus's author is easier than real questions, and a page that quotes a golden
+question wins its own test. A model that already knows the subject can answer
+well with irrelevant context, which scores as success on every retrieval metric.
+And no metric on this page says whether the assistant beats the search box; that
+needs both measured side by side on the same questions.
+
+**For documentation work, the value is that it turns arguments into numbers.**
+When an assistant gives a wrong answer, someone will ask whether the docs or the
+model were at fault. A grounded@k curve, a [retrieval
+evaluation](retrieval-evaluation.md) harness and a sample of graded answers
+settle it. More often than teams expect, the remaining failures are vocabulary:
+the reader's word is missing from the page that answers the question, a fix that
+belongs to [style guides](style-guide.md) and [search log
+analysis](search-log-analysis.md) rather than to infrastructure.
+
 ## How this applies to your role
 
 This matters because readers have stopped arriving at documentation and started arriving at
@@ -252,6 +310,65 @@ the mistake quoted it again and cost the same five points.
 | Would a reader have been satisfied | A reader |
 | Is the assistant better than the search box | Both, measured side by side |
 
+## Building it for real
+
+The golden path measures one retriever against twenty questions its author
+wrote, with no model in the loop and nothing changing. A production assistant
+changes weekly in its corpus, its prompt and its model, and its readers ask
+questions no author predicted. These are the questions a team faces when answer
+quality becomes a metric it reports, with the answer this guide would give.
+
+**The golden set: where do the questions come from?** From real logs, as soon as
+there are any. Start with author-written questions to get the harness running,
+then replace most of them with questions sampled from assistant logs, [search
+logs](search-log-analysis.md) and support tickets, stratified by topic. Keep a
+set of questions the corpus deliberately does not answer, so refusal is measured
+too. Review the set every quarter and retire cases that every system passes.
+
+**Ownership: who reports the number, and which number?** The documentation team
+reports retrieval grounding, which it can move; the assistant's owners report
+answer correctness and usefulness. Report all three side by side with the layer
+named. A single blended score invites the argument this measurement exists to
+prevent, about whose fault a drop is.
+
+**Model judges: when can you trust an automated grader?** Only after it agrees
+with human labels on your own cases. Label a hundred answers by hand as pass or
+fail, run the grader on them, and report its precision and recall against the
+human labels. Use a different model as the judge from the one answering,
+randomize the order of anything it compares, and recheck agreement whenever you
+change either model; see [output evaluation](output-evaluation.md).
+
+**Change: when do you rerun the evaluation?** On every change to the corpus, the
+chunking, the retriever, the prompt or the model, in [documentation
+CI](documentation-ci.md). The deterministic retrieval metrics are cheap enough
+to run on every pull request. Run the model-graded layer nightly or on release,
+and run it on a schedule even with no changes, because hosted models change
+underneath you.
+
+**Regression: what fails the build?** A drop in grounded@k at your chosen k
+beyond the noise you measured, or any previously passing case that now fails.
+Set thresholds from a few repeated runs, not from a target someone picked. A
+failing case should show the question, the expected source and the chunks
+actually retrieved, so the person fixing it starts with a diagnosis.
+
+**Contamination: how do you keep the set honest?** Store the golden questions
+outside the indexed corpus, and check in CI that no indexed page quotes one.
+Choose the required facts before looking at what the retriever returns. When a
+fix is written to pass a specific case, add a fresh case for the same topic that
+the fix did not see.
+
+**Production monitoring: what do you watch between evaluations?** A weekly
+random sample of real answers graded by a person, refusal rate, gap refusals and
+the [repeat questions](repeat-questions.md) that keep coming back. Compare the
+sample's pass rate with the offline score; a widening gap means the golden set
+no longer represents real traffic. Feed every graded failure back into the set.
+
+**Cost: how much evaluation is enough?** The retrieval layer is close to free,
+so run all of it always. Spend model calls on a few hundred well-chosen cases
+rather than thousands of easy ones, and spend human time on the cases the grader
+and the humans disagree about. A small set that is read and acted on beats a
+large one that only produces a dashboard.
+
 ## Explaining it to your team
 
 **Lead with the ceiling, because it reframes the whole problem.** "The model and
@@ -314,6 +431,24 @@ here grades an answer, there is no faithfulness scoring and no refusal testing,
 so the whole second layer of the table above is unmeasured and the
 [demonstrated](../demonstrated.md) page records the concept as partial on that
 basis.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Ragas: Automated Evaluation of Retrieval Augmented
+  Generation](https://arxiv.org/abs/2309.15217), Es et al., 2023, revised 2025.
+  A framework for scoring retrieval, faithfulness and generation quality without
+  hand-written reference answers. Read it to see what reference-free metrics
+  measure and what they assume.
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot
+  Arena](https://arxiv.org/abs/2306.05685), Zheng et al., NeurIPS 2023 Datasets
+  and Benchmarks Track. The study behind most use of model graders, including
+  the biases a judge brings. Read it before trusting any automated score.
+- [Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/), Hamel
+  Husain, March 2024. A practitioner's account of building evaluation in levels,
+  from cheap assertions to human review, and of checking a model judge against
+  human labels. The most practical of the three.
 
 ## Related
 

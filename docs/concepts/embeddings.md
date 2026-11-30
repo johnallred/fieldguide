@@ -27,6 +27,67 @@ vectors.
 That is the whole idea. Everything interesting is in what "similar meaning"
 turns out to mean in practice, which is not always what you want.
 
+## Overview
+
+Keyword search fails when the reader and the author use different words. A
+developer asks why responses are slow; the page that answers says to lower the
+batch size and never mentions slowness. Embeddings exist to close that gap. They
+map text to points in a space where nearness tracks meaning, so a question and
+its answer can match without sharing a term. Every dense retrieval step in a
+[RAG](rag.md) pipeline runs on them.
+
+**The idea grew from words to passages.** Word2vec, published by Mikolov and
+colleagues in 2013, showed that vectors learned from large text
+collections capture useful relations between words. Sentence-BERT, from Reimers
+and Gurevych in 2019, adapted a transformer so that whole sentences could be
+embedded once and compared cheaply with cosine similarity. Dense Passage
+Retrieval, in 2020, showed that a dual encoder trained on questions and passages
+could beat a strong BM25 baseline on open-domain question answering. Modern
+embedding models, hosted or local, are descendants of that last step.
+
+**The system has a few moving parts, and they trade speed against accuracy.** A
+bi-encoder embeds queries and documents separately, so documents can be embedded
+once at ingestion and stored in a [vector store](vector-stores.md); at query
+time only the question is embedded. A cross-encoder reads the query and a
+document together and scores them, which is more accurate and cannot be
+precomputed, so it is used as a reranker over a short candidate list.
+Dimensions, normalization and the model's context window decide what each vector
+costs to store and how much of a chunk it actually reads.
+
+**Embeddings are compared with lexical search, and the honest answer is that
+each covers the other's blind spot.** BM25 matches exact terms and explains
+itself, and it misses paraphrase. Embeddings catch paraphrase and blur exactly
+the details developer questions hinge on: identifiers, version numbers and
+polarity. That is why the practical pattern for documentation is hybrid search
+with a reranker, not a choice between the two. Learned sparse models and
+multi-vector models sit between the poles, and they are worth knowing as names
+more than as defaults.
+
+**There is no best model in general.** The MTEB benchmark, which spans many
+tasks, datasets and languages, found that no single embedding method led on all
+of them. Leaderboard rank therefore says little about how a model behaves on
+your corpus, with your readers' vocabulary and your product's identifiers. A
+small model scored against your own questions is a better guide than a large one
+chosen from a chart.
+
+**The limits are structural rather than temporary.** A similarity score has no
+explanation attached, so when retrieval is wrong you cannot ask the vector why.
+Scores are not comparable across queries, so a fixed threshold misbehaves. Text
+past the model's context window is dropped without warning. And vectors from
+different models, or different versions of one model, cannot be compared, so the
+model is a dependency of the index in the way a schema is a dependency of a
+database.
+
+**For documentation work, embeddings matter because they decide which page an
+assistant reads, and because writers can influence them.** The gap embeddings
+close is the gap between how readers phrase things and how authors do. Writing
+headings and summaries in the reader's words narrows that gap for every
+retriever at once, lexical or dense, and it does not break when a model is
+upgraded. Understanding embeddings well enough to diagnose a wrong match is what
+lets a docs team tell a content fix from an engineering one;
+[chunking](chunking.md) and [retrieval evaluation](retrieval-evaluation.md) are
+the next steps in that diagnosis.
+
 ## How this applies to your role
 
 You may never be asked to choose an embedding model, but you will own content
@@ -327,6 +388,61 @@ For a 5,000-page corpus at roughly 8 chunks per page:
 Embedding is cheap. **Re-embedding carelessly is what costs**, which is why
 chunk identity is a design decision rather than an implementation detail.
 
+## Building it for real
+
+The golden path embeds a few chunks with one small model on one machine and
+inspects the similarities by hand. A production index holds tens of thousands of
+chunks, outlives several model releases, serves readers in more than one
+language and sometimes holds content that must not leave the building. These are
+the questions that come with that, with the answer this guide would give.
+
+**Model choice: how do you pick one?** Shortlist two or three models that fit
+your constraints on hosting, language and context window, then score each on
+your own question set with [retrieval evaluation](retrieval-evaluation.md).
+Choose the smallest one within a point or two of the best. Public leaderboards
+decide the shortlist, never the winner.
+
+**Pinning: what stops the model changing under you?** Record the exact model
+name and version with every index, and refuse to query an index with a different
+model. For hosted models, use versioned model identifiers rather than aliases
+that can move. A model upgrade is a planned migration, not a dependency bump.
+
+**Migration: how do you move to a new model?** Re-embed the whole corpus into a
+new index alongside the old one, run the evaluation set against both, and switch
+readers only when the new index wins. Keep the old index until the new one has
+served real traffic for a while. Mixing vectors from two models in one index is
+never acceptable, even briefly.
+
+**Truncation: how do you know a chunk was cut off?** Count tokens with the
+model's own tokenizer at ingestion and fail or split any chunk that exceeds the
+context window. Report the longest chunks per run. Silent truncation is the
+commonest embedding bug that no one notices, because the vector still looks
+fine; the cap belongs in the [chunker](chunking.md).
+
+**Query and document handling: are they embedded the same way?** Only if the
+model says so. Many retrieval models expect different prefixes or instructions
+for queries and for documents, and skipping them costs accuracy quietly. Put the
+prefixes in configuration next to the model name, and test that both ingestion
+and query code read the same configuration.
+
+**Languages: what about localized docs?** Use a multilingual model if readers
+ask in one language and the answer exists only in another; otherwise index each
+locale separately with a model suited to it and filter on locale. Evaluate each
+language with its own questions, because a model strong in English can be weak
+elsewhere; see [localization](localization.md).
+
+**Privacy and cost: hosted or local?** Local for anything that is private,
+regulated or partner-only, because a hosted model sees every chunk and every
+query. Hosted is fine for public docs when it saves the team running inference.
+Either way, embedding is cheap and re-embedding everything on every commit is
+not, so incremental ingestion keyed on content hashes is the real cost control.
+
+**Monitoring: how do you notice embedding problems in production?** Run the
+golden question set on a schedule, track recall over time, and alert on drops.
+Log queries that return low-similarity results or lead to refusals, and review
+them in [search log analysis](search-log-analysis.md); a cluster of misses with
+one shared identifier usually means lexical search needs to carry that query.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the failure modes, because
@@ -439,6 +555,31 @@ the norms are 1.0 before believing any score. A model loaded with the wrong pool
 every input, which shows up as a similarity matrix that is uniform rather than
 merely high. And if `hit@1` is at chance level, the chunk order and the vector
 order have come apart, which is an indexing bug rather than a model result.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Efficient Estimation of Word Representations in Vector
+  Space](https://arxiv.org/abs/1301.3781), Tomas Mikolov, Kai Chen, Greg Corrado
+  and Jeffrey Dean, 2013. The word2vec paper. Read the introduction for the idea
+  that meaning can be learned as geometry; the architectures are history now.
+- [Sentence-BERT: Sentence Embeddings using Siamese
+  BERT-Networks](https://arxiv.org/abs/1908.10084), Nils Reimers and Iryna
+  Gurevych, 2019. The paper that made sentence embeddings cheap to compare, and
+  the clearest explanation of why bi-encoders can be indexed and cross-encoders
+  cannot.
+- [Dense Passage Retrieval for Open-Domain Question
+  Answering](https://arxiv.org/abs/2004.04906), Vladimir Karpukhin et al., 2020.
+  The evidence that a trained dual encoder can outperform BM25 on question
+  answering, and the template most retrieval embeddings still follow.
+- [MTEB: Massive Text Embedding Benchmark](https://arxiv.org/abs/2210.07316),
+  Niklas Muennighoff, Nouamane Tazi, Loïc Magne and Nils Reimers, 2022, revised 2023.
+  The benchmark behind most model leaderboards, and its own finding that
+  no single model wins everywhere. Read it before trusting a leaderboard.
+- [SentenceTransformers Documentation](https://sbert.net/), Hugging Face
+  (undated). The practical library for local embedding and cross-encoder
+  reranking, with guides to semantic search and retrieve-and-rerank pipelines.
 
 ## Related
 

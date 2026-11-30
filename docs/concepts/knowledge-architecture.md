@@ -28,6 +28,77 @@ obvious place in a navigation tree while the thing it explains depends on four
 concepts a reader has not met. Information architecture will not tell you that.
 A dependency graph will.
 
+## Overview
+
+A documentation set can be well organized and still impossible to learn from.
+Every page sits in a sensible place in the navigation, every label is clear, and
+a reader who opens the page on retrieval pipelines finds it assumes embeddings,
+chunking and a vector store they have never met. Knowledge architecture is the
+discipline that catches this. It models what is known rather than where pages
+live: the concepts, how they depend on one another, and which ones the rest of
+the material rests on.
+
+**It is a sibling of information architecture, not a replacement.** [Information
+architecture](information-architecture.md) answers "where does this page go and
+what is it called?" and is tested with card sorts, tree tests and [search
+logs](search-log-analysis.md). Knowledge architecture answers "what must a
+reader already know?" and is tested by computing over the relationships. A
+corpus needs both, and they can disagree: the navigation tree can be tidy while
+the dependency graph underneath it is circular or impossibly deep.
+
+The ideas come from several older fields. Educational researchers built concept
+maps, in which concepts are linked by labeled relationships and each map answers
+a focus question; Novak and Cañas give the standard account. Library and
+information science built thesauri and classification schemes, which the W3C's
+SKOS standard now expresses as data, with a clear split between hierarchical
+links (broader and narrower) and merely associative ones (related). Knowledge
+engineering built ontologies, with formal classes, properties and instances.
+Curriculum design contributed the prerequisite graph, the shape that matters
+most for documentation that people learn from.
+
+**The patterns are different graph shapes for different jobs.** A
+[taxonomy](taxonomy.md) is a tree of "is a kind of" relationships, good for
+classification. A prerequisite graph is directed and acyclic, with an edge
+wherever one concept assumes another, good for sequencing. A concept map has
+typed, undirected edges and explains a domain's shape. A topic map is a hub with
+spokes, good for landing pages. A decision graph branches on conditions, which
+is what [playbooks](playbooks.md) are. The commonest confusion is between the
+first two: a taxonomy says what a thing is, a prerequisite graph says what to
+learn first, and a corpus organized only by taxonomy can be perfectly classified
+and still impossible to read in order.
+
+**Once relationships are data, the architecture becomes measurable.** Out-degree
+shows which concepts are load-bearing and should be written first. The longest
+chain shows whether the material is really that deep or has been over-linked.
+Cycles are always defects, because a cycle is a circular explanation. Isolated
+nodes are either gaps or craft skills that everything uses and nothing formally
+requires. A topological order gives a defensible writing and reading sequence.
+None of this is available from a navigation tree, which is the practical
+argument for writing the relationships down.
+
+**The main limit is that the graph is only as honest as its edges.** The rule
+that keeps it useful is that an edge means "assumes", never "is related to".
+Related edges are cheap to add and make everything adjacent, at which point the
+graph has no sequence and computes nothing. A second limit is that graph
+position measures sequence, not importance. Judgment skills such as [reading
+code to verify a claim](reading-code-to-verify.md) sit outside the graph because
+nothing depends on learning them first, and a curriculum built only from the
+graph would leave them out.
+
+**Compared with the alternatives, it costs more and finds more.** A navigation
+tree alone is cheaper and cannot find a reader who finds the page and cannot
+follow it. A full ontology is more expressive and usually far more than a
+documentation team can maintain. A prerequisite graph kept as data beside the
+content, validated in CI, sits in between, and is usually the right amount.
+
+**For documentation work, it matters in three places.** It decides writing
+order, because a page written before its prerequisites has to re-explain its
+foundations. It drives [learning paths](learning-paths.md), which are shortcuts
+through a deep graph for a particular reader. And it feeds the [content
+model](content-model.md) and [metadata](metadata.md) that retrieval systems and
+agents use, so the relationships a person relies on are also available to
+software.
+
 ## How this applies to your role
 
 The relationship is usually precise: you **collaborate** with documentation
@@ -242,6 +313,63 @@ The second row is the discipline that keeps the graph meaningful. It is
 tempting to add an edge whenever two concepts are mentioned together, and the
 result is a graph with no sequence in it.
 
+## Building it for real
+
+The golden path audits one graph, maintained by one author, at one moment. A
+real knowledge architecture is edited by many people, grows every month, serves
+readers with different starting points, and has to stay honest without anyone
+auditing it by hand. These are the questions that come up, with the answer this
+guide would give.
+
+**Storage: where does the graph live?** In the repository, as a data file next
+to the content, with each concept's prerequisites listed on the concept itself.
+Not in a diagramming tool and not in a wiki page. A graph that is not
+machine-readable cannot be validated, and one that lives away from the content
+drifts out of date in the first quarter.
+
+**Enforcement: which rules should fail a build?** Cycles, dangling prerequisites
+that point at no concept, and pages with no concept or concepts with no page.
+Those are binary and always defects. Depth, leaf fraction and tier mismatches
+should be reported in the pull request and reviewed, not enforced, because each
+needs judgment. Run the checks in [documentation CI](documentation-ci.md).
+
+**Edge quality: how do you stop the graph filling with "related" links?**
+Require a reviewer to confirm, for every new edge, that the dependent page
+actually assumes the prerequisite: it uses the term without defining it, or the
+exercise needs the earlier result. Keep "see also" links in prose, where they
+cost nothing, and out of the graph entirely.
+
+**Ownership: who decides what an edge means?** The documentation lead owns the
+definitions and the tier assignments; contributors propose edges in pull
+requests; the people who implement against the content supply the evidence,
+through [implementation feedback](implementation-feedback.md), about where the
+architecture breaks. Hand-assigned importance drifts, so review tiers against
+computed dependents at least once a release.
+
+**Growth: what happens when a new area is added?** Add its concepts with their
+prerequisites before writing the pages, and look at the longest chain first. If
+the new area adds several levels of depth, decide then whether those edges are
+real or whether the new pages should restate a little background instead. Depth
+is far cheaper to prevent than to unwind.
+
+**Audiences: one graph or several?** One graph of concepts, and several
+[learning paths](learning-paths.md) through it for different audiences. A path
+may skip a prerequisite when that audience already has it, and should say so.
+Building a separate graph per audience multiplies maintenance and lets the
+copies disagree.
+
+**Readers: does anyone see the graph?** Yes, in two forms: the prerequisites and
+"leads to" lines on each page, generated from the data, and a reading order
+derived from the topological sort. Do not publish the raw graph as a diagram
+once it is large; it becomes unreadable quickly and adds nothing a generated
+list does not.
+
+**Machines: should retrieval and agents use the graph?** Yes. Export
+prerequisites as [metadata](metadata.md) so an assistant can tell a reader what
+to read first, and so [agent-ready content](agent-ready-content.md) can carry
+its dependencies with it. Keep the export generated from the same data file,
+never maintained by hand.
+
 ## Explaining it to your team
 
 **Lead with the distinction.** "Information architecture organizes pages;
@@ -293,6 +421,27 @@ acyclic and enforced, with prerequisite resolution failing the build and a
 topological order driving the writing sequence. Every number on this page came
 from running the audit against it, including the one that corrected my own
 assumption about tiers.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The Theory Underlying Concept Maps and How to Construct and Use
+  Them](https://cmap.ihmc.us/docs/theory-of-concept-maps), Joseph D. Novak and
+  Alberto J. Cañas, IHMC, 2006, revised 2008. The standard account of concept
+  maps: propositions, linking phrases, cross-links and the focus question.
+  Useful for the discipline of labeling every relationship.
+- [SKOS Simple Knowledge Organization System
+  Reference](https://www.w3.org/TR/skos-reference/), Alistair Miles and Sean
+  Bechhofer (editors), W3C Recommendation, 2009. The standard data model for
+  thesauri and taxonomies. Read the semantic relations section for the clean
+  split between hierarchical and associative links.
+- [Ontology Development 101: A Guide to Creating Your First
+  Ontology](https://protege.stanford.edu/publications/ontology_development/ontology101-noy-mcguinness.html),
+  Natalya F. Noy and Deborah L. McGuinness, Stanford University, undated on the
+  page. A plain, step-by-step guide to modeling a domain, including competency
+  questions to scope the model and the warning that there is no single correct
+  design.
 
 ## Related
 

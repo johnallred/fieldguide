@@ -31,6 +31,67 @@ the failure mode. A parser that does not understand a construct does not raise
 an error. It passes the characters through, so the reader gets `~~struck~~`
 with the tildes attached.
 
+## Overview
+
+Markdown solves a narrow problem very well: it lets a person write structured
+text that reads naturally as plain text and still converts cleanly to HTML.
+Before it, the choices for web writing were raw HTML, which buries the words in
+tags, or a wiki syntax tied to one product. Markdown's conventions came from how
+people already formatted email, with asterisks for emphasis and hyphens for
+lists, so most writers can read a Markdown file the first time they see one.
+
+**It began as one person's syntax, not a standard.** John Gruber released
+Markdown 1.0.1 in December 2004, with a Perl script and a prose description of
+the syntax, crediting Aaron Swartz for feedback on the design. His stated goal
+was readability: a Markdown document should be publishable as it stands, without
+looking marked up. That goal is why Markdown spread, and the prose description
+is why it fragmented. The description left many cases open, the reference script
+had bugs, and every new implementation filled the gaps its own way.
+
+**CommonMark is the attempt to fix the base layer.** John MacFarlane's
+CommonMark specification, now at version 0.31.2 from January 2024, opens by
+listing the questions Gruber's description never answered, such as how far a
+sublist must be indented and whether a heading needs a blank line before it. It
+answers them precisely, with worked examples that double as a test suite. Many
+parsers now aim to conform to it. What CommonMark deliberately leaves out is
+everything beyond the core, such as tables, footnotes and admonitions, and that
+is where the dialects live.
+
+**The dialects are CommonMark plus a chosen set of extensions.** GitHub Flavored
+Markdown is the most widely met: its specification calls it a strict superset of
+CommonMark and adds tables, task lists, strikethrough, extended autolinks and a
+filter on some raw HTML. Python-Markdown, used by [MkDocs](mkdocs.md), predates
+CommonMark and has its own extension ecosystem. MyST, used with
+[Sphinx](sphinx.md), builds on CommonMark and adds the roles and directives that
+made [reStructuredText](restructuredtext.md) powerful. [MDX](mdx.md) mixes
+Markdown with JSX components. Each is a reasonable choice, and content written
+for one rarely renders correctly in another.
+
+**The defining weakness is that Markdown has no errors.** A construct the parser
+does not recognize is passed through as text, so a reader sees literal tildes,
+brackets or colons and the build stays green. CommonMark's own introduction
+makes the point that users often do not notice a rendering difference until
+later. That is the failure this page is built around, and the reason the dialect
+you use has to be a decision written into configuration and checked in CI, not
+an assumption.
+
+**Compared with the alternatives, Markdown trades power for reach.**
+[reStructuredText](restructuredtext.md) and AsciiDoc have one specification
+each, real directives, cross-references that are checked at build time and
+include mechanisms, but fewer people can write them without looking things up.
+DITA and other XML formats offer structured reuse and validation that Markdown
+cannot match, at the cost of specialist tooling. Markdown wins wherever the
+contributors are engineers and the content is mostly prose, code blocks and
+links, which describes most developer documentation.
+
+**For documentation work, Markdown is also a data format now.** The same files
+feed the site, the search index, AI retrieval pipelines and
+[llms.txt](llms-txt.md) exports. Plain, standard constructs survive all of those
+consumers. Tool-specific extensions and raw HTML often survive only the one
+renderer they were written for. Choosing a small, deliberate extension set is
+therefore a decision about portability, [single-sourcing](single-sourcing.md)
+and machine readability, not just about what renders on the site.
+
 ## How this applies to your role
 
 You will meet it alongside MDX in one repository and alongside RST in the next,
@@ -243,6 +304,67 @@ to anything that consumes your source rather than your HTML, including
 [chunking](chunking.md) and [llms.txt](llms-txt.md) generation. A corpus with
 heavy inline HTML is markedly harder to make [agent-ready](agent-ready-content.md).
 
+## Building it for real
+
+The golden path tests one sample file against a handful of parsers. A real
+corpus is thousands of files written by many people over years, rendered by more
+than one tool, and read by both people and machines. These are the questions a
+team authoring in Markdown has to answer, with the answer this guide would give.
+
+**Dialect: which flavor should the team standardize on?** Whatever your [static
+site generator](static-site-generators.md) parses, written down by name with its
+exact extension list in the generator config. If contributors also draft in
+GitHub, include the GFM constructs your parser can support, such as tables and
+task lists, so what they preview in a pull request matches the site. Do not let
+the extension list grow by accident; each addition is reviewed like a
+dependency.
+
+**Gating: how do you catch constructs that silently fail?** Run a check in
+[CI](documentation-ci.md) that renders each page with your real parser and flags
+syntax characters left in the output, such as `~~`, `[ ]` or `:::` outside code.
+Pair it with a structural linter, such as markdownlint, configured to your
+style, and fail the build on both. A Markdown error that only a reader can see
+is the one to automate first.
+
+**Multiple renderers: what happens when GitHub, the site and an IDE disagree?**
+Treat the site's renderer as the source of truth and make the others close
+enough. Keep a sample page that exercises every allowed construct and check it
+in each renderer whenever you upgrade a parser or add an extension. Where they
+cannot agree, avoid the construct rather than writing for one of them.
+
+**Raw HTML: when is it allowed?** Rarely, and only for what Markdown cannot
+express, such as a `<details>` block or an anchor with a specific ID. Raw HTML
+bypasses your linters, can be stripped by GFM's filter or by a sanitizer, breaks
+[accessibility](accessibility.md) checks that expect Markdown structure, and
+turns into noise in AI pipelines. If a pattern needs HTML on many pages, make it
+a shortcode or component instead.
+
+**Migration: how do you move content between dialects?** Convert with a parser,
+not with regular expressions. Pandoc reads and writes most Markdown flavors,
+reStructuredText and HTML, and it handles nesting that pattern replacements
+break. After conversion, run the silent-failure check over the whole corpus and
+read a sample of pages that used extensions, because extensions are where
+conversions lose content. [Content migration](content-migration.md) covers the
+project around it.
+
+**Front matter: who validates it?** Not the Markdown parser, which never sees
+it. Define the fields in a schema as part of your [content
+model](content-model.md), validate every page in CI, and fail on unknown or
+missing required keys. Malformed YAML can blank a whole page, so this gate is as
+important as the Markdown one.
+
+**Machine readers: what should the source look like for AI tools?** Plain
+headings in order, fenced code with a language tag, real lists and tables rather
+than HTML, and no meaning carried only by a visual extension. Those choices make
+the same file work for [chunking](chunking.md) and for people. See [agent-ready
+content](agent-ready-content.md) for the rest.
+
+**Ownership: who decides when the dialect changes?** The person who owns the
+site build, with a pull request that changes the config, the authoring guide and
+the check together. A dialect change that updates one of those three without the
+others is how a corpus ends up with constructs that render on some pages and not
+others.
+
 ## Explaining it to your team
 
 **Lead with the failure mode, not the feature list.** "Markdown is a family of
@@ -288,6 +410,27 @@ is the gate from step 5, with seven tests covering both directions, including
 the case that keeps it honest: a page discussing the syntax inside a fence must
 not be flagged for using it. This guide's own corpus is clean, which the test
 asserts rather than assumes.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Markdown](https://daringfireball.net/projects/markdown/), John Gruber, Daring
+  Fireball, version 1.0.1, 2004. The original project page and the stated design
+  goal of readability as plain text. Read it to understand what Markdown was
+  for, then read CommonMark to see what it left unspecified.
+- [CommonMark Spec](https://spec.commonmark.org/), John MacFarlane, version
+  0.31.2, 2024. The precise definition of the base layer, with examples that
+  double as tests. Section 1.2 explains why the original description was not
+  enough.
+- [GitHub Flavored Markdown Spec](https://github.github.com/gfm/), GitHub,
+  version 0.29-gfm, 2019. The dialect most contributors already write, defined
+  as CommonMark plus marked extensions, so you can see exactly what is and is
+  not standard.
+- [MyST Parser overview](https://myst-parser.readthedocs.io/en/latest/),
+  Executable Book Project. How a CommonMark-based dialect adds roles and
+  directives for Sphinx, and the right starting point if you want Markdown with
+  reStructuredText's power.
 
 ## Related
 

@@ -30,6 +30,72 @@ It has two halves. **Task analysis** breaks the work into steps and decisions.
 **Learner analysis** describes the people doing it: their prior experience,
 their setting, and what they are trying to get done.
 
+## Overview
+
+Every tutorial encodes a guess about who will read it and what they are trying
+to do. Learner and task analysis replaces the guess with evidence gathered
+before writing. It answers three questions in order: what work do readers
+actually perform, which parts of it are hard, and which of those hard parts can
+teaching fix. The output is a short list of objectives and a second list of
+problems that belong to someone else.
+
+**The method comes from instructional systems design, where analysis is the
+first phase of every model.** Training designers learned early that writing from
+a subject's structure produced courses that covered everything and changed
+nothing on the job. They moved the starting point to the job itself. Jonassen,
+Tessmer and Hannum's handbook, the source of the five families in the Reference
+section, collects the methods that grew from that shift. They range from listing
+observable steps to eliciting the judgments an expert makes without noticing.
+
+**Cognitive task analysis exists because experts cannot report their own
+decisions.** As skill becomes automatic, the choices inside it stop feeling like
+choices. A study in *Academic Medicine* recorded three medical experts teaching
+an emergency airway procedure; on average they left out most of its decision
+steps. The same pattern shows up in software, where an engineer describes the
+commands and skips every point at which a newcomer has to judge something.
+Observation and think-aloud sessions are the correction, which is why this page
+treats an interview as a place to start rather than an analysis.
+
+**Learner analysis is the other half.** It describes the people rather than the
+work: what they have done before, where they will do the task, what vocabulary
+they bring, and how much time they have. Two readers performing the same task
+can need different material. A reader who has used retries in another client
+needs a mapping to this one, while a reader who has never seen retries needs the
+concept first. That decision changes the shape of a [learning
+path](learning-paths.md), not just a sentence.
+
+**Performance analysis decides whether teaching is the answer at all.** Mager
+and Pipe's questions, adapted in the Reference table, ask whether a problem is a
+gap in knowledge or something in the environment. Cathy Moore's action mapping
+makes the same move for corporate training, with a flowchart that asks whether
+training is the right fix before any content is designed. For documentation
+teams, the environment is usually the product: a hidden console button, an error
+message with a broken link, a package that will not install. Routing those to
+their owners is part of the analysis, not a detour from it.
+
+**User experience research uses closely related tools under other names.**
+Nielsen Norman Group describes task analysis for interface design, producing
+hierarchical diagrams of goals, tasks and subtasks from interviews and
+contextual inquiry. Personas and jobs-to-be-done statements are lighter forms of
+learner analysis. The difference here is the destination. The analysis feeds
+[instructional design](instructional-design.md) objectives and a decision about
+what not to write, so the decisions inside a task matter more than its visual
+flow.
+
+**The limits are about evidence.** Every source is partial: tickets come only
+from people who asked, surveys record what people believe about themselves, and
+one observation session can mislead. Analysis also ages. A product release or a
+new audience can invalidate an inventory that was right last quarter. The result
+is a hypothesis that the tutorial's own [assessment](assessment.md) and [repeat
+questions](repeat-questions.md) will confirm or refute.
+
+**For documentation work, analysis is the cheapest point to be wrong.** A
+mistaken objective costs a conversation at this stage and a week of writing
+later. It also gives writers an evidence-based way to decline work, which
+matters in teams measured on pages produced. A bug report backed by real
+tickets, sent through [working with engineers](working-with-engineers.md), helps
+every reader at once.
+
 ## How this applies to your role
 
 This matters because objectives written from the product's feature list describe what the
@@ -247,6 +313,65 @@ Opened and checked on 2026-11-23:
 - Yates, K. A., Feldon, D. F., & Clark, R. C. (2011). Using cognitive task analysis to capture expert knowledge and skills for research and instructional design. Workshop, AERA annual meeting. Its abstract states that experts omit about 70 percent of their decisions; it is a workshop abstract, not a study. [Record](https://digitalcommons.usu.edu/itls_facpub/454).
 - Mager, R. F., & Pipe, P. *Analyzing Performance Problems* (2nd ed., 1984). Lake Publishing. Flowchart as adapted by [Nova Southeastern University](https://app.nova.edu/toolbox/instructionalproducts/8001/EDD8001/SUM12/perf_problems_flowchart.pdf).
 
+## Building it for real
+
+The golden path runs one inventory over invented tickets for a single feature,
+once. A real analysis covers a product with many features, draws on data with
+privacy rules, has to be repeated as the product changes, and competes with
+deadlines. These are the questions a team has to answer, with the answer this
+guide would give.
+
+**Scope: which tasks get analyzed first?** Rank tasks by frequency and by the
+cost of failure, using support tickets and [search log
+analysis](search-log-analysis.md). Analyze the top few properly rather than
+every task lightly. A shallow inventory of everything produces a feature list in
+a new format, which is the thing analysis was meant to replace.
+
+**Access: what if you cannot observe real users?** Observe the nearest
+substitute and say so. A new hire, a support engineer reproducing a ticket, or a
+developer from another team will reveal most decisions. Customer observation is
+worth arranging for high-stakes tasks through developer relations or [field
+enablement](field-enablement.md), but do not let its absence stop the work.
+
+**Experts: how do you get decisions out of an engineer who does not see them?**
+Ask about cases, not procedures. "Tell me about the last time this went wrong"
+surfaces decisions that "walk me through it" never will. Then show the engineer
+the observed decisions and ask which they would have mentioned. [SME
+interviews](sme-interviews.md) covers the technique in detail.
+
+**Data: how do you handle tickets and recordings that contain customer
+information?** Work from exports with names, accounts and keys removed, and keep
+only the tag and a paraphrase of the question. Store recordings under the same
+rules as other user research, with consent and a deletion date. An analysis file
+in a public docs repository must contain nothing a customer would recognize as
+theirs.
+
+**Refresh: when is an analysis out of date?** Rerun it when the product changes
+a task's steps, when a new audience appears in the signups, or when tickets for
+a taught task do not fall. Keep the inventory in the repository beside the
+content it produced, so a release review can see which objectives depend on a
+changed feature. [Freshness monitoring](freshness-monitoring.md) applies to
+analysis files as much as pages.
+
+**Saying no: how do you make "fix the product" stick?** File the bug with the
+tickets attached and a count, and track it like any other dependency. Add a
+short workaround to existing docs only if the fix is far off, and mark it for
+removal when the fix ships. A tutorial written around a defect becomes
+permanent, because nobody deletes a page that seems to work. [Implementation
+feedback](implementation-feedback.md) is the loop that carries this.
+
+**Audiences: one analysis or several?** One per audience whose tasks differ,
+sharing a single inventory format. Developers, administrators and partners often
+touch the same feature for different reasons. Record the audience on each task,
+so [learning paths](learning-paths.md) can be built per role from the same
+source.
+
+**Time: how much analysis is enough?** Stop when new sources stop adding
+decisions to the inventory. For one feature that is often an interview, two
+observations and a month of tickets, a matter of days rather than weeks. If
+deadlines allow none, write the objectives as stated assumptions and schedule
+the check after release.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the decision count. "The engineer described
@@ -300,6 +425,32 @@ the method's findings on an actual product, and the
 [demonstrated](../demonstrated.md) page records the concept as partial on that
 basis. In your own work, the sign is fewer tutorials written per quarter and
 fewer tickets on the tasks you did teach.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Task Analysis Methods for Instructional
+  Design](https://www.routledge.com/Task-Analysis-Methods-for-Instructional-Design/Jonassen-Tessmer-Hannum/p/book/9780805830859),
+  David H. Jonassen, Martin Tessmer and Wallace H. Hannum, Routledge, 1999. The
+  standard handbook: job, learning, cognitive, activity-based and subject matter
+  analysis, each in the same format. Use it as a reference for choosing a
+  method.
+- [The use of cognitive task analysis to reveal the instructional limitations of
+  experts in the teaching of procedural
+  skills](https://pubmed.ncbi.nlm.nih.gov/24667500/), Academic Medicine, 2014.
+  The study showing how many decision steps experts leave out when they teach.
+  The clearest evidence for why an interview alone is not an analysis.
+- [Task Analysis: Support Users in Achieving Their
+  Goals](https://www.nngroup.com/articles/task-analysis/), Maria Rosala, Nielsen
+  Norman Group, 2020. The user experience version: tasks against goals,
+  data-gathering methods and hierarchical task diagrams. Helpful when working
+  alongside a design team.
+- [Action mapping: A visual approach to training
+  design](https://blog.cathy-moore.com/action-mapping-a-visual-approach-to-training-design/),
+  Cathy Moore, first published 2008. A practitioner's method that starts from a
+  measurable goal and asks whether training is needed at all. Its flowchart is a
+  quick way to separate teaching problems from environment problems.
 
 ## Related
 

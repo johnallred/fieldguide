@@ -25,6 +25,72 @@ output cost, and would anyone notice?**
 It is a design skill rather than a prompting skill. The output is usually a
 pipeline with a human in a specific place, not a better prompt.
 
+## Overview
+
+Language models made a new kind of content work cheap: drafting, rewriting,
+classifying and summarizing at a volume no team could staff. They did not make
+it reliable. A model produces fluent text whether or not it is right, and
+fluency is exactly the signal a tired reviewer uses to decide that something is
+fine. The problem this page addresses is deciding, task by task, how much of the
+work a model should do and where a person has to stand.
+
+**The idea is older than language models.** Human factors research on automation
+in cockpits, control rooms and clinics spent decades on the same question: which
+functions to hand to a machine, and what happens to the people who supervise it.
+Two findings carry over directly. Automation changes the human's job from doing
+the work to monitoring it, and people are poor monitors of a system that is
+usually right. They come to rely on it and stop checking, which researchers call
+automation bias or complacency. Recent AI guidance restates the lesson. The NIST
+AI Risk Management Framework asks organizations to define and document human
+oversight, and OWASP lists overreliance on model output as part of the
+misinformation risk.
+
+**The judgment on this page reduces that literature to two questions.** What
+does a wrong output cost, and would anyone notice it? Those two axes give the
+four cells in the golden path. Cost is about consequences for the reader, not
+effort for the writer. Visibility is about whether anything in the system, a
+test, a reader, a parser, would disagree with a wrong answer before it does
+damage. The dangerous cell is high cost with invisible failure, because nothing
+pushes back on a confident, wrong sentence.
+
+**A third question comes before both: is a model the right mechanism at all?**
+Much of documentation is generated or checked deterministically already.
+[Generated API reference](api-reference-generation.md), [link
+checking](link-checking.md) and [code-sample
+validation](code-sample-validation.md) are right every time within their scope.
+Replacing any of them with a model trades a guarantee for a probability. The
+common mistake is not trusting a model too much on a hard task; it is using one
+on a task that never needed judgment.
+
+**Gates are what move a task between cells.** A runnable code sample drafted by
+a model is risky on its own and much less risky behind a test that executes it
+in CI. The gate does not make the model better. It makes the failure visible,
+which changes the verdict. This is why trust here is a property of a pipeline
+rather than of a model, and why [output evaluation](output-evaluation.md) and
+[hallucination guardrails](hallucination-guardrails.md) belong in the same
+design conversation.
+
+**Compared with the alternatives, the approach is deliberately conservative.**
+One alternative is a blanket policy, either "no AI in the docs" or "AI writes,
+humans skim." Both are easy to state and both fail: the first gives up cheap
+wins on proposals and triage, and the second puts unreviewed facts in front of
+readers. Another alternative is to trust benchmark scores. Benchmarks measure a
+model on someone else's tasks and tell you little about your corpus, your
+defaults or your security pages.
+
+**The limits are human ones.** A review step only works if reviewers have time,
+context and a reason to reject. Review queues that are too long get
+rubber-stamped, and a reviewer who has accepted forty correct proposals will
+accept the forty-first wrong one. The design work is therefore in making review
+small, specific and cheap, which is why the golden path prints a proposal with a
+reject reason rather than applying an edit.
+
+**For documentation teams, the payoff is credibility.** Readers cannot tell
+which sentences a model wrote, and they should not have to. A team that can say
+which tasks it automates, which it reviews and which it refuses, and why, can
+use models heavily without spending the trust that makes documentation worth
+reading.
+
 ## How this applies to your role
 
 It shows up in two places. One is the practical skill of applying [LLMs](llm-content-lifecycle.md) to
@@ -274,6 +340,61 @@ that produces a warning promotes nothing, because warnings are ignored.
 | No sampling after the pipeline is trusted | Model or prompt changes silently degrade it |
 | Treating "the model is better now" as a reason to remove the human | The failure cost did not change |
 
+## Building it for real
+
+The golden path classifies a dozen tasks once, by one person, on a small corpus
+with a single term list. Real use means a team making these calls repeatedly,
+under deadline pressure, with models and prompts that change underneath them.
+These are the questions that come up, with the answer this guide would give.
+
+**Ownership: who decides which cell a task sits in?** The documentation lead
+owns the classification, and it lives in the repository as a short table next to
+the pipeline code, reviewed like any other change. Individual writers should not
+decide case by case, because that produces as many policies as writers and no
+record of why.
+
+**Review load: how do you keep human review from becoming a rubber stamp?** Cap
+the queue so a reviewer can finish it in one sitting, and require a reject
+reason from a short list. Track the acceptance rate per reviewer and per task.
+If acceptance stays near 100 percent for weeks, either the filter is too loose
+or nobody is reading; sample the accepted items to find out which.
+
+**Model changes: what happens when the model or prompt is updated?** Treat it
+like a dependency upgrade. Rerun the task's [evaluation
+set](output-evaluation.md) before switching, and keep the old configuration
+until the new one matches or beats it. A model that is better in general can be
+worse on your task, and nothing in a vendor changelog will tell you.
+
+**Drift after trust: how do you know a trusted pipeline is still good?** Sample
+a fixed share of the outputs a model owns outright, every week, and have a
+person check them. Owned tasks are the ones nobody looks at, so they are where
+quiet degradation hides. Log the sample results so a trend is visible.
+
+**Gates: what qualifies as a gate that can promote a task?** Only a check that
+runs automatically, fails the build and cannot be bypassed without an explicit
+override. A warning in a log promotes nothing. [Documentation
+CI](documentation-ci.md) is where these gates belong, and a task promoted on the
+strength of a gate drops back a cell the day the gate is disabled.
+
+**Disclosure: should readers be told that a model was involved?** Record it
+internally on every change, in the commit or the pull request, so an error can
+be traced to the pipeline that produced it. Public disclosure is a policy
+decision for the organization. This guide's position is that it matters less
+than the review that happened, because readers judge content by whether it is
+right.
+
+**Sensitive content: what never goes to an external model?** Unreleased product
+details, customer data and anything under embargo stay out of prompts to
+third-party services unless the contract and the security team allow it. Write
+the rule down next to the task table, and route [security
+documentation](security-documentation.md) through people only.
+
+**Audit trail: how do you reconstruct what happened when a wrong statement
+ships?** Keep the prompt, model version, input and output for every
+model-assisted change, linked to the commit. Without that record, a postmortem
+can only guess whether the error came from the model, the reviewer or the source
+material.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with a refusal, because the
@@ -373,6 +494,30 @@ rate. A log with no refusals means the judgment is not being exercised, only
 the tool. And if every entry's check is "I read it and it looked fine", the
 exercise has recorded confidence rather than accuracy, which is the thing it
 exists to distinguish.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Artificial Intelligence Risk Management Framework (AI RMF
+  1.0)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf), National
+  Institute of Standards and Technology (NIST AI 100-1), January 2023. The
+  standard vocabulary for trustworthy AI and for documenting human oversight.
+  Read the trustworthiness characteristics and the MAP and GOVERN functions.
+- [Guidelines for Human-AI
+  Interaction](https://www.microsoft.com/en-us/research/publication/guidelines-for-human-ai-interaction/),
+  Amershi et al., Microsoft Research, CHI 2019. Eighteen design guidelines
+  tested against real products, several of them about when a system is wrong and
+  how people correct it.
+- [LLM09:2025
+  Misinformation](https://genai.owasp.org/llmrisk/llm092025-misinformation/),
+  OWASP Gen AI Security Project, 2025. A short entry on overreliance on model
+  output, with mitigations that map onto human review and automatic validation.
+- [Explainability +
+  Trust](https://pair.withgoogle.com/chapter/explainability-trust/), Google
+  People + AI Research, People + AI Guidebook (undated). A practical chapter on
+  calibrating how much people rely on a system, including raising scrutiny when
+  stakes are high.
 
 ## Related
 

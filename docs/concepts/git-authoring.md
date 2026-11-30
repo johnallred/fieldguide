@@ -29,6 +29,68 @@ Everyone in this work uses Git. The thing worth knowing is not `git rebase`. It 
 a formatting decision almost nobody makes deliberately determines whether your
 diffs are reviewable and whether two writers editing one page collide.
 
+## Overview
+
+Git was built to manage source code, and its core assumptions fit code well:
+files are short lines, a change touches a few of them, and two people rarely
+edit the same line at once. Prose breaks all three. A paragraph is one logical
+unit spread over several physical lines, a small edit can reflow all of them,
+and two writers improving the same page often touch the same paragraph. Git
+authoring for writers is the set of conventions that close that gap, so that the
+version control at the heart of [docs-as-code](docs-as-code.md) helps writers
+rather than fighting them.
+
+**The most important convention is older than Git.** Brandon Rhodes, in a 2012
+post on what he called semantic linefeeds, traced the practice of starting each
+sentence on a new line to a 1974 Bell Labs memo by Brian Kernighan. The
+reasoning then was about editing in a line editor; the reasoning now is about
+diffs and merges. The Semantic Line Breaks specification later wrote the idea
+down as rules: break after every sentence, optionally after clauses, and never
+in a way that changes the rendered output. [Markdown](markdown.md) and
+[reStructuredText](restructuredtext.md) both join adjacent lines into one
+paragraph, so the reader never sees the breaks.
+
+**The rest of the workflow is borrowed from engineering, adjusted for how prose
+is reviewed.** Short-lived branches, one change per pull request, review before
+merge and a readable history all carry over directly. What changes is the size
+and shape of a good change. A reviewer reads prose serially and judges it as a
+whole, so a pull request that touches twenty pages gets skimmed. Commit messages
+matter more, not less, because a documentation history is often the only record
+of why a page says what it says. And the most valuable pull request is the one
+that changes code and its page together, because that is where drift is
+prevented.
+
+**Git also has tools that were built for text and are rarely switched on.**
+Word-level diffs show the changed words inside a reflowed paragraph. The
+built-in Markdown diff driver in `.gitattributes` labels each hunk with the
+nearest heading, which makes a long diff navigable. A CODEOWNERS file routes
+documentation changes to the right reviewers automatically. None of these need a
+new tool; they need someone to write them into the repository.
+
+**The alternatives each give something up.** A wiki or CMS avoids merges
+entirely by locking a page or keeping the last save, which is simpler and loses
+the review step. Collaborative editors such as Google Docs resolve concurrent
+edits character by character in real time, which is excellent for drafting and
+has no build, no gate and no link to the code. Many teams draft in a shared
+document and move the result into the repository for review, and that is a
+reasonable split as long as the repository remains the source of truth.
+
+**What limits it is mostly habit.** Semantic line breaks look odd for the first
+day, and an editor's reflow command can quietly undo them. An inherited corpus
+that is hard-wrapped cannot be reflowed all at once without wrecking `git
+blame`. Git's vocabulary is still a barrier for occasional contributors, though
+a smaller one than its reputation suggests once diffs are legible and reviewers
+read [preview deployments](preview-deployments.md) instead of raw files.
+Conventions that matter have to be enforced by [custom
+linters](custom-linters.md) or [prose linting](prose-linting.md), because
+written guidance decays one well-meaning edit at a time.
+
+**For documentation work, this is where docs-as-code succeeds or fails day to
+day.** Pipelines and gates get the attention, but a writer's experience of the
+workflow is a diff they can read, a merge that does not conflict, and a review
+that arrives without chasing. Getting those right is cheap, and it decides
+whether writers stay in the repository or drift back to a wiki.
+
 ## How this applies to your role
 
 This matters because the objection to [docs-as-code](docs-as-code.md) is always the same:
@@ -204,6 +266,67 @@ The wrapping convention belongs in writing. It is the one rule that is
 invisible, consequential, and impossible to infer from the existing files once
 somebody has broken it.
 
+## Building it for real
+
+The golden path measures one paragraph edited by two people in a fresh
+repository. A real documentation repository has years of history, a mix of
+wrapping styles, contributors with very different Git skills, long-running
+feature work and pages that need reviewers from several teams. These are the
+questions a team writing in Git has to answer, with the answer this guide would
+give.
+
+**Inherited corpus: should you reflow everything to one sentence per line?** No.
+A bulk reflow touches every line, buries the real history behind one commit and
+causes conflicts with every open branch. Adopt the convention for new pages and
+for paragraphs you edit, and reflow a whole page only when you are rewriting it
+anyway. If you must reflow in bulk, do it in one commit and list that commit in
+a `.git-blame-ignore-revs` file so blame skips it.
+
+**Enforcement: how do you keep the wrapping convention from decaying?** Add a
+lint rule that flags a line containing two sentences, and run it in
+[CI](documentation-ci.md) on changed files only. Configure the team's editor
+settings in the repository where the editor supports it, so a reflow command
+does not silently undo the convention. A written rule with no check lasts until
+the first new contributor.
+
+**Branching: how long should a documentation branch live?** Days, not weeks.
+Docs for an unreleased feature should sit in the same branch or pull request as
+the feature code, merged behind the same flag, rather than on a long-lived docs
+branch that diverges from the main one. If the product ships versioned releases,
+follow the code's release branches and backport fixes, as covered in
+[versioning](versioning.md).
+
+**Review routing: how do the right people see a docs change?** Use a CODEOWNERS
+file that maps documentation paths to the docs team and reference paths to the
+owning engineering team, and turn on required code owner review in branch
+protection for the paths where accuracy matters. Use a pull request template
+that asks the judgment questions from [reviewing documentation](docs-review.md),
+not a checklist of things CI already checks.
+
+**Merge strategy: squash, merge commits or rebase?** Squash on merge for
+documentation pull requests. Readers of the history want one commit per
+published change with a message that says what changed for the reader, not
+twelve commits of "fix typo". Keep merge commits only where you need a record of
+a branch, such as a release branch.
+
+**Conflicts: what should a writer do when one happens anyway?** Resolve it in
+the web editor or a merge tool that shows both sides, never by accepting one
+side wholesale. Do not set the `union` merge driver on prose to avoid conflicts;
+Git's own documentation warns that it can leave added lines in random order,
+which in a paragraph means silently garbled text.
+
+**Large files: where do images and screenshots go?** Keep small diagrams as
+text, using [diagrams as code](diagrams-as-code.md), so they diff like prose.
+Commit raster images compressed and at the size they render, and move to Git LFS
+only when the repository is actually slow to clone. Mark binary formats in
+`.gitattributes` so Git never tries to diff or merge them as text.
+
+**Onboarding: what is the least an occasional contributor must learn?** Editing
+a file in the web interface, opening a pull request and reading the preview.
+Write that path down in `CONTRIBUTING.md` with screenshots, keep the local
+toolchain optional for them, and save branching and rebasing for people who
+write every week.
+
 ## Explaining it to your team
 
 **Lead with the measurement, not the practice.** "The thing that decides
@@ -249,6 +372,29 @@ breaks produce better diffs" is a preference; "one inserted clause changed nine
 lines against two, and the hard-wrapped version conflicted where the other
 merged cleanly" is a measurement, and it takes half an hour to reproduce on any
 corpus.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Semantic
+  Linefeeds](https://rhodesmill.org/brandon/2012/one-sentence-per-line/),
+  Brandon Rhodes, 2012. The argument for one sentence per line, and the history
+  that traces it to a 1974 Kernighan memo. Short, and the best thing to send a
+  skeptical colleague.
+- [Semantic Line Breaks](https://sembr.org/), Mattt, undated specification. The
+  convention written as a short set of must, should and may rules, useful as the
+  text to link from a contributing guide.
+- [gitattributes Documentation](https://git-scm.com/docs/gitattributes), Git
+  project. The reference for diff drivers, the built-in Markdown pattern,
+  word-diff regexes and merge drivers, including the warning about `union`.
+- [About code
+  owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners),
+  GitHub Docs. Where the CODEOWNERS file goes, how review requests work, and how
+  to make code owner approval required.
+- [Pro Git](https://git-scm.com/book/en/v2), Scott Chacon and Ben Straub, second
+  edition, 2014. The free, maintained book on Git itself; the branching and
+  distributed workflow chapters are the ones a writer needs.
 
 ## Related
 

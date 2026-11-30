@@ -21,6 +21,68 @@ rather than owning the pages along it. Setup instructions, the install script,
 the [sample repository](sample-apps.md) and the tutorial are one deliverable with one success
 criterion, even when three different teams maintain them.
 
+## Overview
+
+A developer trying a platform for the first time does not experience pages. They
+experience a route: a landing page, an install command, a package, a runtime
+prerequisite, a sample repository, a downloaded artifact and, if all of it lines
+up, a result on screen. Each of those pieces usually has a different owner with
+a different test suite. Treating docs as a product means taking responsibility
+for the route as a whole, so that the thing the developer experiences has an
+owner even when the pieces do not.
+
+**The problem it solves is organizational, not editorial.** Most first-run
+failures are not wrong sentences. They are seams: a sample that pinned a newer
+runtime than the install page mentions, a download that started requiring a
+sign-in, a quickstart written against last quarter's package. Every team passes
+its own checks and the developer still fails. Page ownership has no place to
+record that failure, because it belongs to no page.
+
+**The idea borrows product management's habits and applies them to content.**
+Cloudflare's documentation team described the shift in 2022 as moving from
+finishing writing projects to running content as an ongoing offering, planned
+with the same research, feedback and analytics as the product, and shipped with
+its releases. PostHog's handbook states the same principle flatly and puts the
+responsibility for documenting a feature on the team that builds it. The common
+thread is that documentation has users, a roadmap, quality measures and a
+release process, instead of a queue of requests.
+
+**In practice it has three parts.** The first is the *route*: an explicit list
+of every artifact between arriving and first success, with its owner. The second
+is a set of *gates*, one per seam, that fail loudly when two artifacts disagree:
+[cold-start tests](coldstart-testing.md), [code-sample
+validation](code-sample-validation.md), [link checking](link-checking.md) and
+prerequisite checks like the one in the golden path. The third is a *measure* of
+the route rather than the pages, such as [time to first
+success](time-to-first-success.md) or minutes spent off the documented path.
+
+**It is easy to confuse with neighboring ideas.** [Docs as
+code](docs-as-code.md) is a tooling practice: documentation in version control,
+reviewed and built like software. It makes product ownership cheaper, because
+the gates can run in the same CI as the code, but it does not supply the
+ownership. [Golden paths](golden-paths.md) are the route designed on purpose;
+this concept is the claim that someone has to own it once it exists. And the
+research view of developer experience, such as the 2023 ACM Queue article by
+Storey, Forsgren and Greiler, frames the same territory in terms of [feedback
+loops](developer-feedback-loops.md), [cognitive load](cognitive-load.md) and
+flow. A broken first run scores badly on all three.
+
+**Its limit is authority.** A documentation team that claims the route does not
+gain control over engineering's release schedule, the platform team's driver
+versions or the infrastructure team's download service. What it can own is
+detection, the gates that turn an invisible seam into a red build with a named
+cause, and escalation, through [release readiness](release-readiness.md) and a
+definition of done that names documentation. Where neither is accepted, product
+ownership becomes a person reporting failures they cannot fix, which is a real
+cost of the role and worth naming early.
+
+**It matters for documentation work because it changes what counts as done.** A
+page that is accurate on a route that fails is not a finished product, and a
+team measured in pages shipped will keep producing accurate pages on broken
+routes. Moving the measure to the developer's outcome is what makes the rest of
+this guide's practices, from [sample apps](sample-apps.md) to [freshness
+monitoring](freshness-monitoring.md), add up to one thing.
+
 ## How this applies to your role
 
 The principle fits in one sentence, and most of developer-education work
@@ -264,6 +326,69 @@ put on it".
 | "One product, one owner" | Four teams still ship four artifacts on their own schedules |
 | "Cold-start testing proves it works" | It proves it works on the CI runner's clean machine, not on the developer's |
 
+## Building it for real
+
+The golden path checks one seam on one route in a directory you control. A real
+product has many routes, several platforms, artifacts that change on other
+teams' schedules and no single person with authority over all of them. These are
+the questions that come up when you run docs as a product for real, with the
+answer this guide would give.
+
+**Ownership: who is accountable for the route?** One named person per route,
+usually in documentation or developer education, accountable for the route
+working and for the gates that watch it. Each artifact keeps its own owner.
+Write the route document with both columns and get each artifact owner to agree
+that a red gate on their seam is their defect. Without that agreement the route
+owner becomes a ticket router.
+
+**Which routes: do you own every path through the docs?** No. Own the few routes
+that new users actually take, chosen from [docs analytics](docs-analytics.md)
+and onboarding data: usually the main [quickstart](quickstarts.md), one per
+major platform and the most common integration. Every other page gets ordinary
+page-level checks. A route you cannot afford to test on every change is a route
+you do not own.
+
+**Release coupling: what happens when the package ships faster than the docs?**
+Pin the route to versions, and test the route against the release candidate in
+the release pipeline, not after it. A release that breaks the quickstart should
+fail its own CI, which is the practical meaning of documentation in the
+definition of done; [release readiness](release-readiness.md) covers the process
+and [versioning](versioning.md) covers keeping older routes working.
+
+**External dependencies: how do you watch artifacts you do not control?** With a
+scheduled smoke test, not only a test on change. Model downloads, container
+registries, package mirrors and sign-up flows change without a commit in your
+repository, so run the route nightly from a [clean
+environment](reproducible-environments.md) and alert on the first failure. A
+route that is tested only when docs change is tested least when it breaks.
+
+**Platforms: is a route on macOS the same product as the route on Linux?** No;
+each platform is its own route with its own seams, and the commonest silent
+failure is a route that works on the platform the author uses. Run the
+cold-start test on every platform you claim to support, and remove claims you
+cannot test. [Multi-platform parity](multi-platform-parity.md) goes deeper.
+
+**Samples: who owns the sample repository?** The team that owns the feature owns
+its sample's correctness, and the route owner owns the check that proves it
+still runs against the documented steps. Archive samples that no route uses
+rather than keeping them half-maintained, because a stale sample that search
+engines still find is a route you did not design. [Sample apps](sample-apps.md)
+covers the repository itself.
+
+**Planning: where does documentation work live?** In the same backlog and
+planning cycle as the feature, with documentation tasks sized and scheduled
+before the feature is committed to a date. A separate documentation queue fed by
+requests after launch is the page-ownership model with a new name. [Docs
+prioritization](docs-prioritization.md) covers deciding what to do when the
+backlog is larger than the team.
+
+**Measurement: what number do you report?** First-attempt success on a clean
+machine for each owned route, from the scheduled run, plus [time to first
+success](time-to-first-success.md) from real users where you can instrument it.
+Report pages shipped only as context. Pair the numbers with [implementation
+feedback](implementation-feedback.md) from people who actually tried the route,
+because a route can pass in CI and still lose people at a confusing step.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the seam, not the philosophy.
@@ -361,6 +486,33 @@ so nothing was negotiated, nobody had to be persuaded, and no release was ever
 held. The hard part of this concept is entirely social and a single-author
 repository removes it by construction. That is why the entry here is not
 upgraded past the mechanical half.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [How we treat content as a
+  product](https://blog.cloudflare.com/content-as-a-product), Kim Jeske,
+  Cloudflare, May 2022. A documentation team's account of adopting product and
+  agile practices for content, including what it kept and what it dropped. The
+  most concrete public description of the shift this page describes.
+- [How we write docs](https://posthog.com/handbook/content/docs), PostHog
+  handbook. A company handbook that treats docs as a product and assigns
+  documentation of new features to the teams that build them. Useful as a
+  working policy you can compare with your own.
+- [DevEx: What Actually Drives
+  Productivity](https://queue.acm.org/detail.cfm?id=3595878), Margaret-Anne
+  Storey, Nicole Forsgren and Michaela Greiler, ACM Queue vol. 21 no. 2, 2023.
+  The feedback loops, cognitive load and flow framework for developer
+  experience. Gives you research vocabulary for why a broken first run costs
+  more than its minutes.
+- [Docs for Developers: An Engineer's Field Guide to Technical
+  Writing](https://link.springer.com/book/10.1007/978-1-4842-7217-6), Jared
+  Bhatti, Sarah Corleissen, Jen Lambourne, David Nunez and Heidi Waterhouse,
+  Apress, 2021. Follows a development team launching a new product, from
+  understanding users' needs through publishing, measuring and maintaining the
+  docs. The best single book on running documentation as an ongoing practice
+  rather than a deliverable.
 
 ## Related
 

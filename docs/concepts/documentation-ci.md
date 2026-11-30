@@ -27,6 +27,70 @@ The useful framing is not "CI for docs" but **a list of ways this corpus can
 start lying, each with a gate that catches it**. The pipeline is the artifact;
 the list is the thinking.
 
+## Overview
+
+A documentation site fails in ways that nobody sees at the moment of failure. A
+link breaks when a page is renamed in a different pull request. A sample stops
+running when a library releases a new version. A setting described on one page
+changes its default in the product. None of these produce an error in front of
+the writer; they produce a confused reader weeks later. Documentation CI moves
+the discovery to the pull request, where the person who caused the defect is
+still looking at the change and fixing it costs minutes.
+
+**The idea is borrowed from software, and so are its rules.** Continuous
+integration grew out of extreme programming and was written up by Martin Fowler
+in 2000: everyone merges often, every merge triggers an automated build, and a
+broken build is fixed before anything else. [Docs-as-code](docs-as-code.md) made
+the same discipline available to writers by putting pages in plain text, in Git,
+reviewed through pull requests. Once the content lives in a repository, a
+pipeline can read every page on every change, which no human reviewer can do.
+
+**A pipeline is a set of gates, and each gate answers one question about the
+corpus.** The common ones are a strict site build, [link
+checking](link-checking.md), [prose linting](prose-linting.md), [code-sample
+validation](code-sample-validation.md), [content model](content-model.md) checks
+on front matter, and [terminology drift](terminology-drift.md) checks against a
+glossary. Slower gates, such as [cold-start testing](coldstart-testing.md) and
+the full [doc test harness](doc-test-harness.md), sit in their own jobs.
+[Freshness monitoring](freshness-monitoring.md) and external link checks run on
+a schedule instead, because what they detect is caused by time and third
+parties, not by the diff. The runner itself is a detail; most teams use [GitHub
+Actions](github-actions.md) or their platform's equivalent, and the gates move
+between runners easily.
+
+**The design work is deciding what blocks.** A gate that blocks a merge has to
+be deterministic, about correctness, and fixable by the author of the change.
+Style suggestions fail the second test and external URLs fail the first and
+third, so both warn rather than block. Large documentation teams draw the same
+line: GitLab, for example, fails merge requests on lint errors while publishing
+a separate report of style findings that does not block. The cost of getting
+this wrong is not a single bad merge. A gate that fails at random teaches
+contributors to rerun the pipeline until it passes, and that habit then applies
+to every gate.
+
+**Speed is a feature of the pipeline, not an optimization.** Fowler's guidance
+for code is a commit build of roughly ten minutes, with slower stages later in a
+deployment pipeline. Documentation should be faster, because many contributors
+are fixing a sentence. Splitting the work into a quick quality job and slower
+sample and cold-start jobs keeps the common case fast without dropping the
+expensive checks.
+
+**Compared with the alternatives, CI is the only one that scales.** Human review
+catches tone, accuracy against intent, and missing content, which no gate can
+judge, so it stays. But a reviewer reading a diff cannot see that the diff broke
+a link on another page. Periodic audits find real problems, but they find them
+in bulk and long after the fact, when the person who made the change has moved
+on. CI catches the mechanical defects at the cheapest moment and leaves
+reviewers free for the judgment calls.
+
+**Its limit is that it only catches what someone thought to check.** A green
+pipeline means no known failure mode fired. It says nothing about the failure
+modes nobody wrote a gate for, as the story further down this page shows. It
+also cannot tell whether a page is true, only whether it is consistent with the
+build, the samples and the glossary. For a documentation team, the value of CI
+is that it turns lessons into permanent checks: each defect that reaches a
+reader becomes a gate, and the same defect does not reach a reader twice.
+
 ## How this applies to your role
 
 A documentation corpus does not decay because people write badly. It decays
@@ -202,6 +266,70 @@ real problems.
 Keep them as separate jobs so the slow one does not gate the fast feedback.
 A writer fixing a typo should not wait on a virtual environment build.
 
+## Building it for real
+
+The golden path runs two gates against one page on one branch, with nobody else
+committing and nothing slow or flaky in the mix. A real pipeline serves many
+contributors, a growing corpus and gates that take minutes, and it has to stay
+trusted while it changes. These are the questions a team running documentation
+CI has to answer, with the answer this guide would give.
+
+**Adding a gate to an existing corpus: what about the hundreds of existing
+failures?** Never turn on a new gate as blocking against a corpus that fails it.
+Run it in warn mode first, fix the backlog in dedicated pull requests, then make
+it blocking. If the backlog is too large, block only on files changed in the
+pull request and track the rest as a burndown. A new gate that fails every pull
+request on day one gets disabled by day three.
+
+**Flaky gates: what do you do with a check that fails intermittently?** Take it
+out of the merge path the same day, file the flakiness as a bug, and move the
+check to a scheduled job until it is fixed. Do not add automatic retries to a
+blocking gate; retries hide the flakiness and keep its cost. Google's continuous
+integration practice reaches the same rule for code: only fast, reliable tests
+belong before submit.
+
+**Speed: how do you keep the pipeline fast as the corpus grows?** Keep the
+quality job under about two minutes and treat a slower one as a defect. Use path
+filters so a docs change does not run the product's test suite, cache
+dependencies, and run expensive gates such as [code-sample
+validation](code-sample-validation.md) only on the pages and samples the diff
+touched, with a full run nightly. [Preview deployments](preview-deployments.md)
+should start in parallel with the gates, not after them.
+
+**Ownership: who fixes a gate that breaks, and who decides what blocks?** Name
+one owner for the pipeline, usually a docs engineer, and record each gate's
+owner next to it in the workflow file. Changing a gate from warn to block is a
+reviewed change with a stated reason, like any other policy. A broken mainline
+build is the pipeline owner's first job that day, and reverting the change that
+broke it is an acceptable fix.
+
+**Docs in the product repository: whose pipeline do the gates run in?** When
+docs live beside code, run the docs gates as their own job, triggered by path
+filters on the docs directory, and make it required for changes that touch docs.
+Code changes that alter documented behavior should trigger the
+generated-reference checks in [API reference
+generation](api-reference-generation.md), because that is where code and docs
+drift silently.
+
+**Contributors outside the team: how do you keep the pipeline from scaring them
+off?** Every failure message must say what is wrong, on which line, and how to
+fix it, in the reader's terms. Post the results as a single pull request comment
+or as inline annotations rather than leaving them in a log. A contributor who
+has to read a runner log to find a dead link will not contribute again.
+
+**Security: what can a pull request do to the pipeline?** Treat a pull request
+from a fork as untrusted code, because sample validation and doc tests execute
+what it contains. Run those jobs without secrets, with read-only tokens and no
+network beyond what they need, and never run fork code with the privileges of a
+trusted workflow. Deploy credentials belong only in jobs that run after merge.
+
+**Measuring it: how do you know the pipeline is working?** Track three numbers:
+time from push to result, the share of failures that were real defects rather
+than flakes or tool errors, and the defects that reached readers with no gate
+catching them. The third list is the backlog. Feed it from [developer feedback
+loops](developer-feedback-loops.md) and support tickets, and add a gate for each
+recurring failure mode.
+
 ## Explaining it to your team
 
 **Lead with the list, not the pipeline.** "I start from the ways the corpus can
@@ -262,6 +390,30 @@ a tutorial looks different from one grown in response to real breakage. The
 tell is specificity: a gate that exists because a particular page misled a
 particular reader, with the commit that records it. Keep the red build in the
 history.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Continuous
+  Integration](https://martinfowler.com/articles/continuousIntegration.html),
+  Martin Fowler, revised January 2024 (first published 2000). The standard
+  account of the practice: self-testing builds, fixing a broken mainline first,
+  and keeping the commit build fast. Every rule applies to a docs pipeline.
+- [Continuous Integration](https://abseil.io/resources/swe-book/html/ch23.html),
+  Rachel Tannenbaum, chapter 23 of Software Engineering at Google, O'Reilly, 2020.
+  The best discussion of what belongs before merge and what belongs after,
+  and of how flaky tests destroy trust in a suite.
+- [Documentation
+  testing](https://docs.gitlab.com/development/documentation/testing/), GitLab,
+  living documentation (undated). A large real docs pipeline in detail: which
+  lint, link, redirect and build jobs run on a merge request, and which of them
+  block.
+- [Workflow syntax for GitHub
+  Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax),
+  GitHub, living documentation (undated). The reference for jobs, steps,
+  dependencies between jobs and path filters, which are the pieces you need to
+  separate fast gates from slow ones.
 
 ## Related
 

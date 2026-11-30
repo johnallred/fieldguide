@@ -27,6 +27,68 @@ The distinguishing feature is **the agent chooses what to do next**. That is
 what separates it from a script, and it is the entire source of both the value
 and the difficulty.
 
+## Overview
+
+Plenty of documentation work is too large to do by hand and too irregular to
+script. Updating every page that mentions a renamed flag, checking a hundred
+tutorials against a new release, retiring pages that describe a removed feature:
+each needs a search, a judgment about which results matter, and an edit that
+depends on what the page says. A script cannot make the judgment, and a person
+doing it two hundred times stops making it well. An agentic workflow hands the
+loop to a model that reads, decides and acts, step after step.
+
+**The idea comes from giving models tools and a loop.** Early research such as
+ReAct showed that a model alternating between reasoning about a task and acting
+on it (searching, reading, calling a tool) did better than one that only
+reasoned. Coding tools turned that into a product: a model that can list files,
+read them, run a command, look at the result and decide the next step.
+Documentation teams inherited it through [coding agents](coding-agents.md),
+which already work in the same repositories the docs live in.
+
+**There is a spectrum, and most documentation work belongs near the scripted
+end.** Anthropic's guide to building agents draws the line between workflows,
+where code fixes the path and a model fills in steps, and agents, where the
+model decides the path itself. Between them sit familiar patterns: a chain of
+prompts with checks between steps, a router that sends each page to a
+specialized prompt, parallel workers, and a generator paired with a reviewer. A
+documentation task with a known shape, such as survey, select, inspect, propose,
+is usually best built as a workflow with a model inside each step. Full autonomy
+earns its cost only when the steps cannot be known in advance.
+
+**What makes it hard is that judgment is front-loaded and execution is
+confident.** The decisions that matter, which pages are in scope and which are
+deliberately different, happen early. Everything after is careful work on
+whatever those decisions produced, so a wrong premise does not look like an
+error; it looks like a tidy pull request. That is why this page puts its
+controls on decisions rather than outputs: checkpoints that record what was
+excluded and why, a human approval on the selection, and tripwires declared
+before the run that do not depend on judging the work.
+
+**Compared with the alternatives, it fills a gap rather than replacing
+anything.** A script is cheaper, faster and repeatable, and should win whenever
+the rule can be written as code. A person is slower and better for anything that
+needs product judgment. A one-shot prompt handles a single page but cannot find
+the pages. The agentic workflow suits the middle: many files, a rule that is
+easy to state and hard to apply mechanically, a result a gate can check, and
+changes that can be reverted.
+
+**Security limits are structural, not a matter of tuning.** An agent that reads
+content it does not control can be steered by text in that content. The OWASP
+entry on excessive agency names three causes, too many tools, too many
+permissions and too little approval, and the fixes are the same ones this page's
+tripwires apply: narrow tools, least privilege, and a person approving anything
+with impact. A run that only proposes a diff limits the damage to a rejected
+pull request.
+
+**For documentation teams the effect is a better corpus.** Agents fail on
+conventions nobody wrote down, such as a pinned version in a migration guide or
+a quoted error message that must stay old. Each failure turns a habit into
+[metadata](metadata.md) a gate can read, and the [content
+model](content-model.md) improves for people as much as for machines. The teams
+that get value from agentic workflows are the ones whose [context
+kits](agent-skills.md), [front matter](metadata.md) and
+[CI](documentation-ci.md) already say what correct looks like.
+
 ## How this applies to your role
 
 Agentic workflows are the third consumer of [AI-ready](agent-ready-content.md) content, alongside [RAG](rag.md) and
@@ -449,6 +511,71 @@ Mapped onto [judging where AI can be trusted](ai-trust-judgment.md): an agentic
 workflow belongs in the *proposes-for-review* cell, and the tripwires are what
 keep it there when a run goes wrong.
 
+## Building it for real
+
+The golden path runs one workflow over a small corpus, in one sitting, with one
+person watching. Real runs happen on a schedule or a trigger, over thousands of
+pages, with tools that can reach real systems and nobody watching each step.
+These are the questions that come up when an agentic workflow becomes part of
+how the docs are maintained, with the answer this guide would give.
+
+**Workflow or agent: how much autonomy do you give it?** As little as the task
+allows. Fix the stages in code (survey, select, inspect, propose, gate) and let
+the model decide only inside each stage. Promote a stage to open-ended agent
+behavior only when you can show that the fixed version misses cases that matter.
+A fixed shape is what makes checkpoints and tripwires possible at all.
+
+**Triggers: what starts a run?** An event with a clear scope, such as a release
+tag, a renamed API in the [OpenAPI](openapi.md) diff, or a page flagged by
+[freshness monitoring](freshness-monitoring.md). Do not run a broad "improve the
+docs" job on a timer; it produces large diffs with no rule to check them
+against. The trigger should also supply the rule the tripwires and gates will
+enforce.
+
+**Permissions: what can the agent touch?** Read access to the corpus, write
+access to a branch, and nothing else. Run it with its own credentials, not a
+person's, and never give it the right to merge, publish, delete or change CI
+configuration. Prefer narrow tools, such as a file-edit tool, over a general
+shell. Enforce all of this in the platform, because an instruction in the prompt
+is not a permission boundary.
+
+**Untrusted input: what if a page tells the agent what to do?** Assume it will
+happen and design so it does not matter. Treat the corpus, issue comments and
+fetched web pages as data the agent reads, not instructions it follows. Never
+combine, in one run, private data, untrusted content and a way to send data out.
+Proposing a diff for review is the backstop.
+
+**Scale: how do you run it over thousands of pages?** Split the run by a rule,
+such as one product area or one directory, so each pull request stays
+reviewable. A fifty-page diff gets skimmed and approved; five ten-page diffs get
+read. Keep the file-count tripwire per run rather than raising it, and let the
+batches be the scaling mechanism.
+
+**Failure: what happens when a run stops halfway?** Nothing, if the workflow
+only proposes. Write each step's checkpoint to a file before the next step
+starts, so a failed run can be inspected and restarted from the last good
+checkpoint. Never let a run leave partial edits on a shared branch. A failed run
+should leave the docs exactly as they were.
+
+**Monitoring: how do you know it is still behaving?** Log every run's
+checkpoints, tripwire results and token cost, and review a sample of runs each
+month after you trust the workflow. Track how often reviewers reject or edit the
+proposed diffs; a rising rate means the corpus, the model or the conventions
+have moved. Rerun a fixed trapped corpus, like the golden path's, whenever the
+model or prompts change; see [output evaluation](output-evaluation.md).
+
+**Cost: when is it worth running at all?** When the change touches more pages
+than a person would fix carefully in a day, and the rule can be stated in a
+sentence. Below that, the checkpoints and reviews cost most of the saving, as
+this page argues. Measure tokens and reviewer minutes per accepted change, and
+compare with doing it by hand before you automate the next task.
+
+**Ownership: who answers for an agent's pull request?** The person who approves
+it, exactly as for a human contributor's. Name an owner for each workflow, who
+keeps its tripwires, triggers and trapped test corpus current. A workflow with
+no owner keeps running after the conventions it encoded have changed, which is
+how a good tool becomes a source of [drift](terminology-drift.md).
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the review problem, because
@@ -547,6 +674,30 @@ If it fails at step one every time, the task is underspecified and you are
 measuring instruction quality. And if checkpoint review takes as long as doing
 the task, the workflow is theater, which is a legitimate finding and worth
 publishing.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Building effective
+  agents](https://www.anthropic.com/engineering/building-effective-agents), Erik
+  S. and Barry Zhang, Anthropic, December 2024. The distinction between
+  workflows and agents, the common workflow patterns, and the case for using the
+  simplest design that works. The best starting point for choosing a shape.
+- [ReAct: Synergizing Reasoning and Acting in Language
+  Models](https://arxiv.org/abs/2210.03629), Yao et al., 2022, ICLR 2023. The
+  paper behind the reason, act, observe loop that most agents still run. Read
+  the introduction and examples for the idea; skip the benchmarks.
+- [LLM06:2025 Excessive
+  Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/), OWASP
+  Gen AI Security Project, 2025. The three causes of agents doing damage, and
+  concrete mitigations such as narrow tools, least privilege and approval for
+  high-impact actions. Use it as a checklist for permissions.
+- [The lethal trifecta for AI agents: private data, untrusted content, and
+  external
+  communication](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/),
+  Simon Willison, June 2025. A short, clear account of why an agent that reads
+  untrusted text must not also hold private data and a way to send it out.
 
 ## Related
 

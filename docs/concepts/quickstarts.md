@@ -27,6 +27,68 @@ It is also the page with the shortest half-life, for a reason worth stating
 plainly: it is the only page whose author cannot test it, because their
 machine already has everything.
 
+## Overview
+
+A developer evaluating a product gives it a short window. If the first page they
+follow does not produce something working, most of them do not file a bug; they
+leave. The quickstart exists to win that window. It takes one reader from an
+empty environment to one visible, useful result by the shortest route the
+product allows, and then points them at the next page.
+
+**The quickstart is the page that implements a [golden path](golden-paths.md).**
+The golden path is the decision about which route is supported; the quickstart
+is the text a reader actually follows. That is why the two share a discipline:
+one route, exact commands, no choices, a stated result. The Good Docs Project's
+quickstart template frames the same job as a simple end-to-end "hello world"
+that doubles as a sanity check, followed by links to what to explore next.
+
+**The quickstart sits between two other page types and is often confused with
+both.** Diátaxis separates the [tutorial](tutorial-design.md), which serves a
+learner at study, from the how-to guide, which serves a competent user at work
+and may offer alternatives. A quickstart borrows the tutorial's managed,
+single-route shape and the how-to guide's indifference to teaching. It is not
+trying to build understanding, only to prove the product works and that the
+reader can make it work. Pages that try to do both end up too long to be quick
+and too thin to teach, as the reference table below says.
+
+**The useful way to think about a quickstart is as three claims.** It claims the
+commands work from an empty environment, that the output the reader sees is the
+output the page shows, and that the result is worth having. Each claim fails for
+different reasons and is caught by a different check. Missing dependencies and
+missing steps break the first, and a [cold-start test](coldstart-testing.md)
+finds them. Self-contradiction and product drift break the second, and only an
+output assertion finds those. A result that is technically a success but shows
+nothing, such as an empty sync, breaks the third, and almost nobody checks it.
+
+**The page's main enemy is its own author.** Everyone who writes a quickstart
+already has the product installed, the credentials exported and the cache warm.
+Review by a careful colleague does not help much, because the colleague's
+machine is in the same state. The only reliable reviewer is a clean environment
+that follows the page literally, which is why quickstarts are the first pages a
+team puts under [code-sample validation](code-sample-validation.md) and a [doc
+test harness](doc-test-harness.md). Tools such as Doc Detective exist to run a
+document's steps the way a reader would and report which ones fail.
+
+**Quickstarts also decay faster than other pages.** They touch the install step,
+the authentication step and the default configuration, which are exactly the
+parts of a product that change between releases. An unpinned install makes a
+quiet promise about future versions that the page cannot keep, and whether to
+pin is decided in [reproducible environments](reproducible-environments.md), not
+on the page itself.
+
+**Templates and guides disagree about scope, and the disagreement is worth
+knowing.** The Good Docs Project template allows a use case that takes an hour
+or two and assumes a reader with domain experience. This guide aims at a result
+in minutes, with the number measured rather than asserted, because the
+quickstart is a product's first impression. A longer, teaching-oriented first
+experience is a tutorial, and it should be called one.
+
+**Why it matters to documentation work:** the quickstart is the page with the
+most readers at the most decisive moment, and it is the easiest page to make
+measurable. [Time to first success](time-to-first-success.md) turns "the
+quickstart is good" into a number, and the three claims turn "the quickstart is
+broken" into a specific, fixable failure.
+
 ## How this applies to your role
 
 Of everything that gets cold-start tested, quickstarts come first, and teams
@@ -227,6 +289,74 @@ nobody has checked. See [time to first success](time-to-first-success.md).
 Merging them produces a page that is too long to be a quickstart and too thin
 to teach, which is the most common failure in this category.
 
+## Building it for real
+
+The golden path checks one small page with one package, in one environment,
+once. A real quickstart belongs to a product that ships often, runs on several
+platforms, needs an account and is read by people who copy only half of the
+commands. These are the questions a team maintaining one has to answer, with the
+answer this guide would give.
+
+**Testing cadence: when do the three checks run?** On every change to the page,
+nightly against the latest release, and on every product release candidate. The
+page changes rarely and the product changes constantly, so the nightly and
+release runs catch most failures. Wire them into [documentation
+CI](documentation-ci.md) and treat a failure as a release blocker, not a docs
+ticket.
+
+**Expected output: how strict should the assertion be?** Assert the line the
+reader is told to look for, exactly, and ignore the rest. Version strings,
+timestamps and progress bars change on every run; asserting them makes the test
+flaky and teaches the team to ignore it. If the output the reader should check
+is buried in noise, change the page so it names one line, which helps the reader
+as much as the test.
+
+**Accounts and credentials: what if the quickstart needs a sign-up?** Provide a
+sandbox or test-mode key that the page can read from the reader's environment,
+and run the test with a dedicated least-privilege CI account. If the product
+cannot be tried without a sales conversation or a production key, the quickstart
+cannot be fixed by writing; raise it with the product team as the largest [time
+to first success](time-to-first-success.md) cost there is.
+
+**Platforms: one quickstart or one per platform?** One per genuinely different
+starting state, each with its own cold-start test, and never tabs that switch
+commands inside one page. Shells, package managers and operating systems that
+differ only in one command belong in an installation options page, linked once
+from the bottom. [Multi-platform parity](multi-platform-parity.md) covers
+keeping those pages in step.
+
+**Dependencies: pin or float?** Decide on the page, and test exactly what the
+page says. Pin on the page when readers are better served by a known good
+version than the newest one, which is the usual case for SDK quickstarts;
+[reproducible environments](reproducible-environments.md) makes the call. If the
+page stays unpinned, the test stays unpinned too, and a failure after an
+upstream release is information about what readers see that day, as [cold-start
+testing](coldstart-testing.md) argues.
+
+**Partial readers: what about people who skip steps?** Assume they will, and
+make each step's success visible so a reader who skipped one finds out at the
+next. Show the expected output after every command that can fail, not only at
+the end. Put the most common error and its fix right after the step that causes
+it, and keep the full list on a troubleshooting page.
+
+**Ownership: who fixes a failing quickstart?** The team that owns the product
+surface the quickstart exercises, with the documentation team owning the page.
+When a release changes behavior on purpose, the expected output changes in the
+same pull request as the code. A quickstart with no named engineering owner will
+be fixed by whoever notices, which in practice means a reader.
+
+**Monitoring: how do you know readers succeed, not just the test?** Measure
+[time to first success](time-to-first-success.md) and step drop-off from real
+usage, and read [developer feedback](developer-feedback-loops.md) on the page.
+When the test passes and readers still fail, the gap is an environment the test
+does not model, and that environment usually deserves its own tested page.
+
+**Localization: does every language get its own test?** Yes, if the commands or
+output differ by locale; otherwise test once and check that translated pages
+kept the code blocks byte for byte. [Localization](localization.md) pipelines
+should treat code blocks as untranslatable, because a translated flag name is a
+broken command.
+
 ## Explaining it to your team
 
 **Lead with the claims, not the page.** "A quickstart makes three separable
@@ -273,6 +403,35 @@ reader would, follows the tutorial literally, and asserts the exact output
 string the tutorial promises. The exact-output assertion is the part to point
 at: without it the script proves the commands exit zero, which is the weakest
 of the three claims.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Quickstart Guide](https://www.thegooddocsproject.dev/template/quickstart),
+  The Good Docs Project (no date on the page). A free template with a section
+  guide for overview, prerequisites, steps and next steps; useful as a
+  checklist, with a more generous scope than this page recommends.
+
+- [The difference between a tutorial and how-to
+  guide](https://diataxis.fr/tutorials-how-to/), Daniele Procida, Diátaxis (no
+  date on the page). Explains the two page types a quickstart borrows from and
+  why mixing their purposes frustrates newcomers.
+
+- [Tutorials](https://diataxis.fr/tutorials/), Daniele Procida, Diátaxis (no
+  date on the page). The principles of a lesson that works for every reader
+  every time: concrete steps, visible results, no alternatives.
+
+- [Doc Detective documentation](https://docs.doc-detective.com/), Doc Detective
+  (no date on the page). An open source framework that runs a document's steps
+  as a reader would, including commands and API calls, and reports which ones
+  fail.
+
+- [Overview of testing your
+  docs](https://idratherbewriting.com/learnapidoc/testingdocs_overview.html),
+  Tom Johnson, I'd Rather Be Writing, 2018. A short argument for walking through
+  your own steps in an environment that mirrors the user's, from a widely read
+  API documentation course.
 
 ## Related
 

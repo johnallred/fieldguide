@@ -29,6 +29,68 @@ It is attributed to Daniele Procida and has been adopted as the organizing
 framework by Canonical, Django, Gatsby, Cloudflare and a long list of others.
 It is the closest thing this field has to a standard.
 
+## Overview
+
+Documentation fails in a familiar way. Every page grows toward the same shape:
+some motivation, some steps, a table of options and a paragraph of design
+philosophy. Each part is reasonable, and together they make a page that nobody
+can use, because a reader arrives with one need and has to dig through three
+others to meet it. Diátaxis is a way to stop that drift by deciding, before
+writing, which need a page serves.
+
+**The framework rests on two questions about the reader, not the subject.**
+Procida's own site frames them as a compass. Is the content about action or
+about cognition, practical steps or theoretical knowledge? And does it serve the
+acquisition of a skill or its application, studying or working? The two answers
+place the content in one of four quadrants: tutorial, how-to guide, reference or
+explanation. The point is that the type follows from the reader's situation,
+which is why the test works on a paragraph as well as on a page.
+
+**It grew out of practice rather than research.** An earlier version circulated
+as Divio's "The Documentation System", with a talk at PyCon Australia in 2017,
+and the framework now lives at its own site under Daniele Procida's name.
+Adoption came from projects that tried it and kept it. Canonical's 2021
+announcement is a representative case: it treated the four types as both a map
+of its documentation and a standard to measure existing pages against, and it
+expected the exercise to expose weak material before it improved anything.
+
+**The four types differ in who sets the goal and how the page is read.** A
+[tutorial](tutorial-design.md) is a lesson whose goal belongs to the author,
+read start to finish by someone who cannot yet choose. A how-to guide is a
+recipe for a goal the reader already has. Reference is consulted, not read, and
+its structure mirrors the product it describes, which is why so much of it can
+be [generated](api-reference-generation.md). Explanation is the one type meant
+to be read away from the keyboard, and the one teams most often skip, because
+nothing breaks when it is missing.
+
+**The useful comparison is with organizing by product structure.** Most corpora
+that never chose a model are organized by feature: a folder per component, each
+holding whatever its authors wrote. That arrangement is easy to maintain and
+hard to read, because a reader's need cuts across components. Topic-based
+authoring systems such as DITA also type their content, with concept, task and
+reference topics, but they add formal validation and reuse machinery that
+Diátaxis does not attempt. Diátaxis is lighter: it is a set of judgments a
+writer can apply with no tooling at all, and that is both its appeal and its
+weakness.
+
+**Its limits are real and well known.** It has no slot for some content people
+need, such as [release notes](release-notes.md), troubleshooting indexed by
+symptom and landing pages. It multiplies pages and links, which costs more than
+it returns on a small product. It is not validated in any formal sense, and
+critics such as Tom Johnson have asked what evidence sits behind the four types.
+Procida's answer is that the types describe an analysis of user needs, not rigid
+buckets, and that is the right way to hold it: as a diagnostic, not a filing
+scheme.
+
+**For documentation work now, the strongest argument is machine use.** A page
+that declares one type gives a retriever something to filter on, and a page with
+four jobs produces [chunks](chunking.md) with four jobs. Once the type is a
+field in the [content model](content-model.md) rather than a folder name, it can
+drive navigation, [CI checks](documentation-ci.md), [retrieval](rag.md) filters
+and [llms.txt](llms-txt.md) grouping. That is the version of Diátaxis worth
+building: a declared, validated property of every page that something downstream
+reads.
+
 ## How this applies to your role
 
 Few teams say "Diátaxis", but nearly all of them describe the problem it
@@ -264,6 +326,74 @@ Worth knowing, because being asked is likely:
 - **[API reference](api-reference-generation.md) generated from source.** Reference, but the type is determined by the generator rather than a choice.
 - **Landing and orientation pages.** Navigation, not content.
 
+## Building it for real
+
+The golden path splits one page in a scratch directory. A real corpus has
+hundreds of pages, links pointing into them from outside, several writers with
+different habits, and content that refuses to fit any of the four types. These
+are the questions a team adopting Diátaxis has to answer, with the answer this
+guide would give.
+
+**Migration: do you restructure the whole corpus at once?** No. Classify
+everything first, because the audit is cheap and tells you where the mixing is
+worst, then split pages in order of traffic. Canonical's announcement made the
+same choice, adapting as the work revealed problems rather than mapping the
+route in advance. Keep every old URL working with a redirect, and treat each
+split as a [content migration](content-migration.md) with its own link check,
+because a split page breaks inbound anchors as well as paths.
+
+**Folders or fields: where does the type live?** In front matter, as a required
+field in the [content model](content-model.md), with folders as a convenience
+that follows from it. A folder is invisible once content leaves the site, in
+search indexes, retrieval chunks and exports. A field travels with the page, can
+be validated in [documentation CI](documentation-ci.md), and lets the same
+corpus be navigated by product and filtered by type.
+
+**Troubleshooting: where does symptom-indexed content go?** Treat each fix as a
+how-to guide whose title is the symptom the reader sees, such as "Builds fail
+with a certificate error", and collect them on a troubleshooting index page that
+is navigation, not content. Do not invent a fifth type. The [search
+logs](search-log-analysis.md) tell you which symptoms deserve their own page;
+the rest belong as a short "if it fails" section at the end of the relevant
+how-to.
+
+**Enforcement: how do you stop pages drifting back?** Give writers
+[templates](templates-scaffolding.md) per type, so the starting shape is already
+right, and add a [review](docs-review.md) question that asks what type a page is
+and whether anything on it belongs elsewhere. Lint for the cheap signals: a
+tutorial with the word "alternatively", a reference page with numbered steps, a
+how-to that opens with more than one paragraph before its first step. Automation
+catches the drift; review catches the judgment.
+
+**Ambiguity: who decides when a page could be two types?** One named owner of
+the [information architecture](information-architecture.md), with a short
+decision log in the repository. The common disputes, such as a quickstart that
+is half tutorial and half how-to, recur across teams, and a written ruling saves
+the argument the second time. When a page genuinely needs both, split it and
+link the halves rather than labeling a hybrid.
+
+**Several audiences: does each need its own four types?** Usually not. Reference
+and explanation are shared; tutorials and how-to guides are where audiences
+diverge, because the goals differ. Add an audience field next to the type field
+and filter on both, rather than building parallel trees that drift apart.
+[Partner documentation](partner-documentation.md) is the case where a separate
+tree is worth its cost.
+
+**Retrieval: how should an AI layer use the type?** Store the type on every
+chunk as [metadata](metadata.md) and route by question shape: "how do I"
+questions to how-to content first, "what is the default" to reference, "why" to
+explanation. Measure it with a [retrieval evaluation](retrieval-evaluation.md)
+set that includes questions of each shape, because the gain shows up as fewer
+wrong-type answers, not as higher similarity scores.
+
+**Measurement: how do you know the restructuring worked?** Compare before and
+after on the signals the split was meant to change: time on how-to pages falling
+while task completion holds, fewer searches that end on a mixed page, and fewer
+repeat questions about tasks the docs cover. [Docs analytics](docs-analytics.md)
+and [repeat questions](repeat-questions.md) supply the numbers. If nothing
+moves, the corpus probably had a findability problem that type separation does
+not fix.
+
 ## Explaining it to your team
 
 **How to explain it.** Name the four, then immediately give
@@ -333,6 +463,32 @@ that something reads, and a recorded decision about which boundary was
 genuinely ambiguous and how you settled it. Everyone who does this work has
 fought with the troubleshooting question; a team with a written answer to it
 has done the work.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Diátaxis](https://diataxis.fr/), Daniele Procida. The framework's own site
+  and the primary source: the four types, a chapter on each, and guidance on
+  applying it to an existing corpus. Read the pages on tutorials and how-to
+  guides first, since that is the boundary teams blur most.
+- [The compass](https://diataxis.fr/compass/), Daniele Procida. The two-question
+  decision aid (action or cognition, acquisition or application) as a single
+  table. The fastest tool for settling an argument about which type a paragraph
+  is.
+- [The Documentation System](https://docs.divio.com/documentation-system/),
+  Divio, with a PyCon Australia 2017 talk. The earlier form of the same idea.
+  Useful for the talk, which explains the four types to an audience of
+  developers in their own terms.
+- [Diátaxis, a new foundation for Canonical
+  documentation](https://canonical.com/blog/diataxis-a-new-foundation-for-canonical-documentation),
+  Daniele Procida, Canonical, December 2021. A large organization explaining why
+  it adopted the framework and what it expected the transition to cost. Good
+  material for making the case to your own team.
+- [What is Diátaxis and should you be using it with your
+  documentation?](https://idratherbewriting.com/blog/what-is-diataxis-documentation-framework),
+  Tom Johnson, October 2023. A skeptical practitioner's review, with Procida's
+  replies and a comparison with DITA. Read it for the objections you will hear.
 
 ## Related
 

@@ -29,6 +29,77 @@ The work divides unevenly. Calling an endpoint that behaves is twenty minutes.
 Everything after that is deciding what the client does when the service
 disagrees, and that is where integrations are actually written.
 
+## Overview
+
+Documentation work increasingly runs through other people's systems. Pages are
+pulled from a CMS, tickets are opened in a tracker, strings go to a translation
+vendor, builds report to a repository host, search indexes are updated by API,
+and AI assistants call tools that the documentation platform itself serves. API
+integration is the skill of writing a program that talks to a service you do not
+control, and keeps behaving sensibly when that service does something
+unexpected.
+
+**The problem it solves is the gap between a demo and a dependable job.** A call
+that works once is easy, and most tutorials stop there. The real work is
+deciding what the client does when the service is slow, down, rate limited,
+returns half a list, changes its response shape, or reports a failure in a field
+the client was not reading. Those cases decide whether a nightly sync quietly
+loses a third of its records or stops and says so.
+
+**Every protocol has two error channels, and confusing them is the
+characteristic bug.** One is the transport or protocol layer: an HTTP status, or
+a JSON-RPC `error` object, meaning the request itself was not understood. The
+other is the application layer: a well-formed response whose content says the
+operation failed. The Model Context Protocol makes the split explicit, reporting
+unknown tools and invalid arguments as protocol errors and failures inside a
+tool as a normal result flagged with `isError`. HTTP APIs often do the same with
+a 200 status and a failure field in the body. A client that branches on only one
+channel works until something goes wrong, which is the moment it needed to work.
+
+The patterns for surviving this are well established in distributed systems
+practice. Set a timeout on every call, because many clients wait forever by
+default. Retry only what is safe to retry, which in practice means idempotent
+operations, and back off with randomized delays so a crowd of clients does not
+hammer a struggling service in step. Respect rate-limit signals the server
+sends. Check partial results against totals. Validate the response shape against
+a schema. Write progress to disk as the job runs, so a failure at hour three
+does not lose hours one and two. Read credentials from the environment and never
+log them.
+
+**Integration runs in both directions.** Documentation teams consume APIs, and
+they also publish them: a search endpoint, a content export, an [MCP](mcp.md)
+server that lets an agent query the docs. The lessons from consuming transfer
+directly to publishing. Use one error channel consistently, mark failure with a
+flag rather than prose, reject unknown values instead of returning a plausible
+empty result, and write messages that name the fix. Standards such as Problem
+Details for HTTP APIs exist so that every API need not invent its own error
+format. Reference material for a published API is covered by
+[OpenAPI](openapi.md) and [API reference
+generation](api-reference-generation.md).
+
+**Compared with the alternatives, a written integration is the durable one.**
+Manual export and import works for a one-off and fails the second time. A
+vendor's prebuilt connector is quick and hides exactly the failure handling this
+page is about, so you inherit its decisions without seeing them. An
+integration-platform workflow sits in between. A small script with explicit
+failure handling, tested and run in CI, is the usual right answer for a
+documentation team that needs to trust the result.
+
+**The main limit is that some failures are invisible to the client.** A service
+that accepts a misspelled filter and returns an empty list, or a search that
+returns plausible but wrong results, raises no error at all. No amount of error
+handling catches a confident wrong answer; only checks against known
+expectations do, which is why [retrieval evaluation](retrieval-evaluation.md)
+exists for search clients.
+
+**For documentation work, the stakes are content integrity.** Integrations move
+the corpus between systems, so a silent failure means missing pages, stale
+translations or an assistant answering from half an index. The
+[transformation](content-data-transformation.md) step decides what crosses the
+boundary, and [Python for content](python-for-content.md) supplies the tools to
+write the client. This page is about getting it across reliably, and knowing
+when it did not.
+
 ## How this applies to your role
 
 This matters because the content a documentation team needs is almost never in the
@@ -274,6 +345,61 @@ The checkpoint is the one that pays. A four-hour extraction that dies at hour
 three having written nothing is the most expensive mistake available here, and
 appending JSONL as you go prevents it.
 
+## Building it for real
+
+The golden path writes one client against one local server, run by hand, with no
+credentials, no rate limits and no other users. Real integrations run unattended
+against remote services that change without notice, carry secrets, and move
+content that other teams depend on. These are the questions that come up, with
+the answer this guide would give.
+
+**Credentials: where do secrets live, and who can rotate them?** In the CI
+platform's secret store or a secrets manager, injected as environment variables
+at run time. Use a dedicated service account with the narrowest scope the job
+needs, never a person's token. Document who owns the account and how to rotate
+the key, and make the job fail loudly when the variable is missing.
+
+**Retries: what is safe to retry, and how often?** Reads, and writes that carry
+an idempotency key or are naturally idempotent, such as "set this field to this
+value". Never blindly retry a create. Use exponential backoff with jitter, a
+small maximum number of attempts, and honor `Retry-After` when the server sends
+it. Retry in one layer only; retries stacked in several layers multiply.
+
+**Bulk jobs: how do you move ten thousand records without losing any?**
+Checkpoint after every batch to an append-only file, make the job resumable from
+the last checkpoint, and compare the final count with the source's total. Run
+sequentially first; add concurrency only when the sequential job is correct and
+too slow, and cap it below the service's rate limit.
+
+**Change: how do you find out the service changed its API?** Validate every
+response against a schema you keep in the repository, and fail on unknown
+required fields or missing ones. Pin the API version where the service offers
+it. Run a small contract test against the real service on a schedule, so a
+change is caught by a test rather than by a broken publish.
+
+**Monitoring: how do you know an unattended job worked?** Record, per run,
+records read, written, skipped and failed, and the duration. Alert on a failed
+run, and also on a successful run whose counts moved far from the previous one.
+A job that succeeds with zero records is the failure to watch for.
+
+**Testing: how do you test against a service you do not control?** Record real
+responses, including the failures, and replay them in unit tests. Write one test
+per failure mode in the reference tables, asserting the client's behavior, not
+just that it did not crash. Keep a thin, separate set of live tests against a
+sandbox account, and never point tests at production data.
+
+**Publishing: what do you owe the people calling your API?** One error channel
+used consistently, a machine-readable failure flag, messages that name the fix,
+rejection of unknown values, and a changelog with deprecation notice before any
+breaking change. Document every error the client can receive with
+[OpenAPI](openapi.md) or the protocol's own schema, and test each one.
+
+**Ownership: who maintains an integration once it works?** The team whose
+content it moves, named in the repository beside the code. Integrations rot when
+their author moves on, because the service changes and nobody is watching. Put
+the runbook (what it does, how to rerun it, how to rotate its key) next to the
+script.
+
 ## Explaining it to your team
 
 **Lead with where the work actually is.** "Calling an endpoint that behaves is
@@ -346,6 +472,29 @@ an unchanged answer costs nothing, and its errors carry GitHub's own message. It
 spent the 60-request hourly allowance and stopped with the reset time rather
 than retrying into it. Nine tests drive every branch through a scripted
 transport.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Timeouts, retries, and backoff with
+  jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter),
+  Marc Brooker, Amazon Web Services, 2019. The clearest practical account of why
+  every call needs a timeout, when retries help and hurt, and why backoff needs
+  randomness.
+- [JSON-RPC 2.0 Specification](https://www.jsonrpc.org/specification), JSON-RPC
+  Working Group, 2010, updated 2013. A short specification worth reading in
+  full; its rule that a response carries either a result or an error, never
+  both, is the protocol-level half of the two-channel problem.
+-
+  [Tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools),
+  Model Context Protocol specification, version 2025-06-18. The error handling
+  section defines protocol errors and tool execution errors flagged with
+  `isError`, the exact distinction the golden path trips over.
+- [RFC 9457: Problem Details for HTTP
+  APIs](https://www.rfc-editor.org/rfc/rfc9457.html), M. Nottingham, E. Wilde
+  and S. Dalal, IETF, 2023. The standard JSON format for HTTP API errors; the
+  thing to adopt when you publish an API rather than inventing an error shape.
 
 ## Related
 

@@ -29,6 +29,75 @@ it in a sidebar". Retrieval metadata answers "which subset of the corpus
 should a query search". They overlap and they are not the same, and the
 mistake is designing one and assuming it covers the other.
 
+## Overview
+
+A documentation page carries more than its prose. Somewhere it records what kind
+of page it is, who it is for, which product version it describes, who owns it
+and when it was last checked. That record is metadata. Every system that does
+more with pages than display them depends on it: the sidebar that groups them,
+the search that filters them, the freshness report that flags them and the
+retrieval system that decides which passages an assistant may use.
+
+**The discipline is much older than documentation sites.** Libraries built
+catalog records long before the web, and the web inherited that work as
+standards such as Dublin Core, a small vocabulary of properties like title,
+creator, subject and date. Schema.org later did the same for web pages that
+search engines read, including a type for technical articles with properties
+such as prerequisites and proficiency level. Docs-as-code tools brought metadata
+into the source file itself, as front matter at the top of each page. Hugo, for
+example, accepts it as YAML, TOML or JSON, reserves fields such as title, date
+and weight, and puts custom fields under a separate key.
+
+**This page divides metadata by its reader, not by its format.** Navigation
+metadata serves people moving through a site: a label, a position, a section.
+Retrieval metadata serves machines selecting content: page type, audience,
+version, component. The two overlap in a few fields, such as title and summary,
+and diverge everywhere else. A team that designs one and assumes it covers the
+other ends up with a tidy sidebar and a search that cannot be filtered, or the
+reverse.
+
+**Retrieval raised the stakes.** When a page is split into [chunks](chunking.md)
+for a [vector store](vector-stores.md), each chunk travels without the page
+around it. Vector databases filter on key-value metadata attached to each
+record, so a filter on version or audience only works if those fields were
+copied onto every chunk. Page-level fields that are not carried down simply stop
+existing at query time, which is why filtered search often works in a prototype
+and fails in production.
+
+**The hard problem is keeping fields true, not adding them.** A field nobody
+reads is never checked, and a field never checked drifts. Defaults get copied,
+generators write placeholders, and the field stays fully populated with legal
+values that are wrong. The guide's rule is that every field needs a named
+consumer before it is added, and that anything derivable, such as a heading
+trail or a last-modified date, should be computed at build time instead of
+stored.
+
+**Metadata sits between two neighboring ideas.** A [content
+model](content-model.md) defines which types of content exist and what fields
+each type has. A [taxonomy](taxonomy.md) supplies the controlled values those
+fields draw from. Metadata is where both are applied to a specific page. When it
+works, it feeds [findability](findability.md), [structured
+data](structured-data.md) for search engines, and [freshness
+monitoring](freshness-monitoring.md) from the same few fields.
+
+**Compared with the alternatives, explicit metadata is cheap and brittle.**
+Inferring page type or audience from the text with a classifier avoids author
+effort and produces guesses that are hard to audit. Encoding facts in the file
+path is reliable but makes them expensive to change, because paths become URLs.
+Explicit fields in front matter are reliable only while something reads and
+validates them.
+
+**The limits are human and mechanical.** Every required field is a small tax on
+every contributor, so the honest number of fields is small. Front matter also
+has to be valid YAML for every tool that reads it, and some site generators are
+more forgiving than a real parser, so broken metadata can build cleanly and fail
+silently elsewhere.
+
+**For documentation teams, metadata is the cheapest lever on AI readiness.** A
+corpus with a few accurate, consumed fields can be filtered, versioned, audited
+and safely retrieved. A corpus with many decorative fields cannot, and it looks
+as if it can.
+
 ## How this applies to your role
 
 This matters because retrieval metadata is the new half, and most corpora do
@@ -210,6 +279,57 @@ added because they seem like good practice are the ones that end up lying.
 Deriving is underrated. A heading trail, a word count or a reading time
 computed at build time cannot drift, because nothing stores it.
 
+## Building it for real
+
+The golden path audits one small corpus with a script and finds a field that is
+complete, legal and wrong. Running metadata for real means a schema that many
+writers follow, several consumers that depend on it, and values that have to
+stay true as pages change. These are the questions to answer, with the answer
+this guide would give.
+
+**Schema: where is the list of fields defined?** In one machine-readable schema
+file in the repository, with each field's type, allowed values, whether it is
+required and which consumer reads it. A wiki page describing fields is not a
+schema, because nothing enforces it.
+
+**Validation: when are fields checked?** On every pull request, in
+[documentation CI](documentation-ci.md), with a real YAML parser and the schema.
+Fail the build on a missing required field, an unknown value or unparseable
+front matter. A warning that does not block will be ignored by the second week.
+
+**Vocabularies: who controls allowed values?** The documentation lead, through
+the same review as code. Values for audience, page type and component should
+come from a closed list kept in one file, which is the practical form of a
+[taxonomy](taxonomy.md). Free-text values in a filter field produce
+near-duplicates that split results.
+
+**Retrieval: how do fields reach the index?** The ingestion step copies
+page-level fields onto every chunk, along with the source path, anchor and
+heading trail, and stores the schema version. When a field changes on a page,
+that page is reindexed in full; see [RAG](rag.md) for the update pattern.
+
+**Change: how do you add, rename or retire a field?** Add a field only with a
+named consumer and a backfill plan. Rename by supporting both names for one
+release, migrating with a script, then removing the old one. Retire a field when
+its last consumer goes, and delete it from pages rather than leaving it to rot.
+
+**Accuracy: how do you know values are still true?** Measure reader count and
+value distribution per field, as the Putting it into practice section describes,
+on a schedule. A heavy skew toward one value usually means a default is being
+copied. For dates, prefer values derived from version control over values typed
+by hand.
+
+**Scale: what changes across many repositories or products?** Share the schema
+and vocabularies as a versioned package that each repository depends on, rather
+than copying them. Product-specific fields live in a clearly marked extension,
+so the shared core stays small and every product can be filtered the same way.
+
+**Migration: what happens when you change site generators?** Fields that belong
+to the content, such as type, audience and owner, move unchanged. Fields that
+belong to the generator, such as ordering keys and layout names, need mapping.
+Keeping the two groups separate in the schema makes a
+[migration](content-migration.md) far less risky.
+
 ## Explaining it to your team
 
 **Take "navigation and machine retrieval" literally.** "Navigation metadata and retrieval
@@ -256,6 +376,28 @@ trail and page type, and `summary` is indexed for search after an evaluation
 showed it was being ignored. The more useful story is the audit above: a field
 at 100 percent coverage, legal values, zero readers, wrong on 44 percent of
 pages, and the serialization bug underneath it.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [DCMI Metadata
+  Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/),
+  Dublin Core Metadata Initiative Usage Board, issued January 2020. The
+  long-standing general vocabulary for describing resources. Useful as a check
+  on field names before inventing your own.
+- [TechArticle](https://schema.org/TechArticle), Schema.org, development version
+  30.1, September 2026. The schema.org type for technical articles, including
+  properties for prerequisites and proficiency level that map onto common front
+  matter fields.
+- [Front matter](https://gohugo.io/content-management/front-matter/), Hugo
+  Authors, last updated November 2026. A clear reference for how a site
+  generator reads front matter: formats, reserved fields and where custom fields
+  belong.
+- [Filter by
+  metadata](https://docs.pinecone.io/guides/search/filter-by-metadata), Pinecone
+  documentation (undated). How a vector database filters records on metadata,
+  which shows why fields must be copied onto every chunk.
 
 ## Related
 

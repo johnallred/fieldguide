@@ -28,6 +28,70 @@ branches as **data** rather than as prose. Then you can render the page and
 validate the structure, which is the difference between a playbook and a wiki
 page with a lot of nested bullets.
 
+## Overview
+
+Some of the most valuable knowledge in an engineering organization is not a
+procedure. It is the ability to look at a failing system and tell which of
+several situations it is in. That routing lives in the heads of a few
+experienced people, who get interrupted with "how do I...?" questions as a
+result. A playbook captures the routing: it asks observable questions, branches
+on the answers, and ends each branch in an action or an escalation.
+
+**Playbooks come from operations, where routing under pressure is the whole
+job.** Google's site reliability engineering book argues that recording best
+practices ahead of time in a playbook gives roughly a threefold improvement in
+mean time to repair over improvising. The same book describes training on-call
+engineers with playbooks and role-play exercises. The lesson carries beyond
+incidents. Anywhere the honest answer is "it depends", writing down what it
+depends on turns one person's judgment into something a team can use.
+
+**Terminology varies, and the distinction underneath it matters more than the
+words.** AWS's Well-Architected guidance uses "playbook" for the investigation
+that finds a root cause and "runbook" for the procedure that fixes a known one,
+with the playbook pointing at the runbook. That split matches this page's
+structure. The nodes are the investigation, and each outcome is a short action
+or a link to a fuller procedure. Many teams use the words the other way round;
+what matters is that routing and resolution are written as separate parts.
+
+**There are three common ways to write a playbook, and they differ in what can
+be checked.** Prose with nested bullets is quickest to write and cannot be
+validated at all. A flowchart drawn as text, for example a Mermaid diagram with
+decision nodes, makes the branches visible and reviewable in a pull request, but
+its tooling checks syntax, not structure. A playbook held as data, as in the
+golden path, can be rendered as a page and checked for dangling targets, dead
+ends, unreachable nodes, orphaned outcomes and cycles.
+
+**Data also makes the playbook usable by software.** The Reference table lists
+the payoffs: generated pages, an interactive widget and an [agent
+skill](agent-skills.md). An assistant given a well-formed decision graph can ask
+the same discriminating questions a human expert would. Without one, it tends to
+guess a diagnosis from a symptom, which is the step it is least reliable at.
+That makes playbooks a direct contribution to [agent-ready
+content](agent-ready-content.md).
+
+**Playbooks are one shape among several, and the wrong shape is a common
+defect.** A linear task belongs in a how-to guide. A single recommended route is
+a [golden path](golden-paths.md). An explanation of why a system behaves as it
+does belongs in an explanation page. A playbook earns its place only when an
+expert routes before acting, and its branches are the knowledge.
+
+**The limits are in the content, not the structure.** A validator can show that
+every path ends; it cannot show that the questions are answerable by someone who
+does not already know the diagnosis. The Reference section calls this the most
+common defect in hand-written troubleshooting guides, and only a reader can
+catch it. Playbooks also decay as systems change, and an outdated branch is
+worse than none, because it sends a responder confidently in the wrong
+direction. Expert bias is the third limit: people narrate the path that usually
+works and leave out the branches they have learned to skip.
+
+**For documentation work, playbooks are where [SME
+interviews](sme-interviews.md) pay off most.** The interview finds the
+discriminating questions; the playbook keeps them after the expert moves on.
+Each one moves a class of question from someone's inbox to self-service, and
+incident records then show which outcomes fire. That evidence lets a team decide
+where to fix the product instead of documenting around it, the same move
+[learner task analysis](learner-task-analysis.md) makes for tutorials.
+
 ## How this applies to your role
 
 This is the clearest form of leverage in the work: capture what individuals
@@ -288,6 +352,65 @@ routing is the part an assistant is otherwise worst at.
 | Review it after an incident it failed to cover | The missing branch is now known |
 | Date the outcomes | "Rotate the token" changes when the auth system does |
 
+## Building it for real
+
+The golden path validates one small playbook, written by one person, that never
+changes and is never used in anger. Real playbooks are written from several
+experts, used under pressure, and go stale as systems change. These are the
+questions a team has to answer, with the answer this guide would give.
+
+**Format: data from the start, or prose first?** Start in data as soon as there
+are more than three branches. Converting a long prose guide later means
+rediscovering its structure, and the conversion is where its hidden dead ends
+appear. Keep the data in the same repository as the docs, render the page from
+it, and run the structural checks in [documentation CI](documentation-ci.md).
+
+**Questions: how do you make sure each question is answerable?** Have someone
+who does not know the system walk every branch against a real or recorded
+failure, and rewrite any question they cannot answer from what they can observe.
+Prefer questions with a command or a console location attached, so the reader
+knows how to check. This is a review step, not a lint rule; put it on the [docs
+review](docs-review.md) checklist.
+
+**Freshness: how do you keep a playbook true as systems change?** Give each
+playbook a named owner on the team that runs the system, date every outcome, and
+review after any incident it failed to cover. Link playbooks from the alerts
+that should trigger them, so a stale one is found by the next responder instead
+of by a reader months later. [Freshness monitoring](freshness-monitoring.md) can
+flag playbooks whose dates pass a threshold.
+
+**Escalation: when should a playbook stop and hand off?** As soon as the reader
+has ruled out what they can check safely, and always before any irreversible
+action. Make escalation a real outcome with a named team, the channel to use and
+the evidence to attach. A playbook that never escalates sends people back around
+the loop, which wastes the time it was meant to save.
+
+**Permissions: what if a branch needs access the reader lacks?** State the
+access a branch needs at the node where it is needed, and route readers without
+it to escalation rather than to a step they cannot perform. Never put
+credentials, internal hostnames that should not be public, or bypass procedures
+in a playbook published outside the team. [Security
+documentation](security-documentation.md) covers what to keep internal.
+
+**Automation: should the steps become scripts?** Automate the diagnostic checks
+first, where a script can answer a question faster and more reliably than a
+person. Automate fixes only once an outcome has fired often and its fix has
+proved safe. Keep the playbook as the map either way, so humans and the
+automation share one model of the routing.
+
+**Agents: should an assistant walk the playbook?** Yes, for diagnosis, from the
+same data file the page is rendered from. Let the assistant ask the questions
+and report the outcome, and keep humans on the actions that change production.
+Evaluate it against recorded incidents with [output
+evaluation](output-evaluation.md) before relying on it.
+
+**Evidence: how do you know a playbook works?** Record which outcome each use
+reached, from incident tickets or the widget, and compare with the actual
+resolution. Branches that never fire are candidates for removal; outcomes that
+are often wrong need a better question upstream. Repeat questions in support
+channels, covered by [repeat questions](repeat-questions.md), show where a
+playbook is missing entirely.
+
 ## Explaining it to your team
 
 **Lead with the routing.** "Tribal knowledge is conditional. The expert does
@@ -337,6 +460,30 @@ committed as `drills/playbook.py`, which the [demonstrated](../demonstrated.md)
 page records as a full demonstration, and it runs, and the honest limit is that it checks structure only: it proves
 every path ends somewhere, and it cannot tell you whether the questions are
 answerable. Being clear about which half a tool covers is the point.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Introduction](https://sre.google/sre-book/introduction/), Benjamin Treynor
+  Sloss, in *Site Reliability Engineering*, Google, 2017. The chapter that makes
+  the case for recording responses ahead of time in playbooks, with the estimate
+  of the improvement in repair time.
+- [OPS07-BP04 Use playbooks to investigate
+  issues](https://docs.aws.amazon.com/wellarchitected/latest/operational-excellence-pillar/ops_ready_to_support_use_playbooks.html),
+  AWS Well-Architected Framework. A concise practice guide that separates
+  investigation playbooks from resolution runbooks and includes a template. AWS
+  now marks this page as historical reference, but the guidance is still a clear
+  model.
+- [Incident Response
+  Guide](https://docs.pagerduty.com/ops-guides/incident-response-guide),
+  PagerDuty. A public, condensed version of an operations team's own incident
+  process, covering roles, severity levels and postmortems. Useful for seeing
+  where playbooks sit within a whole response.
+- [Flowcharts Syntax](https://mermaid.js.org/syntax/flowchart.html), Mermaid.
+  The documentation for writing flowcharts, including decision nodes, as text.
+  The quickest way to put a playbook's structure into a pull request before
+  moving it to data.
 
 ## Related
 

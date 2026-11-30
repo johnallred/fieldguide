@@ -28,6 +28,71 @@ That distinction is the whole concept. An open vocabulary is a suggestion. A
 closed one is a guarantee, and a guarantee is the only thing a pipeline can be
 built on.
 
+## Overview
+
+Any collection of content that more than one person writes will soon describe
+the same thing in several ways. One writer tags a page "developer", another
+"devs", a third "Developers", and a filter for developer pages quietly misses
+two-thirds of them. A taxonomy fixes this by agreeing in advance which terms
+content may be classified with, and a controlled vocabulary is the list that
+makes the agreement enforceable.
+
+**The field is much older than the web.** Librarians and indexers built
+controlled vocabularies, subject headings and thesauri so that a search for one
+term found everything filed under it. The American standard for the practice,
+ANSI/NISO Z39.19, covers how to construct, format and maintain single-language
+vocabularies. It treats lists, synonym rings, taxonomies and thesauri as points
+on one range, from a simple list of allowed values to a full set of
+relationships between terms. The W3C later published SKOS, a data model for
+sharing such vocabularies on the web, built around concepts with one preferred
+label, any number of alternative labels, and broader and narrower links.
+
+**Documentation teams rarely need the whole apparatus.** Most of the value comes
+from the simplest form: a short, closed list of permitted values for a field,
+and a check that rejects anything else. That is why this page treats the
+closed/open distinction as the whole concept. A thesaurus with synonym mappings
+is useful for search; a closed list of four page types is what makes a pipeline
+possible. Heather Hedden's practical guide covers designing taxonomies
+differently for tagging by hand and for automated tagging, a reminder that
+structure should follow use.
+
+**Closing a vocabulary forces a decision, and that is part of the value.** If
+page type must be one of a fixed set, someone has to decide whether a page is a
+tutorial or a how-to, and that argument usually reveals a page trying to be
+both. Open fields let the argument be skipped, and the corpus inherits the
+confusion. Frameworks such as [Diátaxis](diataxis.md) are effectively a
+ready-made closed vocabulary for page type.
+
+**The neighbors are easy to confuse.** A [content model](content-model.md) says
+which fields exist. A taxonomy says what values those fields may hold.
+[Metadata](metadata.md) is the values actually attached to pages. A [style
+guide](style-guide.md) governs which words appear in prose, and [terminology
+drift](terminology-drift.md) checks whether the corpus still obeys both. Keeping
+these separate stops a style guide filling up with classification rules nobody
+can enforce.
+
+**Compared with the alternatives, a small closed vocabulary is the cheap,
+reliable option.** Free tags cost nothing to introduce and decay in a
+predictable way: optional, so half the pages lack them; open, so synonyms
+accumulate; unreliable, so nothing depends on them. Automatic classification by
+a model avoids author effort and gives values no one has agreed to, which makes
+them hard to audit. Search alone, with no classification, works for finding a
+page by its words and fails for filtering by audience or version.
+
+**The limits are real.** A vocabulary that is too small forces pages into the
+wrong bucket, and authors will choose the least wrong value rather than raise
+the problem. Every closed list needs an owner and a way to add values. And a
+vocabulary can be closed, required and fully populated while still being wrong,
+if nothing reads it. That is why the Reference section lists being consumed as
+the third property a vocabulary needs.
+
+**For documentation work, taxonomy is what retrieval stands on.** Every filtered
+search, every audience-specific view and every
+[agent-ready](agent-ready-content.md) retrieval feature is a query over a
+vocabulary. Open vocabularies cap how well those features can work, regardless
+of the model behind them. A few closed, required, consumed fields are worth more
+than an elaborate scheme nobody maintains.
+
 ## How this applies to your role
 
 Taxonomy sits between content modeling and metadata, which is where it
@@ -248,6 +313,57 @@ Where there is no external source of truth, as with page type and audience,
 you own it, and the right size is the smallest set that supports a filter
 somebody actually wants.
 
+## Building it for real
+
+The golden path closes two vocabularies in one small corpus and fixes the pages
+that break. Real taxonomies live longer than the people who designed them, span
+products and teams, and have to change without breaking every filter built on
+them. These are the questions that come up, with the answer this guide would
+give.
+
+**Storage: where does the vocabulary live?** In one data file in the repository,
+with each value's label, a one-line definition and, where useful, alternative
+labels that map to it. Every consumer, the build, the linter and the search
+index, reads that file. A vocabulary copied into three places is three
+vocabularies.
+
+**Enforcement: what happens when a page uses a value not on the list?** The
+build fails in [documentation CI](documentation-ci.md), with a message naming
+the field, the bad value and the allowed values. Do not auto-correct to the
+nearest value, because a silent correction hides the case where the list itself
+is missing something.
+
+**Change requests: how does someone add a value?** Through a pull request to the
+vocabulary file, with an example page that needs it and a note on why no
+existing value fits. The documentation lead approves. Most requests turn out to
+be synonyms, which become alternative labels rather than new values.
+
+**Renaming and merging: how do you change a value without breaking things?** Add
+the new value, map the old one to it as a deprecated alias for one release,
+migrate pages with a script, then remove the alias. Reindex affected pages so
+filters in the [vector store](vector-stores.md) see the new value. Never rename
+in place across the corpus in one unreviewed step.
+
+**External terms: what if the product renames a component?** Follow the product,
+and treat it as a rename with an alias period. The `component` vocabulary should
+be generated from, or checked against, engineering's own list, so the two cannot
+drift apart unnoticed.
+
+**Hierarchy: when do you need broader and narrower terms?** Only when a filter
+actually needs to roll up, such as "all storage components". Start flat. A
+hierarchy adds a maintenance cost to every change, and most documentation
+filters work on a single level.
+
+**Search: how do synonyms help readers?** Feed the alternative labels into site
+search and retrieval as synonyms, so a reader typing "devs" finds developer
+pages. This is where the thesaurus side of the field pays off, and it is part of
+[findability](findability.md), not a reason to open the classification field.
+
+**Multiple languages: what changes for [localization](localization.md)?** Keep
+stored values as language-neutral identifiers and translate only the displayed
+labels. A vocabulary whose stored values are English words will be translated by
+someone, and the filters will break in that language.
+
 ## Explaining it to your team
 
 **Lead with filtering, not tidiness.** "Closing a vocabulary is what makes
@@ -295,6 +411,25 @@ useful story is this one: a closed vocabulary that was fully populated,
 entirely legal and wrong on 53 pages, found by comparing the value distribution
 between generated and hand-written pages, and fixed by adding an honest value
 plus a consumer that fails the build.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [ANSI/NISO Z39.19-2005 (R2010) Guidelines for the Construction, Format, and
+  Management of Monolingual Controlled
+  Vocabularies](https://www.niso.org/publications/ansiniso-z3919-2005-r2010),
+  NISO, 2005, reaffirmed 2010. The standard on building, formatting, testing and
+  maintaining controlled vocabularies, from simple lists to thesauri.
+- [SKOS Simple Knowledge Organization System
+  Reference](https://www.w3.org/TR/skos-reference/), W3C Recommendation, Miles
+  and Bechhofer (editors), August 2009. The data model behind most shared
+  vocabularies: concepts, preferred and alternative labels, and broader and
+  narrower links.
+- [The Accidental Taxonomist, third
+  edition](https://www.hedden-information.com/accidental-taxonomist/), Heather
+  Hedden, Information Today, 2022. The standard practical book on building and
+  managing taxonomies, including tagging by people versus automated tagging.
 
 ## Related
 

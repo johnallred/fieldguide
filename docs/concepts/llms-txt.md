@@ -28,6 +28,57 @@ They are a community convention proposed by Jeremy Howard of Answer.AI in
 September 2024. **Not a standard**, and that distinction matters when you
 present it internally.
 
+## Overview
+
+An assistant asked about your product often starts with nothing but a URL and a
+question. It has no index of your site and a limited context window, and the
+rendered HTML it can fetch is mostly navigation, scripts and footers. The
+llms.txt convention gives that assistant a starting point: one small Markdown
+file that says what the site is and which pages answer which questions, with
+links to clean Markdown versions of those pages.
+
+**The proposal came from Jeremy Howard in September 2024, and it has been
+revised since.** The current version on llmstxt.org is labeled v2.1 and says it
+was updated from two years of adoption experience. The Answer.AI projects nbdev
+and FastHTML follow it, and community directories now list sites that publish
+the file. The only required element is an H1 with the project name; a blockquote
+summary and sections of annotated links carry the useful content. The proposal
+also asks sites to serve a Markdown version of each useful page alongside the
+HTML.
+
+**llms-full.txt is a companion rather than part of the proposal.** The proposal
+page does not define it. It grew up as the obvious second artifact: the whole
+corpus concatenated into one file, for a model that would rather make one
+request than many. Documentation platforms such as Mintlify now generate both
+files automatically from page front matter. The two serve different moments, as
+this page's reference section shows, and only the map scales to a large corpus.
+
+**It is easiest to understand next to the files it is often confused with.**
+robots.txt, standardized by the IETF as RFC 9309 in 2022, tells crawlers what
+they may fetch; it is about permission, not meaning. A sitemap lists every URL
+for search engines to crawl, which is too much for a context window and says
+nothing about what each page answers. The llms.txt proposal itself describes the
+file as complementing robots.txt and not replacing a sitemap. For deep access,
+[retrieval](rag.md) and an [MCP](mcp.md) server go further than any static file
+can, and llms.txt is the cheap entry point that sits in front of them.
+
+**The limits are about status and quality.** It is a community proposal, not a
+ratified standard, and you cannot count on any particular assistant or crawler
+reading it. A file whose annotations restate page titles gives a model almost
+nothing to choose with, and published files vary widely here: some large
+projects publish flat link lists with few descriptions. A hand-maintained file
+goes stale silently, and nothing on the site contradicts it.
+
+**For documentation teams the value is partly indirect.** The file is a small,
+visible piece of [agent-ready content](agent-ready-content.md), and it can be
+generated in an afternoon. Generating it well forces every page to carry a
+one-sentence summary written in the reader's words, which improves search
+snippets and [metadata](metadata.md) for human readers too. Seeing every summary
+in one list is also a quick review of which pages nobody has described clearly.
+Whether or not the convention lasts, that discipline does, and it connects
+directly to [findability](findability.md) and [freshness
+monitoring](freshness-monitoring.md).
+
 ## How this applies to your role
 
 It is one of the standard AI-ready outputs, and it is a `core` concept for
@@ -380,6 +431,64 @@ low-risk rather than as an established standard, because somebody in the room
 will know it is contested and a claim of standardization will cost you their
 trust.
 
+## Building it for real
+
+The golden path generates both files from three pages with good summaries, once.
+A real site has hundreds or thousands of pages, several products and versions,
+pages with no summary, private sections, and a build that already does a dozen
+other things. These are the questions that come up, with the answer this guide
+would give.
+
+**Generation: hand-written or built?** Built, always, in the same job that
+renders the site, from front matter fields every page is required to have. A
+curated header (the name, the description and any orientation prose) can live in
+a small template file under review like any other page. If your docs platform
+generates the file for you, check what field it reads descriptions from and fill
+that field properly, rather than overriding the output by hand.
+
+**Annotation quality: how do you keep summaries useful?** Make the summary a
+required field validated in CI, with a length range and a rule that it cannot
+repeat the title. Add a [prose lint](prose-linting.md) rule for empty phrases
+such as "information about". Review the generated file in pull requests that
+change many summaries, since the side-by-side view is where vague ones stand
+out.
+
+**Scale: what goes in the map when the site is large?** Not every page. List the
+pages a model most needs to choose between, grouped by the kind of question they
+answer, and link section-level files for the rest. The proposal allows a file at
+any subpath to cover the URLs under it, so a large site can publish one map per
+product area with a short root file pointing to them.
+
+**Versions: which version does the map describe?** The current release, by
+default, with links to version-specific maps for supported older releases. Never
+mix versions in one list; a model will pick whichever page reads best, not the
+one matching the reader's install. [Versioning](versioning.md) covers the URL
+scheme.
+
+**llms-full.txt: when do you stop publishing it?** When it no longer fits
+comfortably in a typical context window, which for most documentation sites
+arrives at a few hundred pages. At that point publish per-section full files, or
+drop the full file and point readers and tools at search or an [MCP](mcp.md)
+server instead.
+
+**Markdown copies: how do you serve them?** Publish a Markdown version at a
+predictable URL next to each HTML page, generated from the same source in the
+same build, and link the map to those. Check them with the same [link
+checker](link-checking.md) as the HTML. A map that links to Markdown files the
+build forgot to publish is worse than one linking to HTML.
+
+**Private content: what belongs in the file?** Only pages that are already
+public. The file is publicly fetchable by design; keep partner and internal
+pages out of it entirely and serve them through authenticated retrieval instead;
+see [partner documentation](partner-documentation.md).
+
+**Measurement: is anyone reading it?** Check your server or CDN logs for
+requests to the map, the full file and the Markdown copies, grouped by user
+agent, and review them monthly. Low traffic does not mean the work was wasted,
+since the summaries help human search too, but it should stop anyone claiming
+the file is driving assistant answers without evidence from [docs
+analytics](docs-analytics.md).
+
 ## Explaining it to your team
 
 **How to explain it.** Say what it is for, say what it is not,
@@ -437,6 +546,28 @@ reader-vocabulary test, plus the CI gate against staleness.
 release. A generated one, gated against staleness, with annotations written in
 reader vocabulary, and a recorded position on the convention's contested
 status, is one the team has actually thought about.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [The /llms.txt file](https://llmstxt.org/), Jeremy Howard, 2024 (v2.1, updated
+  2026). The proposal itself: format, location rules, Markdown page versions and
+  how the file relates to robots.txt and sitemaps. Read it before trusting any
+  summary of it, including this page's.
+- [llms.txt](https://www.mintlify.com/docs/ai/llmstxt), Mintlify documentation
+  (undated). How one docs platform generates both llms.txt and llms-full.txt
+  from page front matter, and how to override them. A concrete picture of the
+  generated approach this page recommends.
+- [RFC 9309: Robots Exclusion
+  Protocol](https://www.rfc-editor.org/rfc/rfc9309.html), Martijn Koster, Gary
+  Illyes, Henner Zeller and Lizzi Sassman, IETF, 2022. The standards-track
+  specification for robots.txt. Useful for seeing what a ratified web convention
+  looks like, and why llms.txt is not one yet.
+- [Sitemaps XML format](https://www.sitemaps.org/protocol.html), sitemaps.org,
+  last updated 2016. The sitemap protocol, with its tags and size limits. Read
+  it to explain clearly why a sitemap and an llms.txt file serve different
+  readers.
 
 ## Related
 

@@ -27,6 +27,71 @@ your corpus's correctness the build is willing to check**.
 Sphinx, MkDocs and Docusaurus are the three you will meet most. The useful skill is not having a favorite, it is
 being able to say what each one's build does and does not verify.
 
+## Overview
+
+A static site generator solves the publishing half of
+[docs-as-code](docs-as-code.md). Writers keep source files in a repository;
+readers need a website with navigation, search and consistent styling. The
+generator sits between them: it reads the source, applies templates, and writes
+plain HTML, CSS and JavaScript files that any web server or CDN can host. There
+is no database and no application server at read time, which is why these sites
+are cheap to host, fast to load and hard to break.
+
+**The idea is older than the documentation use of it.** Generating HTML ahead of
+time from text files is an old technique; Jekyll is the generator many
+developers met first, and GitHub's documentation still describes Jekyll as a
+static site generator with built-in support for GitHub Pages. The category has
+since grown enormously: the community-maintained Jamstack directory lists
+hundreds of open source generators across many languages. Most of them are built
+for blogs and marketing sites. Only a handful are designed around documentation,
+with navigation trees, versioning, search and cross-references as first-class
+features.
+
+**Every generator makes the same handful of decisions, and they matter more than
+its name.** It chooses a source format, which fixes your [Markdown
+dialect](markdown.md) or moves you to [reStructuredText](restructuredtext.md) or
+AsciiDoc. It chooses a navigation model: a config file, the directory tree, or a
+document tree. It chooses an extension mechanism, such as Python plugins, React
+components or Go templates. And it chooses how much it verifies, from nothing
+beyond "the files exist" up to typed references against a symbol table. That
+last decision is the one this page measures, because it decides how many [CI
+gates](documentation-ci.md) you write yourself.
+
+**The documentation generators fall into recognizable families.**
+[Sphinx](sphinx.md) builds a structured document tree and checks references
+against it, which suits API reference. [MkDocs](mkdocs.md), usually with the
+Material theme, renders a set of Markdown pages quickly and checks less.
+[Docusaurus](docusaurus.md), from Meta's open source team, builds a React
+single-page application and supports [MDX](mdx.md), [versioning](versioning.md)
+and translation out of the box, which suits product sites with interactive
+examples. [Antora](antora.md) assembles one site from AsciiDoc in many Git
+repositories, which suits large organizations whose docs live next to many
+codebases. General-purpose generators such as Hugo, written in Go and built for
+speed, can serve documentation well with a docs theme, and leave more of the
+structure to you.
+
+**The alternatives to a generator are hosted platforms and content management
+systems.** A hosted docs platform gives you editing, search, analytics and often
+AI features with no build to maintain, in exchange for a subscription and a
+proprietary content format. A CMS gives non-technical authors a form and a
+workflow. Both reduce engineering work and weaken the link between the docs and
+the code. A generator is the choice when the content lives in the repository and
+the build should be a gate.
+
+**The limits are lock-in and what the build does not see.** Each generator's
+extensions, shortcodes and components tie content to that tool, so moving
+between generators means rewriting those constructs and remapping URLs, which is
+why the choice is close to permanent in practice. And no generator checks
+whether a page is correct, current or useful: it checks structure at best.
+Correctness still needs [code-sample validation](code-sample-validation.md),
+[link checking](link-checking.md) and review.
+
+**For documentation work, the generator defines the edges of your quality
+system.** Whatever the build checks, you get for free on every pull request.
+Whatever it does not check, you have to add, or accept that readers will find it
+first. Knowing that boundary for the generator you have, rather than holding a
+preference among generators, is the practical skill.
+
 ## How this applies to your role
 
 This matters because the choice is close to irreversible and it is usually made by whoever
@@ -208,6 +273,66 @@ Both still need [sample validation](code-sample-validation.md) and
 [cold-start testing](coldstart-testing.md). No generator checks whether your
 quickstart works.
 
+## Building it for real
+
+The golden path builds the same small corpus in two generators and compares what
+each build catches. A real documentation site lives with one generator for
+years, through upgrades, growth, URL changes, several audiences and eventually,
+perhaps, a migration. These are the questions a team running a generator in
+production has to answer, with the answer this guide would give.
+
+**Choosing: how do you decide for a new project?** Write down the content you
+have and will have: API reference, narrative guides, interactive examples,
+number of repositories, number of versions, languages. Then pick the generator
+whose native strengths cover the most of that list, using the choosing table
+above, and prototype ten real pages in it before committing. Do not choose on
+theme screenshots; themes are the easiest part to change.
+
+**Inheriting: what do you do with the generator you were given?** Keep it, and
+audit it. Break a link, an anchor, a nav entry and a code sample on purpose,
+record which ones the build catches, and add a [CI](documentation-ci.md) gate
+for each one it misses. That audit is a day of work and closes most of the gap
+between generators.
+
+**Upgrades: how do you keep the toolchain current without breaking the site?**
+Pin every generator, theme and plugin version in a lock file, and upgrade in a
+dedicated pull request with a full build and a visual check of a sample of page
+types. Watch the upstream project's maintenance status as well as its releases;
+a generator or theme that stops being maintained is a migration you should plan
+before you are forced into it.
+
+**URLs: how do you keep links stable as the site grows?** Decide the URL scheme
+once, including trailing slashes and file extensions, and treat any change to it
+as a breaking change. Every moved or deleted page gets a redirect in the same
+pull request, and CI compares the list of published URLs against the previous
+build. Inbound links from search engines, support answers and AI tools are worth
+more than a tidier path.
+
+**Scale: what breaks first as the corpus grows?** Build time, then search.
+Measure build time on every CI run and set a budget; past it, cut plugins,
+enable incremental or parallel builds where the generator has them, or split the
+site. Client-side search indexes grow with the corpus and eventually slow page
+loads, so move to a hosted or server-side search before readers notice.
+
+**Hosting: where does the output go?** Anywhere that serves static files with
+HTTPS, redirects and custom headers. Use a host that supports [preview
+deployments](preview-deployments.md) per pull request, because reviewers judging
+rendered pages catch problems that diffs hide. Keep the deploy step in the same
+pipeline as the build, so what was checked is what ships.
+
+**Security: what can go wrong with a static site?** Less than with a CMS, and
+not nothing. Pin and audit the plugins and themes, because they run arbitrary
+code at build time. Keep build secrets out of pull request builds from forks,
+and set a content security policy if pages include third-party scripts such as
+analytics or chat widgets.
+
+**Migration: when is moving generators worth it?** When the current one is
+unmaintained, cannot meet a hard requirement such as multi-repository assembly
+or versioning, or costs more in custom gates than a rewrite would. Then convert
+by script, freeze the URL map before you start, and run both builds in parallel
+until the new one passes every gate the old one did. [Content
+migration](content-migration.md) covers the project.
+
 ## Explaining it to your team
 
 **Lead with correctness, not syntax.** "The difference that matters is how much
@@ -254,6 +379,28 @@ with Material, and it has a hand-written anchor checker, a fence gate and a
 render gate precisely because the build does not cover them. Being able to say
 "we chose this generator and here are the three checks we added to compensate"
 is judgment rather than preference.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Static Site Generators](https://jamstack.org/generators/), Jamstack.org,
+  community-maintained directory. A filterable list of open source generators by
+  language, template engine and license. Useful for seeing how crowded the field
+  is and how few entries are documentation-specific.
+- [Docusaurus documentation](https://docusaurus.io/docs), Meta Open Source. The
+  introduction and guides for the React-based generator, including versioning,
+  internationalization and MDX.
+- [Antora Documentation](https://docs.antora.org/antora/latest/), OpenDevise and
+  Antora contributors. How a site is assembled from AsciiDoc in many Git
+  repositories, which is the problem no other common generator takes on.
+- [Hugo: Introduction](https://gohugo.io/about/introduction/), Hugo project. The
+  general-purpose generator written in Go and built for speed, as a reference
+  point for what a documentation-specific tool adds or leaves out.
+- [About GitHub Pages and
+  Jekyll](https://docs.github.com/en/pages/setting-up-a-github-pages-site-with-jekyll/about-github-pages-and-jekyll),
+  GitHub Docs. How the most familiar free host builds sites, and its note that
+  GitHub Actions is now the recommended way to deploy to it.
 
 ## Related
 

@@ -30,6 +30,78 @@ design question this page is built on is narrower and measurable: **how long
 does your tutorial leave the reader with no way to tell whether it is
 working?**
 
+## Overview
+
+A tutorial is the page where a newcomer decides whether a product is worth
+learning. It has to take someone with no context to a working result, and leave
+them able to do something they could not do before. Those two goals pull in
+different directions. The working result argues for the fastest route; the
+learning argues for doing things in an order that builds understanding. Tutorial
+design is the craft of serving both, and its central decision is sequencing.
+
+**The modern approach to software tutorials starts with minimalism.** John
+Carroll's research at IBM, published by MIT Press in 1990 as *The Nurnberg
+Funnel*, argued that new users should start on real tasks right away, with less
+passive reading and explicit support for recognizing and recovering from errors.
+That idea runs through most current advice: get the reader doing something real
+at once, cut what does not serve the task, and support recovery from errors.
+
+**Diátaxis gives the current vocabulary.** Daniele Procida's framework defines a
+tutorial as a lesson for someone acquiring a skill, distinct from a how-to guide
+for someone who already has it and needs a task done. Its tutorial principles
+include showing the learner where they are going, delivering visible results
+early and often, and keeping options and alternatives off the path. The
+blind-run measurement on this page is a way to check the "early and often"
+principle with a number instead of a reading.
+
+**Learning science explains why the principles work.** A tutorial is a worked
+example the reader performs. Each step demonstrates one idea and lets the reader
+apply it, which is the demonstration and application cycle in [learning
+science](learning-science.md). Visible output after each step does two jobs. It
+confirms the step worked, and it ties an action to its effect while both are
+still in working memory. Seven steps without output means seven actions held in
+mind with no confirmation, which is the [cognitive load](cognitive-load.md)
+argument for a short blind run.
+
+**The main design choice is between building in architectural order and building
+in observable order.** Architectural order follows how the author understands
+the system: configuration, then logic, then interface, then run. It feels
+principled, and it defers all feedback to the end, so defects accumulate and
+surface together, as the golden path shows. Observable order gets something
+running in step 1 and changes it in each later step. It is harder to write,
+because the author must find a version of the program that is small enough to
+run first.
+
+**Tutorials sit among neighboring formats, and confusing them is the most common
+failure.** A [quickstart](quickstarts.md) optimizes for a working thing and
+teaches as little as possible. A how-to guide assumes skill and solves one task.
+A [sample walkthrough](sample-walkthroughs.md) explains code that already
+exists. A [screencast](screencasts.md) can show a tutorial but not let the
+reader verify their own work. A tutorial that tries to be all of these, with
+alternatives, deep explanation and production hardening, becomes a page nobody
+finishes.
+
+**Explanation is where advice seems to conflict.** Diátaxis tells authors to
+minimize explanation and link to it instead; this page lists explanation as
+essential. Both hold once the scope is clear. Each step needs enough explanation
+to say what it does and what the reader should notice. Why the system is
+designed that way belongs on an explanation page, as the "What to cut" table
+says.
+
+**The limits of tutorial design are reliability and evidence.** A tutorial
+depends on a product, a toolchain and an environment, all of which change, and a
+tutorial that fails for some readers teaches them distrust. Structural checks,
+such as blind-run length and [cold-start testing](coldstart-testing.md), show
+where defects can hide and whether the steps still run. Only a reader who does
+not know the product shows whether the explanation lands, which is why
+[assessment](assessment.md) closes the loop.
+
+**For documentation work, a good tutorial is the cheapest adoption lever
+available.** It is a single page that decides whether a reader continues to the
+rest of the docs. Its quality is also measurable: steps before first output,
+longest blind run, completion and [time to first
+success](time-to-first-success.md).
+
 ## How this applies to your role
 
 This matters because a tutorial is where a reader decides whether the product is for them,
@@ -250,6 +322,67 @@ you are deliberately omitting it, and link where it is covered.
 The last row is irreplaceable. Blind-run length tells you where defects *can*
 hide; only a real learner tells you whether the explanation lands.
 
+## Building it for real
+
+The golden path measures two short tutorials in one clean environment, with a
+product that does not change. Real tutorials run against moving dependencies on
+several platforms, are written by many authors, and are followed by readers who
+stop halfway. These are the questions a team has to answer, with the answer this
+guide would give.
+
+**Testing: how do you keep a tutorial working?** Run it in CI, end to end, from
+a clean environment, on every change to the tutorial and on a schedule against
+the product. Assert the expected output of every step, not just a zero exit
+code, because the golden path's worst failure was silence. A [doc test
+harness](doc-test-harness.md) and [cold-start testing](coldstart-testing.md) are
+the tools; [code sample validation](code-sample-validation.md) covers the
+samples inside it.
+
+**Platforms: how do you handle Windows, macOS and Linux?** Pick one environment
+for the tutorial and state it, and provide a hosted or containerized environment
+for readers who are on something else. Inline platform variants double the
+reader's decisions at every step. If the audience is genuinely split, write the
+variant steps as tabs that show one platform at a time, and test each tab.
+
+**Environments: should the reader install anything at all?** For a first
+tutorial, prefer a browser sandbox or a container where the product is already
+installed, so the lesson starts with the product rather than the toolchain. Keep
+a local-install tutorial as a second step for readers who will build with it.
+[Reproducible environments](reproducible-environments.md) and [ephemeral
+environments](ephemeral-environments.md) cover the options.
+
+**Versions: what happens when the product changes behavior?** Pin dependency
+versions in the tutorial, test against the next release before it ships, and
+update the tutorial in the same release as the change. A tutorial pinned to an
+old version with no warning is worse than none. [Versioning](versioning.md)
+covers versioned pages when several releases are supported.
+
+**Long tutorials: how do you handle a lesson that takes more than an hour?**
+Split it into parts that each end in a working state and can be resumed. Provide
+the finished code for each part, so a reader who stops can start the next part
+without redoing earlier ones. If a lesson is long because it covers alternatives
+or production concerns, cut those instead, as the Reference section advises.
+
+**Errors: how much troubleshooting belongs in a tutorial?** Only the mistakes
+you have seen readers make, placed at the step where they happen, with the
+symptom they will see. A general troubleshooting section at the end is too far
+from the error. Collect those mistakes from [developer feedback
+loops](developer-feedback-loops.md) and support tickets, and remove entries once
+the product stops producing the error.
+
+**Authors: how do you keep many authors consistent?** Give them a template with
+the structure fixed: stated result and time, prerequisites, steps with expected
+output, and a closing check. Enforce blind-run length and expected output in
+review and CI. [Templates and scaffolding](templates-scaffolding.md) is where
+those rules live.
+
+**Evidence: how do you know a tutorial teaches?** Track where readers stop with
+[docs analytics](docs-analytics.md), compare completion against stated time, and
+watch one newcomer follow it each major release. Measure [time to first
+success](time-to-first-success.md) for the product overall. A tutorial that is
+completed but followed by the same support questions is producing working code
+without understanding.
+
 ## Explaining it to your team
 
 **Lead with the measurement.** "The structural failure in tutorials is
@@ -300,6 +433,28 @@ running the whole thing in a fresh virtual environment and asserting the exact
 output it promises. What is missing is a reader: nobody has yet run it blind,
 so the blind-run count is zero. That number is the claim worth making, because
 it is checkable by anyone who disagrees.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Tutorials](https://diataxis.fr/tutorials/), Daniele Procida, Diátaxis. The
+  clearest statement of what a tutorial is for and how to write one, including
+  visible results early and perfect reliability. The principles this page
+  measures.
+- [The difference between a tutorial and how-to
+  guide](https://diataxis.fr/tutorials-how-to/), Daniele Procida, Diátaxis. Why
+  two formats that look alike serve different readers, and what goes wrong when
+  they are merged.
+- [The tutorial template](https://www.thegooddocsproject.dev/template/tutorial),
+  The Good Docs Project. A practical template guide covering objectives,
+  prerequisites, step writing, working code samples and next steps. A good
+  starting template for a team.
+- [Minimalism at
+  30](https://www.tcworld.info/e-magazine/column/minimalism-at-30-1103),
+  Nicoletta A. Bleiel and John Carroll, tcworld, 2021. A retrospective on
+  minimalist instruction three decades after *The Nurnberg Funnel*, coauthored
+  by its originator. Part of the article sits behind a login.
 
 ## Related
 

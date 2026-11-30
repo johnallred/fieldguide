@@ -28,6 +28,71 @@ Three problems make it real work: shell samples carry state a subprocess does
 not inherit, concatenating them destroys failure attribution, and any harness
 built on parsing source can be fooled by the source.
 
+## Overview
+
+Running one code sample is easy. Running every sample in a corpus, in the right
+order, in the right language, with state carried between the steps a reader
+would carry it, and then telling a contributor exactly which line on which page
+failed, is an engineering problem. A doc test harness is the answer to that
+problem: the infrastructure around [code-sample
+validation](code-sample-validation.md) that makes its results trustworthy enough
+to block a merge.
+
+**It grows out of a script, usually after the script lies once.** Most teams
+start with a loop that extracts fenced blocks and runs them. That works for
+self-contained Python snippets and breaks as soon as a page is a sequence: a
+quickstart that creates a directory in one block and changes into it in the
+next, or sets a variable that a later block uses. The obvious fixes each
+introduce a new failure, as the golden path shows. Running one shell per page
+restores the state a reader has, and in exchange it loses the ability to say
+which block failed until sentinels put it back.
+
+**A harness has a fixed set of responsibilities, whatever language it is written
+in.** It decides the unit of state, which is the page, because pages are
+sequences and the corpus is not. It dispatches each block to a runner for its
+language, and the runner must fail loudly on errors; a bash runner without `set
+-e` carries on after a failed command, and even with it, the shell ignores
+failures inside conditions and in all but the last command of a pipeline unless
+`pipefail` is set. It attributes each failure to a source file and line. It
+gives each page a scratch directory so samples cannot touch the repository. And
+it owns the skip convention and its budget, because exemptions are how a harness
+gets defeated.
+
+**The second half checks what the reader receives.** A harness that parses
+Markdown trusts its own model of how Markdown parses, and that model can be
+wrong. Under the CommonMark specification, a fence closes on any later fence
+line of the same character that is at least as long as the opener, so a backtick
+fence inside a sample written with a three-backtick fence ends the block early.
+Everything after it renders as prose, and a harness reading source never
+notices. Comparing fenced source against the built HTML closes that gap, which
+is why the reference section insists on two halves.
+
+**There are alternatives, and each covers part of the job.** Language-native
+tools such as Python's [doctests](doctests.md) and Rust's documentation tests
+handle samples inside source code very well, and do nothing for a Markdown
+quickstart in bash. Libraries such as Sybil parse examples out of Markdown and
+reStructuredText, keep state across a document, and run under pytest, which
+covers Python pages with little code. [Cold-start testing](coldstart-testing.md)
+runs the whole quickstart in a fresh environment, which is the strongest check
+and the slowest. A custom harness is worth building when the corpus mixes
+languages and shell, and when failure messages have to be good enough for
+contributors who did not write the harness.
+
+**Its limits come from running real commands.** A harness executes code from
+pull requests, so isolation is a [security](security-documentation.md) problem
+as well as a reliability one: no credentials in the environment, a scratch
+directory, and preferably a container. That sandbox is hard to reproduce on a
+laptop unless it is a script. A harness also only proves the samples work in its
+environment, which is not the reader's, and it cannot tell whether a sample
+teaches the right thing.
+
+**For a documentation team, the harness is what makes "the docs are tested" a
+true sentence.** It turns every procedure in the corpus into a regression test
+of the product, and it is the piece of documentation engineering that most
+clearly needs engineering skills: process state, parsing, sandboxing and failure
+reporting. It runs as a job in [documentation CI](documentation-ci.md) and is
+the natural home for [reproducible environments](reproducible-environments.md).
+
 ## How this applies to your role
 
 A doc test harness is something you build, not something you configure. The
@@ -248,6 +313,67 @@ fenced source line against the `<pre>` content of the built page, and found 127
 defects on the day it was written. Keep the fast half for feedback and the slow
 half for truth.
 
+## Building it for real
+
+The golden path runs one quickstart, in one shell, on one machine, with nothing
+secret and nothing slow. A harness in production runs hundreds of pages from
+many contributors, some of whom are not trusted, against products that change
+weekly. These are the questions it has to answer, with the answer this guide
+would give.
+
+**Isolation: where do samples run?** In a container built from a checked-in
+definition, one container per CI job and one scratch directory per page inside
+it. Never run samples on the CI host directly and never in the repository
+checkout. Provide the same container definition as a local script, so a
+contributor can reproduce a failure with one command; see [reproducible
+environments](reproducible-environments.md).
+
+**Untrusted pull requests: can a fork's sample run in your pipeline?** Yes, but
+with no secrets, a read-only token and no network beyond package mirrors. Run
+fork pull requests under the ordinary pull request trigger, never under a
+privileged one that checks out their code, which GitHub's own security guidance
+warns against. Samples that need credentials run only after a maintainer
+approves or after merge.
+
+**Credentials for samples that need them: how do you supply them safely?** Use
+short-lived credentials for a dedicated sandbox account, scoped to the least
+access the samples need and injected only into the job that needs them. Never
+print them; mask them in logs and treat any sample that echoes environment
+variables as a defect. Rotate on a schedule and whenever a log might have
+exposed one.
+
+**Long-running and stateful samples: what about samples that create cloud
+resources?** Give every run a unique prefix, tag every resource it creates, and
+run a cleanup step that deletes tagged resources even when the run fails. Run a
+scheduled sweeper for anything older than a day. A harness that leaks resources
+is switched off by whoever pays the bill.
+
+**Flaky samples: what happens when a sample fails intermittently?** Quarantine
+it: move it to a scheduled job, open an issue, and count quarantined samples
+against the skip budget. Retrying inside the merge gate hides the problem and
+teaches contributors that red means "run again". Investigate whether the
+flakiness is in the harness or the product, because a flaky product sample is a
+support ticket waiting to happen.
+
+**Failure output: what does a contributor see?** One message per failure with
+the page, the source line, the block's language, the command that failed, and
+the captured output, posted to the pull request. The harness's own stack trace
+goes to the log, not the message. If a contributor has to read harness code to
+understand a failure, the harness has a bug.
+
+**Scale: how do you keep runtime flat as the corpus grows?** Run pages in
+parallel, since pages are independent by design. On pull requests, run only
+changed pages plus pages that include changed snippets, and run the whole corpus
+nightly and before a release. Cache dependency installs per environment
+definition, not per page.
+
+**Trusting the harness: how do you know it still catches things?** Keep fixture
+pages that must fail, one per failure mode the harness claims to catch,
+including a fence that closes early and a skipped block without a reason. Test
+that each one fails for the right reason. Change the harness only with those
+tests green, because a harness that quietly passes everything looks exactly like
+a healthy corpus.
+
 ## Explaining it to your team
 
 **Lead with the shell state problem**, because it is concrete and most people
@@ -296,6 +422,29 @@ every Python block, executes it, requires a reason on every skip, and asserts
 the skip ratio stays under 25 percent. The number is the part to watch: a
 harness with no budget and a dozen silent skips is a harness that stopped
 testing a while ago and did not mention it.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [CommonMark Spec, version 0.31.2](https://spec.commonmark.org/0.31.2/), John
+  MacFarlane, 28 January 2024. Section 4.5 on fenced code blocks is the ground
+  truth for when a fence opens and closes, which is what any source-parsing
+  harness has to model correctly.
+- [The Set
+  Builtin](https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html),
+  GNU Bash Reference Manual, GNU Project (undated). The exact behavior of `-e`,
+  `-u` and `pipefail`, including the cases where a failing command does not stop
+  the shell. Read it before trusting a bash runner.
+- [Secure use
+  reference](https://docs.github.com/en/actions/reference/security/secure-use),
+  GitHub Docs (undated). Guidance on privileged triggers, fork pull requests,
+  secrets and token permissions, which is the threat model for a harness that
+  runs contributors' code.
+- [Sybil documentation](https://sybil.readthedocs.io/en/latest/), Chris Withers,
+  version 10.2. A mature library for running examples in documentation with
+  state shared across a document. Worth reading before writing your own Python
+  runner.
 
 ## Related
 

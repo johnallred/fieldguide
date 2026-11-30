@@ -27,6 +27,71 @@ It is the easiest of the generators to adopt and the one whose build checks the
 least. Both halves of that sentence matter, and this page is mostly about the
 second.
 
+## Overview
+
+MkDocs exists for teams that want a documentation website without learning a
+documentation system. Its project page describes the whole contract in a
+sentence: write pages in Markdown, configure the site in one YAML file, and pick
+a theme. There is no markup language to learn beyond [Markdown](markdown.md), no
+build configuration in code, and a development server that rebuilds as you type.
+That simplicity is why it shows up on so many newer projects, and it is also the
+source of every limit described on this page.
+
+**The design is deliberately small.** MkDocs reads a `docs/` directory, parses
+each page with Python-Markdown and its configured extensions, places the pages
+in a navigation tree from `mkdocs.yml` or the directory layout, and renders them
+through a Jinja theme. Everything else comes from outside the core: extensions
+add syntax, plugins hook into the build to add search, redirects, API reference
+or versioning, and hooks let a repository add a few lines of Python without
+packaging a plugin. Compare [Sphinx](sphinx.md), which treats documentation as a
+cross-referenced document tree and checks the references itself; MkDocs treats
+it as a set of pages and leaves checking to you.
+
+**Material for MkDocs is most of what people mean by MkDocs.** Martin Donath's
+theme added the navigation, search, admonitions, content tabs, code annotations
+and visual polish that made the combination competitive with commercial docs
+platforms. It also added a large body of Material-specific syntax, which is
+where the lock-in described in the tradeoff below comes from. For many teams,
+choosing MkDocs has really meant choosing Material, and the core project's own
+capabilities matter less than the theme's.
+
+**The ecosystem is in transition, and anyone adopting it now should know.** In
+November 2025 the Material team announced that the theme was entering
+maintenance mode, with feature work ended, while they built Zensical, a new
+generator meant to work with existing MkDocs projects. The Material site now
+shows an end-of-life date of 5 May 2027. In a 2026 post the same team described
+MkDocs 2.0 as a pre-release rewrite with no plugin system, TOML configuration
+and no compatibility with Material, and said MkDocs 1.x had gone about 18 months
+without a release. Those are one interested party's statements, and they should
+be checked against the MkDocs project's own announcements, but the direction is
+clear: an MkDocs 1.x site with Material keeps working while its maintenance
+window lasts, and planning a move belongs on the roadmap.
+
+**Against the alternatives, MkDocs wins on adoption speed and loses on rigor.**
+[Sphinx](sphinx.md) has stronger build checks, real cross-references and mature
+multi-format output, at the cost of [reStructuredText](restructuredtext.md) or
+the MyST dialect. [Docusaurus](docusaurus.md) suits teams that want React
+components and [MDX](mdx.md). [Antora](antora.md) handles multi-repository,
+multi-version AsciiDoc sites. Hugo and other general [static site
+generators](static-site-generators.md) are faster and more flexible, and less
+documentation-shaped out of the box. For a single Python-adjacent product with
+Markdown content and a small team, MkDocs with Material has been the quickest
+route to a good site.
+
+**Its limits are the ones this page measures.** Strict mode in its default
+configuration still passes dead heading anchors and pages nobody can reach,
+unsupported Markdown passes through as literal text, and there is no incremental
+build, so build time grows with the corpus and the theme. None of these is
+fatal; each needs a compensating gate in [CI](documentation-ci.md) that a Sphinx
+project would partly get for free.
+
+**For documentation work, MkDocs is a good default with known edges.** It gets
+writers publishing quickly, keeps content in plain Markdown that other tools can
+read, and fits a [docs-as-code](docs-as-code.md) workflow without friction. The
+skill that matters is not installing it. It is knowing what the build does not
+check, adding the gates that close those gaps, and keeping the content portable
+enough to survive the next generator.
+
 ## How this applies to your role
 
 It is one of the three generators you are most likely to meet, and the most
@@ -213,6 +278,66 @@ three gates you now owe, and a measured reason to care about your theme.
 Hooks live in the repository and need no packaging, which makes them the right
 default for one-off fixes. The whole mechanism is one `hooks:` key.
 
+## Building it for real
+
+The golden path builds one small site with one configuration, on the current
+versions, in a fresh directory. A production MkDocs site has hundreds or
+thousands of pages, several contributors, versions to publish, a theme whose
+future is uncertain and readers who follow deep links. These are the questions a
+team running MkDocs for real has to answer, with the answer this guide would
+give.
+
+**Platform risk: should you start a new site on MkDocs and Material today?**
+Only with an exit plan. Pin `mkdocs` below 2 and pin Material to an exact
+version, keep custom syntax to the extensions you could convert, and put the
+generator decision on the roadmap before the Material maintenance window closes.
+If you are starting fresh with no MkDocs history, evaluate Zensical and the
+other [static site generators](static-site-generators.md) side by side rather
+than defaulting.
+
+**Validation: how strict should the build be?** As strict as the version allows.
+On MkDocs 1.6 or later, set the `validation` options for nav and links,
+including `anchors`, to `warn` and build with `strict: true`, so dead anchors
+and absolute links fail the build. Keep a separate [link
+checker](link-checking.md) for external links and an orphan check, because
+validation does not cover either.
+
+**Build time: what do you do when the site gets slow?** Measure first, then cut.
+Turn off the plugins that do not earn their time in CI, such as minification and
+per-page Git dates on pull request builds, and keep them for the publish build.
+Cache the Python environment in CI. If a full build still takes minutes, split
+the site or move generators; MkDocs has no incremental build to tune.
+
+**Versioning: how do you publish docs for several releases?** Use `mike`, which
+builds each version into its own directory on the publishing branch and
+maintains a version selector. Publish from release branches, keep `latest` as an
+alias rather than a copy, and decide up front how many versions you support.
+[Versioning](versioning.md) covers the policy questions behind it.
+
+**URLs: how do you keep links working when pages move?** Use `mkdocs-redirects`
+for every rename, added in the same pull request that moves the page, and add a
+CI check that fails when a published URL disappears without a redirect. Set
+`site_url` and `use_directory_urls` once and never change them casually, because
+both change every URL on the site.
+
+**Customization: plugin, hook or theme override?** A hook for site-specific
+behavior, a theme override in `overrides/` for template changes, and a plugin
+only when the behavior is general enough to share. Every override of a Material
+template is something that breaks on upgrade, so keep them few and list them in
+the README.
+
+**Ownership: who owns the build?** One named owner for `mkdocs.yml`, the pinned
+requirements, hooks and overrides. Upgrades happen on purpose, in their own pull
+request, with the full site built and a sample of pages read before merge. The
+ecosystem change above makes this a real job, not a formality.
+
+**Migration out: how do you keep the option open?** Write plain
+[Markdown](markdown.md) wherever you can, wrap Material-only syntax in a small
+number of patterns that a script can find, and keep front matter in a schema you
+control. A corpus that uses admonitions and tabs in a consistent way can be
+converted by script; one that uses every extension ad hoc needs a rewrite.
+[Content migration](content-migration.md) covers the move itself.
+
 ## Explaining it to your team
 
 **Lead with the trade, not the features.** "MkDocs with Material is the fastest
@@ -258,6 +383,30 @@ anchor-and-heading link checker, a fence gate, a render gate, a dialect gate
 and a `hooks/seo.py` that exists because the README once claimed something the
 theme did not actually do. The compensating gates are the evidence, not the
 site.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [MkDocs](https://www.mkdocs.org/), MkDocs Team. The official project
+  documentation: the user guide, the plugin and theme APIs, and the release
+  notes. Start here for anything about the core rather than the theme.
+- [Configuration](https://www.mkdocs.org/user-guide/configuration/), MkDocs
+  Team. The reference for every setting, including `strict` and the `validation`
+  options, added in 1.6, that turn missing anchors and omitted files into build
+  warnings.
+- [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/), Martin
+  Donath. The theme's documentation and reference for its extensions, and the
+  current statement of its end-of-life date.
+- [Material for MkDocs Insiders: Now free for
+  everyone](https://squidfunk.github.io/mkdocs-material/blog/2025/11/11/insiders-now-free-for-everyone/),
+  Martin Donath and team, November 2025. The announcement of maintenance mode
+  and Zensical, with the support window as later updated.
+- [What MkDocs 2.0 means for your documentation
+  projects](https://squidfunk.github.io/mkdocs-material/blog/2026/02/18/mkdocs-2.0),
+  Martin Donath and team, 2026. The Material team's reading of the MkDocs 2.0
+  rewrite and its compatibility breaks. Read it as one party's view and check it
+  against the MkDocs project.
 
 ## Related
 

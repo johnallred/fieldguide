@@ -31,6 +31,68 @@ The distinction that matters is not the naming. It is that **this content is
 read by something that will act on it immediately and cannot ask a follow-up
 question.**
 
+## Overview
+
+Every repository carries rules that live in people's heads: where a file goes,
+which words are banned, which command proves the work is done. A new teammate
+learns them over weeks of review comments. A coding agent starts every session
+with none of them and cannot ask, so it fills the gap with plausible guesses
+drawn from the code around it. Context kits and agent skills are the written
+answer to that gap: instructions placed where an agent will read them before it
+acts.
+
+**The idea is old; the consumer is new.** Contributing guides, style guides and
+onboarding checklists already did this job for people. What changed is that the
+reader now acts immediately, reads every word every time, and follows an
+ambiguous rule in whichever direction is easiest. That shifts the writing toward
+short, checkable rules and away from rationale and persuasion.
+
+**There are two shapes, and the difference is when they load.** A context kit,
+usually a file such as `AGENTS.md` or `CLAUDE.md` at the repository root, is
+read at the start of every session. Tools differ in how they combine nested
+files; the `AGENTS.md` convention says the file nearest to the code being edited
+wins. An agent skill is a folder with a `SKILL.md` file whose name and
+description are loaded up front, and whose body, scripts and reference files are
+loaded only when a task matches. Anthropic introduced skills in October 2025 and
+later published the format as an open specification, so the same folder can work
+in more than one tool. The pattern behind skills is progressive disclosure: pay
+a few words of context for every capability, and the full cost only for the one
+in use.
+
+**Both compete with the task for the same space.** Anthropic's guidance on
+context engineering treats the context window as a budget that degrades as it
+fills, and recommends the smallest set of high-signal instructions that gets the
+result. That is the argument for a short always-on kit and for moving anything
+long, occasional or procedural into a skill. It is also the argument for
+pointing at the [MCP server](mcp.md) or the published docs rather than pasting
+them in: content copied into a kit is a second copy that will drift.
+
+**A kit is compared with three alternatives, and it beats none of them alone.**
+A [prose linter](prose-linting.md) or a validator enforces a rule; a kit only
+states it, and an agent can skip it. A [template or
+scaffold](templates-scaffolding.md) makes the right structure the default, which
+is stronger than describing it. A tool such as [MCP](mcp.md) answers questions
+on demand instead of loading answers in advance. The kit's job is to connect
+these: name the gates, name the commands that run them, name the template, and
+forbid the shortcuts. That is why this page derives the kit from CI rather than
+writing it from memory.
+
+**The limits are real.** Instructions influence behavior without binding it, so
+anything that must hold needs a check behind it. Formats and filenames still
+differ between tools, and the practice of measuring a kit's effect is thin;
+repeated review comments are the best signal most teams have. A skill is also
+code that runs with the agent's permissions, so a third-party skill deserves the
+same review as a third-party script.
+
+**For documentation work this is home ground.** A kit is documentation for a
+reader that cannot ask a follow-up question, which is the hardest audience
+technical writers already know how to serve. The skills involved, extracting
+[tribal knowledge](sme-interviews.md), writing [closed
+vocabularies](taxonomy.md), stating procedures as steps with a checkable end,
+are the craft, aimed at [coding agents](coding-agents.md) instead of new hires.
+A team that owns its style guide and CI is the natural owner of the kit that
+summarizes them.
+
 ## How this applies to your role
 
 Agent skills and context kits sit alongside `llms.txt` and MCP in the set of
@@ -421,6 +483,68 @@ Present this internally as a cheap, high-return convention rather than as
 settled practice, because it is moving fast and a claim of standardization will
 be challenged by someone who read a different blog post last week.
 
+## Building it for real
+
+The golden path writes one kit for one small repository and checks it against
+one CI workflow, once. A real team has many repositories, several agent tools,
+conventions that change, and skills written by people outside the team. These
+are the questions that come up when kits and skills become part of how the team
+works, with the answer this guide would give.
+
+**Ownership: who maintains the kit?** The people who own the CI gates. A kit is
+a summary of what the gates enforce, so it belongs in the same repository,
+changes in the same pull request as the gate it describes, and is reviewed by
+the same people. A kit owned by an AI working group, separate from the style
+guide owners, drifts within a quarter.
+
+**Drift: how do you keep the kit true when conventions change?** Run the
+bidirectional test from the golden path in [documentation
+CI](documentation-ci.md) on every pull request, not once. Any change to a
+validator, a closed vocabulary or a workflow command should fail until the kit
+agrees. Treat the kit like a page with a [lifecycle](content-lifecycle.md): an
+owner, a review date and a test.
+
+**Many repositories: one kit or many?** One short shared core and one kit per
+repository. Put organization-wide rules, such as terminology and prohibitions,
+in a shared file that each repository imports or copies through automation, and
+keep each repository's kit to its own layout and commands. Use nested files for
+subdirectories with genuinely different rules, such as an API reference
+generated from source.
+
+**Several tools: which filename do you write?** Write one source and point the
+others at it. Pick `AGENTS.md` as the canonical file because many tools read
+it, and make any tool-specific file a thin wrapper that imports or references
+it. Two hand-maintained copies of the same rules will disagree, and the agent
+will follow whichever one its tool happens to load.
+
+**Kit or skill: where does a new instruction go?** If it applies to every task
+in the repository and fits in a line, the kit. If it describes how to do one
+kind of task, such as writing [release notes](release-notes.md) or migrating a
+page, a skill. If it is a fact the agent can look up, neither: expose it through
+[MCP](mcp.md) or link the published page. When the kit passes a page or two,
+move procedures out into skills before adding anything else.
+
+**Third-party skills: what is safe to install?** Treat a skill like a
+dependency, because it is one: instructions plus scripts that run with the
+agent's access. Install only from sources you trust, read the `SKILL.md` and
+every script before first use, pin a version, and review changes to it as you
+would review code. Reject any skill that fetches instructions from an outside
+URL at run time.
+
+**Measurement: how do you know a kit or skill helps?** Count the repeated review
+comments on agent pull requests before and after, as the reference section says,
+and add a small fixed set of tasks you run with and without the kit when you
+change it. Track the pass rate against the validators, not how the output reads.
+A kit change that moves nothing should be reverted, because it still costs
+context on every task.
+
+**Enforcement: what if the agent ignores a rule?** Then the rule needed a gate,
+not stronger wording. Restating it in capitals helps briefly and teaches the
+team the wrong lesson. Add the rule to a [prose linter](prose-linting.md), a
+validator or a pre-commit hook, keep the kit line that names the gate, and let
+CI reject the change. Reserve the kit for what cannot be checked, and say so in
+it.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with derivation and with
@@ -523,6 +647,30 @@ results on tasks it does not mention means something else changed, usually
 context length. And if the package's own instructions are not reflected in the
 output at all, check that the runtime loaded it, which is the commonest and
 least interesting failure.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Equipping agents for the real world with Agent
+  Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills),
+  Barry Zhang, Keith Lazuka and Mahesh Murag, Anthropic, October 2025. The
+  announcement of skills, with the three levels of progressive disclosure and
+  the security advice for skills from other people. Read it for the design
+  reasoning.
+- [Specification](https://agentskills.io/specification), Agent Skills, published
+  as an open standard in December 2025. The format itself: required frontmatter
+  fields, their limits, the optional folders, and recommended sizes for each
+  level. Keep it open while writing a skill.
+- [AGENTS.md](https://agents.md/), AGENTS.md project, now stewarded by the
+  Agentic AI Foundation under the Linux Foundation. The short description of the
+  convention, suggested sections, how nested files take precedence, and which
+  tools read it.
+- [Effective context engineering for AI
+  agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents),
+  Anthropic Applied AI team, September 2025. The case for treating context as a
+  finite budget, and for loading detail just in time rather than up front. It
+  explains why an always-on kit should stay short.
 
 ## Related
 

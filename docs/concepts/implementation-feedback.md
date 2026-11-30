@@ -26,6 +26,69 @@ The standards it concerns are things like content models, [taxonomies](taxonomy.
 The useful unit is an instance with a count: this rule, this many pages, this
 failure, this proposal.
 
+## Overview
+
+Standards for content are designed by people looking at a sample and applied by
+people looking at everything. A [content model](content-model.md), a
+[taxonomy](taxonomy.md) or an AI-readiness pattern is a hypothesis about a
+corpus, written before anyone has tried it on the whole corpus. The implementer
+is the first person to find out where the hypothesis fails. Implementation
+feedback is the discipline of turning that discovery into something the designer
+can act on, instead of a quiet workaround or a loud complaint.
+
+**The problem it solves is information that stops at the wrong desk.** When a
+rule does not fit the content, the person applying it has three easy options:
+force the content into the nearest allowed value, stop and wait, or improvise a
+local exception. All three leave the designer believing the standard works. The
+first is the most damaging, because it produces data that looks valid and is
+not, and every downstream consumer, from navigation to a [retrieval](rag.md)
+filter, inherits the error without knowing it.
+
+**The practice borrows from two traditions in software.** Architecture teams
+have long written down decisions together with their consequences: Michael
+Nygard's 2011 proposal for architecture decision records gives each decision a
+context, the decision itself, a status and the consequences, good and bad.
+Design-doc cultures, such as the one Malte Ubl describes at Google, treat the
+alternatives considered as one of the most important sections and expect the
+document to be revised when implementation reveals a problem. Developer
+relations added the other half: friction logs, which Aja Hammerly describes as a
+narrative of what a real task felt like, shared with the people who can fix the
+product. Implementation feedback points the same loop at content standards.
+
+**A useful report has a fixed shape.** It says what you did, so the reader knows
+how far the finding generalizes. It gives counts and examples before any
+interpretation. It offers a diagnosis marked as yours, then options with their
+costs and who pays them, then a recommendation, last. Finally it states what
+happens if nobody answers. The order is what makes the report decidable: a lead
+can reach a different conclusion from the same evidence without having to
+overrule the person who gathered it.
+
+**It differs from its neighbors in who acts.** A bug report asks someone to fix
+a defect in their system. A friction log describes an experience and leaves
+diagnosis to the product team. A design review happens before the work.
+Implementation feedback comes after the work, from someone with evidence the
+designer lacks, about a design the implementer does not own and is not
+authorized to change. That position, between [knowledge
+architecture](knowledge-architecture.md) and the pages, is what makes it a
+distinct skill.
+
+**Its limits are mostly about authority and attention.** The lead may disagree,
+and the right response is to implement their decision well and measure the
+effect, not to relitigate it. Writing reports costs time that could go into the
+migration, so the filter has to be scale: report what appears across hundreds of
+pages, and absorb what is merely awkward. And an implementer sees only the
+corpus in front of them, so a finding from one product line may not hold for
+another; the scope line exists to say so.
+
+**For documentation work, it is how standards stay true.** Content models now
+feed machines as well as people, through [metadata](metadata.md), filters and
+[agent-ready content](agent-ready-content.md). A field that authors fill with
+the nearest wrong value is worse than no field, because a machine will trust it.
+The feedback loop between the people who design those fields and the people who
+fill them is what keeps the structure honest, and it only works if the
+implementer writes things down. It is the practical side of a [systems
+mindset](systems-mindset.md).
+
 ## How this applies to your role
 
 This is the most distinctive part of KnowledgeOps work and the easiest to
@@ -235,6 +298,68 @@ works, breaks, and scales" is three things.
 | Reporting only failures | The lead over-corrects a working standard |
 | No default if they do nothing | Your report joins a backlog |
 
+## Building it for real
+
+The golden path writes one report about one standard on one corpus, for one lead
+who will read it. Real work involves many implementers hitting the same rule,
+leads who are busy or slow to answer, standards that keep changing, and findings
+that need to survive after the person who found them moves on. These are the
+questions that come up, with the answer this guide would give.
+
+**Channel: where do reports go?** Into the repository that holds the standard,
+as an issue or pull request with a consistent label, not into chat or a meeting.
+A written report in the standard's own repository can be linked from the change
+that resolves it, and the decision becomes part of the standard's history.
+Record accepted and rejected outcomes in a short decision log in the style of an
+architecture decision record.
+
+**Threshold: what is worth a report?** Anything that affects a meaningful share
+of a corpus, anything that forces a value that is not true, and anything that
+worked notably better or worse than expected. Single-page oddities go in a
+running list attached to the next report. If you are unsure, write the count
+down anyway; a number that looks small now is the baseline for the next corpus.
+
+**Many implementers: how do you avoid ten reports about the same rule?** One
+owner per standard collects findings, and every implementer adds counts to the
+existing issue rather than opening a new one. Ask for the same columns from
+everyone, scope, counts, examples, so the numbers can be added up. A single
+report with three corpora behind it carries far more weight than three separate
+complaints.
+
+**Holding work: what happens to pages while the lead decides?** Keep migrating
+everything the finding does not touch, and mark the affected pages explicitly,
+for example with a flag in front matter that a [custom
+linter](custom-linters.md) reports. Never fill the disputed field with a guess
+and fix it later; a guess is indistinguishable from an answer once it is in the
+data. State the default and the date in the report, as the golden path does.
+
+**Silence: what if the lead never answers?** The default you stated takes effect
+on its date, and you say so in the issue when it does. If the default is unsafe,
+such as data that would be corrupted, escalate to whoever owns the [content
+model](content-model.md) above the lead, with the same report. Do not reopen the
+argument in a new form; a report that has to be rewritten to be heard was not
+decidable the first time.
+
+**Evidence at scale: how do you produce counts across a large corpus?** With a
+script, kept in the repository, that classifies pages against the rule and
+prints counts and example paths. [Python for content](python-for-content.md)
+covers the scripting. The script matters more than the report: rerun it after
+the standard changes and you have the before and after numbers, which is the
+only proof the change worked.
+
+**AI-readiness patterns: what counts as evidence there?** Retrieval results, not
+opinions about chunk boundaries. When a pattern such as a chunking rule or a
+required summary field does not help, show it with a [retrieval
+evaluation](retrieval-evaluation.md) run before and after, on questions real
+users asked. Patterns for machine consumption are especially prone to being
+adopted on faith, and a measured null result is valuable feedback.
+
+**Disagreement: what do you do after being overruled?** Implement the decision
+properly, then instrument the risk you raised, such as how often authors pick a
+fallback value, and report the number after a fixed period. If the number is
+fine, say so; that is feedback too. [Working with
+engineers](working-with-engineers.md) covers the same move with code owners.
+
 ## Explaining it to your team
 
 **How to explain it.** Tell it as a report, with the number
@@ -340,6 +465,32 @@ decision in someone else's system, and the part that demonstrates skill, that
 the feedback was accepted and acted on, is precisely the part you do not
 control. This is why the concept stays `craft` and why this guide claims no
 demonstration of it.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Documenting Architecture
+  Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions),
+  Michael Nygard, Cognitect, November 2011. The short post that introduced
+  architecture decision records. Read it for the consequences section, which is
+  the habit of writing down what a decision costs as well as what it buys.
+- [Architectural Decision Records (ADRs)](https://adr.github.io/), the adr
+  GitHub organization. An overview of decision records and the decision log,
+  with sections pointing to templates and capture tools. Useful when you need
+  somewhere for the outcomes of your reports to live.
+- [Design Docs at
+  Google](https://www.industrialempathy.com/posts/design-docs-at-google/), Malte
+  Ubl, July 2020. How design documents are written, reviewed and revised,
+  including why alternatives considered matters and what to do when
+  implementation contradicts the design. The designer's side of the loop this
+  page describes.
+- [An introduction to friction
+  logging](https://developerrelations.com/guides/an-introduction-to-friction-logging),
+  Aja Hammerly, July 2018. A practical guide to recording friction while doing a
+  realistic task and sharing it with the people who can act on it. The closest
+  established practice to implementation feedback, aimed at products rather than
+  standards.
 
 ## Related
 

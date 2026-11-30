@@ -28,6 +28,65 @@ What it is really for is converting the mechanical half of a
 into a check that runs. "Use *widget* rather than *Widget CLI*" stops being a
 sentence in a wiki and becomes a failing build.
 
+## Overview
+
+Every documentation team has a style guide, and almost every team has the same
+problem with it: contributors do not read it, reviewers enforce it unevenly, and
+the same comments about product names and banned phrases get typed into review
+after review. Prose linting moves the checkable part of the guide out of
+reviewers' heads and into a tool that reads every changed line the same way
+every time. The reviewer is then free to argue about whether the page is right,
+which is the part no tool can judge.
+
+**The idea comes from code linting, applied to sentences.** Code linters flag
+patterns that compile but cause trouble; prose linters flag text that reads fine
+but breaks a rule the team agreed on. Some prose linters, such as proselint,
+ship a fixed set of checks drawn from usage authorities and writing guides,
+which you can switch on or off. Vale, the tool this page uses, takes a different
+approach: it ships almost no opinions of its own and lets each team write its
+rules in YAML. That makes it a framework for encoding a [style
+guide](style-guide.md), not a style guide itself, and it is why it is common in
+large engineering documentation teams.
+
+**A prose linter has three parts that matter.** The first is markup awareness. A
+linter that does not understand Markdown or
+[reStructuredText](restructuredtext.md) flags code samples, URLs and front
+matter as prose, and false positives kill adoption faster than anything else.
+The second is the rule set, which is where the team's judgment lives: banned
+terms, required substitutions, consistency rules and the rest of the reference
+table below. The third is severity, which decides what a rule does in
+[documentation CI](documentation-ci.md). Only error-level rules fail the build,
+so the choice of level for each rule is a policy decision, made once and kept in
+version control.
+
+**It sits between two alternatives, and is better than both for mechanical
+rules.** Human review catches everything but inconsistently, and it spends
+senior attention on capitalization. General grammar checkers and AI writing
+assistants catch more kinds of problem, but they apply someone else's taste,
+change their suggestions between versions, and cannot be told that your product
+name is lowercase. A prose linter is narrower and dumber than either, and that
+is its strength: it is deterministic, it runs offline, and it can be made to
+agree exactly with your guide. Many teams now use an AI reviewer for tone and
+clarity as well, and keep the linter for the rules that must not vary.
+
+**Its limits are the limits of pattern matching.** A rule sees words and their
+positions, not meaning. It cannot tell whether a procedure works, whether a page
+is aimed at the right reader, or whether a sentence is true. Rules about style
+rather than correctness, such as passive voice and sentence length, fire on
+prose that is fine, which is why the reference table below makes them warnings.
+Every rule also needs an escape hatch for quotations and third-party names, and
+the escape hatch needs watching.
+
+**For a documentation team, the main value is terminology.** A large corpus
+written by many contributors drifts toward several names for the same thing, and
+readers take inconsistent names as different things. A substitution rule for
+each product and feature name stops that drift at the pull request, and it is
+the bridge to [terminology drift](terminology-drift.md) detection across the
+whole corpus. The second value is social: a rule turns a reviewer's opinion into
+a team decision with a commit behind it. When a rule cannot be expressed in
+Vale's rule types, the next step is [writing a custom
+linter](custom-linters.md).
+
 ## How this applies to your role
 
 Vale belongs in the same family as custom linters and [doc test harnesses](doc-test-harness.md). That
@@ -240,6 +299,62 @@ styles/
 Keep your own rules in a directory named after your organization rather than
 scattering them into a vendored style, so `vale sync` cannot overwrite them.
 
+## Building it for real
+
+The golden path lints a handful of pages with a few rules and one writer. A real
+deployment meets an existing corpus with thousands of violations, contributors
+who never asked for a linter, and rules that need to change as the product does.
+These are the questions to answer, with the answer this guide would give.
+
+**Rolling it out on an existing corpus: what about the backlog?** Start with
+every rule at warning, run it over the whole corpus, and look at the counts
+before deciding anything. Promote a rule to error only after its existing
+violations are fixed or deliberately suppressed. Until then, lint only the lines
+changed in a pull request, so a contributor fixing a typo is not handed a page
+of old problems.
+
+**Choosing rules: write your own or install a package?** Write your own for
+terminology, which no package can know. Borrow selectively from packages for
+general style, copying the few rules you agree with into your own style
+directory rather than enabling a whole vendor style. An entire third-party style
+turned on at once produces hundreds of warnings nobody asked for, and the linter
+is muted within a week.
+
+**Rule ownership: who can add or change a rule?** The style guide owner, through
+a reviewed pull request that changes the rule and the style guide page together.
+Each rule file carries a message that tells the contributor what to do and a
+link to the guide entry that justifies it. A rule nobody can explain gets
+deleted.
+
+**Suppressions: how do you keep the escape hatch honest?** Allow inline
+suppressions, require a comment saying why, and count them in CI. Report the
+count per rule on a schedule. When one rule accounts for most suppressions, the
+rule is wrong; fix the rule, and remove the suppressions in the same change.
+
+**Product changes: what happens when a name changes?** Change the substitution
+rule in the same pull request that announces the new name, and make the old name
+an error with a message giving the new one. Keep the rule for at least a release
+cycle after the corpus is clean, because contributors keep typing the old name.
+Coordinate with [terminology drift](terminology-drift.md) checks so the glossary
+and the linter agree.
+
+**Generated and imported content: should the linter run on it?** No. Exclude
+generated reference, changelogs written by tools, and vendored third-party text
+through the configuration's file patterns, and lint the source those pages come
+from instead. For [API reference generation](api-reference-generation.md), that
+means linting docstrings or the spec descriptions where engineers write them.
+
+**Localization: does one rule set work across languages?** No. Rules are
+language-specific, so each translated corpus needs its own style or none. Lint
+the source language strictly, because every problem there is multiplied by the
+number of languages, and leave translation quality to the
+[localization](localization.md) review.
+
+**Speed and editor feedback: where should writers see the results?** In the
+editor first, through an editor extension, and in CI second. A writer who sees a
+terminology warning while typing fixes it for free. Linting only changed files
+in CI keeps the job to seconds even on a large corpus.
+
 ## Explaining it to your team
 
 **Lead with the division of labor.** "A prose linter handles the mechanical
@@ -286,6 +401,27 @@ terminology errors blocking the build and style warnings advisory, and one of
 its four hand-written rules caught the author's own prose. The rule that caught
 you is the one to talk about: it proves the gate works on the person who wrote
 it.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Vale documentation: Introduction](https://docs.vale.sh/), Joseph Kato and the
+  Vale project, living documentation (undated). What Vale is and is not, how it
+  understands markup, and pointers to custom rules, the GitHub Action and the
+  package repository.
+- [vale](https://github.com/vale-cli/vale), vale-cli on GitHub, open source
+  (undated). The source and README, including installation and a list of teams
+  that run it. Useful for judging the project's health before adopting it.
+- [proselint](https://github.com/amperser/proselint), amperser on GitHub, open
+  source (undated). A prose linter built on the opposite philosophy, a fixed set
+  of checks drawn from usage experts. Reading its checks is a fast way to find
+  rules worth porting into your own style.
+- [Google developer documentation style
+  guide](https://developers.google.com/style), Google for Developers, last
+  updated October 2026. A widely used style guide for developer docs, and a good
+  example of which guidance is mechanical enough to lint and which needs
+  judgment.
 
 ## Related
 

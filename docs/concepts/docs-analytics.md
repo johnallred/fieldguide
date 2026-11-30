@@ -35,6 +35,70 @@ The work is to instrument documentation and convert findings into
 improvements, and that second half is the part that matters: the deliverable is a change, not
 a dashboard.
 
+## Overview
+
+Documentation teams make claims all the time: this page is too long, that
+tutorial is our best asset, nobody can find the auth guide. Analytics is the
+practice of turning those claims into measurements someone can check and argue
+with. The problem it solves is not a lack of data. It is that priorities get set
+by whoever complained most recently, and a number, even a rough one, moves that
+conversation onto ground where evidence can win.
+
+Most of the field's tools came from web analytics built for marketing sites.
+Page views, sessions, bounce rate and time on page measure whether a visitor
+stayed and bought something. Documentation borrowed them because they were
+already installed, and the fit is poor. A reader who finds the answer in ten
+seconds and leaves looks, on a marketing dashboard, exactly like a reader who
+gave up. Product teams met the same problem at scale, and Google's HEART work
+answered it by starting from goals and deriving metrics from them,
+rather than starting from whatever the tool happens to count.
+
+**The page's central idea is that analytics is two jobs.** *Corpus-side*
+analytics measures the artifact: the link graph, reachability, click depth,
+presence in the search index, staleness, and claims with no evidence behind
+them. It needs no readers and works the day a repository exists, because the
+input is the content itself. *Reader-side* analytics measures behavior: views,
+search queries, entry pages, paths through a funnel. It needs traffic, a
+collection pipeline and usually a privacy review. Teams that want the second and
+cannot have it often decide they can measure nothing. They can measure a great
+deal; it is all on the corpus side.
+
+**The two halves answer different questions.** Corpus-side checks point at a
+specific page, which makes them easy to act on, but they cannot tell you whether
+anyone wanted that page. Reader-side data is the only source of intent. The
+single most valuable reader-side signal is the internal search log, and
+especially the queries that returned nothing, which is why [search log
+analysis](search-log-analysis.md) has a page of its own. Most of the rest
+(views, time on page, scroll depth, helpfulness widgets) measures popularity or
+mood more than usefulness.
+
+**Both halves can be confidently wrong.** A traversal that counts link targets
+while its denominator counts pages produces an impossible ratio, and the golden
+path below shows exactly that. Most measurement bugs are less obliging and
+produce a plausible number instead. The discipline that follows is the same as
+for code: give every metric a fixture with a known answer, and run it in
+[documentation CI](documentation-ci.md) so a change in the number shows up in a
+diff next to the change that caused it.
+
+**The limit that matters most for developer documentation is visibility.**
+Developers read READMEs on code hosts, `--help` output in terminals, hovers in
+an IDE, and increasingly answers from an [AI assistant](ai-assistants.md). Only
+the documentation site is instrumented, and a code host shows a repository owner
+only coarse traffic. A dashboard of healthy numbers therefore describes the
+readers who reached the site, not the ones who gave up before they got there.
+Human channels, covered in [turning developer feedback into
+changes](developer-feedback-loops.md), catch what the instruments cannot.
+
+**Why it matters to documentation work is the output, not the dashboard.** The
+deliverable of analytics is a change to a page, a sample or a tool. A finding
+that a page is unreachable is a navigation question; a term searched and absent
+is a [findability](findability.md) and vocabulary question; a quickstart
+abandoned midway is a [time to first success](time-to-first-success.md)
+question. Analytics also feeds the business-facing claims, such as [support
+deflection](support-deflection.md), where the gap between what can be measured
+and what gets reported is widest. Knowing which half of analytics a claim rests
+on is the skill this page is trying to build.
+
 ## How this applies to your role
 
 This matters because without analytics every statement about documentation is an assertion, and
@@ -249,6 +313,68 @@ edit is often a finding about the tooling.
 | The same support question recurs | Add an FAQ entry | Change the thing people get wrong |
 | Nobody runs the samples | Promote them | Check whether they still work |
 
+## Building it for real
+
+The golden path measures one corpus once, from a clean checkout, with no
+readers, no consent rules and no history. A team running documentation analytics
+for real has to keep the numbers trustworthy as the corpus changes, collect
+reader data lawfully, and make sure findings turn into work. These are the
+questions that come up, with the answer this guide would give.
+
+**Where it runs: should corpus metrics be a script or a dashboard?** A script in
+the docs repository, run in [documentation CI](documentation-ci.md) on every
+pull request, with its output committed or attached to the build. A metric that
+lives only on a dashboard drifts away from the content it describes. In CI, a
+drop in reachability appears next to the commit that caused it, and the author
+can fix it before merge.
+
+**Trust: how do you know a metric is measuring what it claims?** Give each one a
+small fixture corpus with a known answer and test it like code. Check the ratios
+for impossibility (reachable pages above total pages, coverage above 100
+percent) and fail the run when one appears. Report excluded items separately
+instead of silently dropping them, as the golden path does with link targets
+that are not pages.
+
+**Thresholds: which metrics should block a merge?** Only the binary ones: a page
+that becomes unreachable, a page missing from the search index, a broken
+internal link (see [link checking](link-checking.md)). Distribution metrics such
+as click depth and sentence length should be reported in the pull request and
+trended, not enforced. A gate on a soft metric teaches authors to game the
+metric.
+
+**Reader data: what should you collect, and who signs off?** Start with internal
+search queries and zero-result queries, because they carry intent and need no
+personal data. Prefer a privacy-respecting, cookieless counter over a full
+marketing suite, and get the privacy review before the script ships, not after.
+Never put user identifiers into search logs; strip them at collection.
+
+**Blind spots: how do you cover the surfaces with no analytics?** Do not try to
+track terminals or IDEs. Count what the platforms already expose, such as
+repository traffic and package downloads, and treat those as coarse trend lines.
+For the rest, rely on human channels: support tickets, issue trackers and
+[developer feedback](developer-feedback-loops.md). State in every report which
+surfaces it does not see.
+
+**Ownership: who turns a finding into a change?** The documentation team owns
+the metric and the backlog item it produces. Every report should end in named
+issues against specific pages, samples or tools, filed where the team already
+works. A report that produces no issues is a dashboard, and it should be retired
+or redesigned. [Prioritizing documentation work](docs-prioritization.md) decides
+which issues go first.
+
+**Interpretation: how do you stop people reading page views as success?** Pair
+every reader-side number with the question it can answer, and refuse to report
+the ones that answer nothing. Page views answer "is anyone arriving"; they do
+not answer "did it help". For "did it help", use task measures such as [time to
+first success](time-to-first-success.md), and say plainly when you have none.
+
+**Change over time: what happens when the site is restructured?** Redirects and
+renamed pages break reader-side history, because the analytics tool sees a new
+URL. Keep a mapping from old paths to new in the repository, apply it when you
+compare periods, and annotate the trend line with the date of the change.
+Corpus-side metrics have no such problem, because they are recomputed from the
+content every run.
+
 ## Explaining it to your team
 
 **Lead with the split, because it is the useful idea.** "Documentation
@@ -307,6 +433,30 @@ Pages, which records no page views or searches, and no analytics script has
 been added. So there are no views, no queries and no funnel, and every reader-side figure in
 the tables is drawn from general practice rather than from this project. The
 [demonstrated](../demonstrated.md) page records the category on that basis.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Measuring the User Experience on a Large Scale: User-Centered Metrics for Web
+  Applications](https://research.google/pubs/measuring-the-user-experience-on-a-large-scale-user-centered-metrics-for-web-applications/),
+  Rodden, Hutchinson and Fu, CHI 2010. The HEART paper. Its lasting idea is the
+  process of deriving metrics from goals rather than from what a tool happens to
+  count, which is the corrective most documentation dashboards need.
+- [Just Add Data: Make it easier to prioritize your
+  documentation](https://www.writethedocs.org/videos/portland/2019/just-add-data-make-it-easier-to-prioritize-your-documentation-sarah-moir/),
+  Sarah Moir, Write the Docs Portland 2019. A practitioner's account of which
+  reader data to collect, how to combine it with support and field signals, and
+  how to reason from small samples.
+- [Search
+  analytics](https://docs.readthedocs.com/platform/stable/guides/search-analytics.html),
+  Read the Docs. Short platform documentation showing what a docs host records
+  about searches, and how to read queries with no results as content gaps.
+- [Viewing traffic to a
+  repository](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository),
+  GitHub Docs. The full extent of what a repository owner can see about README
+  readers: two weeks of visitors, referrers and popular content. Useful for
+  calibrating how little the code host tells you.
 
 ## Related
 

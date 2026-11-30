@@ -26,6 +26,70 @@ Every docs-as-code pipeline needs it. The distinction that separates a real impl
 from a checkbox is whether you assert the **output** or merely the exit code,
 and the golden path below makes the difference measurable.
 
+## Overview
+
+Readers copy code samples more than they read prose around them. A sample is
+where the documentation makes its most specific claim: type this, and this
+happens. It is also the claim most likely to become false without anyone
+touching the page, because the code it calls keeps changing underneath it.
+Code-sample validation treats each sample as a test of the product, run on every
+change, so that a sample which stops working fails a build instead of failing a
+reader.
+
+**The idea is older than docs-as-code.** Programming languages have long treated
+examples in documentation as tests. Python's [doctests](doctests.md) run
+examples written as interactive sessions. Rust's documentation tool compiles and
+runs every code block in its docs as part of the test suite. Go's testable
+examples, described on the Go blog in 2015, compare what an example prints with
+an "Output:" comment and fail when they differ. Documentation teams borrowed the
+same move for the samples in guides and tutorials, which live in Markdown rather
+than in source code.
+
+**Every implementation has the same three parts.** An extractor finds the code
+blocks in the source pages and decides which ones are runnable, usually from the
+fence's language tag and a marker for exceptions. A runner executes them in some
+scope: each block alone, each page as a sequence, or the whole corpus. A checker
+decides what counts as success. That third part is where implementations differ
+most, and it is the subject of the reference table below: checking that a block
+exits cleanly catches renamed functions, but only comparing output catches a
+changed default or a changed count.
+
+**There are several ways to build it, and the choice follows where the samples
+live.** Samples in docstrings belong to the language's own tooling, such as
+doctest, rustdoc or Go examples, which run with the project's unit tests.
+Samples in Markdown pages need an extractor, either a library such as Sybil,
+which parses examples out of reStructuredText and Markdown and runs them under
+pytest, or a short script like the one in the golden path. A third approach
+avoids extraction altogether: keep each sample as a real file in a tested
+[sample app](sample-apps.md) and include it into the page at build time through
+[single-sourcing](single-sourcing.md). The page can then never show code that
+the tests did not run.
+
+**Compared with review, it is the only defense against rot without a diff.** A
+reviewer can catch a wrong sample when someone edits it. Nobody reviews the page
+when a library releases a new version and the sample silently stops working.
+Manual testing before a release catches some of that, but it is slow, it is
+skipped under pressure, and it covers the pages someone remembered. A validation
+job covers every sample on every change, and it turns "the docs are out of date"
+from a support ticket into a failed build.
+
+**Its limits are real.** Some samples cannot run in CI: they need credentials,
+cost money, delete things or call services that the build cannot reach. Those
+get a skip marker with a reason, and the skip marker is the weak point of the
+whole system. Output comparison is brittle against legitimate change, so every
+intentional behavior change now needs a docs update in the same pull request.
+And a sample that runs correctly can still be the wrong sample for the reader,
+which is a question for [sample walkthroughs](sample-walkthroughs.md) and
+review.
+
+**For a documentation team, this is where docs and engineering share a test
+suite.** A failing sample is often the first signal that a change broke a public
+behavior, and engineers learn to read the docs job as a compatibility check. It
+is a core gate in [documentation CI](documentation-ci.md), the per-sample layer
+under a full [doc test harness](doc-test-harness.md), and the cheaper cousin of
+[cold-start testing](coldstart-testing.md), which runs the whole quickstart from
+an empty environment.
+
 ## How this applies to your role
 
 A code sample is the part of a page a reader trusts most and the part most
@@ -284,6 +348,66 @@ ratio can only be 0, 33, 67 or 100 percent, so a 25 percent cap trips on a
 corpus with nothing wrong with it. Budgets mean something at a hundred blocks and nothing
 at ten. Until then, require the reason and read it in review.
 
+## Building it for real
+
+The golden path runs a few Python blocks from one tutorial against a local
+library, with no network, no secrets and no other languages. Real samples span
+languages and versions, call services, need credentials and produce output that
+changes between runs. These are the questions to answer when doing this for
+real, with the answer this guide would give.
+
+**Environment: what do samples run against?** Pin it. Run samples against the
+version of the product the docs describe, installed from the same package a
+reader would install, in a container or virtual environment built from a
+lockfile. A sample that passes against the development branch and fails against
+the release is the defect readers hit. Use [reproducible
+environments](reproducible-environments.md) so a failure reproduces on a laptop.
+
+**Network and paid services: what about samples that call real APIs?** Run them
+against a sandbox account with test credentials, scoped to read-only or to a
+disposable project, and stored as CI secrets that fork pull requests never
+receive. Where no sandbox exists, record responses once and replay them, and run
+the live version on a nightly schedule. Never make the merge gate depend on a
+third-party service's uptime.
+
+**Multiple languages: one harness or many?** One extractor and one report, with
+a runner per language. The extractor reads every fence, routes it by language
+tag, and fails on a tag it has no runner for unless the block is marked as
+display-only. That rule stops a new language from slipping in untested because
+nobody wrote its runner.
+
+**Non-deterministic output: how do you assert output that changes every run?**
+Normalize first: replace timestamps, ids, paths and durations with placeholders
+in both the expected and actual output before comparing. Sort output whose order
+is not part of the contract. Skip only when normalization cannot work, and say
+why in the marker.
+
+**Partial samples: what about snippets that are not complete programs?** Prefer
+complete samples, and make the incomplete ones complete with hidden setup, the
+way Rust hides lines starting with a hash. A page-level setup block that the
+reader does not see is acceptable if it is short and in the same file. A snippet
+that cannot be made runnable should be shown as a diff or labeled as an excerpt,
+not presented as working code.
+
+**Product versions: which samples run against which release?** Each docs version
+runs its samples against its own product version, in a matrix job. When a
+product release breaks a sample in the current docs, the failure blocks the docs
+branch, not the product release, and the docs owner fixes it within the release
+window. See [versioning](versioning.md).
+
+**Speed: how do you keep the job from becoming the slowest in CI?** Run only the
+samples on pages the pull request changed, plus all samples when the product
+dependency changes, and run the full suite nightly. Give it its own job, as
+[documentation CI](documentation-ci.md) recommends, so a typo fix does not wait
+for it.
+
+**Ownership: who fixes a sample that broke because the product changed?** The
+engineer who changed the behavior, in the same pull request, when the docs live
+in the product repository. When they live apart, the docs team owns the fix, and
+the failing sample becomes a ticket against the product change that caused it.
+Either way, a broken sample is fixed or removed within a release, never skipped
+indefinitely.
+
 ## Explaining it to your team
 
 **Lead with the difference between running and being correct.** "Extracting
@@ -330,6 +454,23 @@ Python block from its documentation and executes it, with `# docpack: skip`
 making exceptions visible and a test asserting the skip ratio stays under 25
 percent. The part worth explaining to your team is the skip ratio
 assertion, because it treats the escape hatch as the threat.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Documentation
+  tests](https://doc.rust-lang.org/rustdoc/write-documentation/documentation-tests.html),
+  The rustdoc book, Rust project, living documentation (undated). The most
+  complete design for runnable docs: hidden setup lines, and attributes for
+  samples that should not run, should panic or should fail to compile.
+- [Testable Examples in Go](https://go.dev/blog/examples), Andrew Gerrand, The
+  Go Blog, 2015. A short explanation of examples that are both documentation and
+  tests, with the output comment as the assertion.
+- [Sybil documentation](https://sybil.readthedocs.io/en/latest/), Chris Withers,
+  version 10.2. A Python library that extracts examples from reStructuredText,
+  Markdown and MyST and runs them under pytest or unittest. The off-the-shelf
+  version of the golden path's extractor.
 
 ## Related
 

@@ -29,6 +29,72 @@ The way to judge one is not by how elegant the schema is. It is by asking **what
 specific lies it makes impossible**, and then checking that each of those lies
 actually fails a build. The golden path does exactly that, eleven times.
 
+## Overview
+
+Every documentation set has an implicit model. Writers know that a how-to page
+starts with a goal, that reference pages list options, that each page has a
+title and a summary. A content model makes that knowledge explicit: it names the
+kinds of page, the fields each kind carries, which fields are required, which
+take values from a [closed vocabulary](taxonomy.md), and how pages relate. Once
+it is explicit, a machine can check it, and a pipeline can rely on it.
+
+**The problem it solves is silent inconsistency.** A corpus without a model
+drifts. Summaries go missing, page types are labeled three different ways,
+prerequisites point at pages that were renamed. None of this breaks a build, so
+none of it is noticed until something downstream depends on the field and
+quietly gets nothing. A content model turns those conventions into rules, and a
+validator turns the rules into build failures.
+
+The idea grew up in two places. Structured authoring for technical publications
+built typed documents with enforced structure; OASIS DITA is the best-known
+standard, with topic-oriented document types and mechanisms for extending and
+constraining them. Web content strategy applied the same idea to content
+management systems, where a content model lists the content types for a project,
+their elements and how they relate, so that designers, developers and authors
+work from the same structure. Rachel Lovinger's article on the subject is a good
+starting point. In a [docs-as-code](docs-as-code.md) project the model usually
+lives in front matter, a registry file and a validator, rather than in a CMS.
+
+**A content model has a small number of parts.** Page types say what kinds of
+page exist; [Diátaxis](diataxis.md) is a common source for them. Required fields
+say what every page must carry. Closed vocabularies restrict a field to a known
+list, which is what makes filtering and grouping reliable. Relationships connect
+pages, such as prerequisites, and those need rules that span pages, such as "no
+cycles" and "every reference resolves". A structural contract can require
+sections and a minimum length. And underneath all of it, the serialization has
+to be valid, or no other rule can be checked.
+
+**The useful test of a model is what lies it makes impossible.** An elegant
+schema that nothing enforces is a convention, and conventions decay. A good
+model is judged by listing the specific defects it should prevent (an unknown
+page type, a dangling prerequisite, a page nobody registered) and then breaking
+a copy of the corpus once per defect to confirm each one fails the build. The
+golden path below does exactly that, and finds the defect class the model did
+not cover.
+
+**How it is written down is a tradeoff.** JSON Schema on front matter gives
+standard tooling and editor support, and validates one page at a time. A linter
+with custom rules, such as [Vale](prose-linting.md), fits teams that already run
+one, and is also per-field. Rules that span pages (prerequisites resolve, the
+graph is acyclic, every page has a registry entry) need code, which is why many
+documentation teams end up with a small validator module and use schemas only
+for the per-page parts. Rules that span fields within a page become [custom
+linters](custom-linters.md).
+
+**Its limits are the limits of what can be checked.** A model can require a
+summary and cannot make it a good one. It can require a page type and cannot
+stop an author choosing the wrong one. And an optional field is absent often
+enough that nothing can depend on it, so a model full of optional fields is a
+model that has decided not to use them.
+
+**For documentation work, it is the most load-bearing decision in the corpus.**
+Navigation, [metadata](metadata.md) for retrieval, section-aware
+[chunking](chunking.md), [single-sourcing](single-sourcing.md), generated
+indexes such as [`llms.txt`](llms-txt.md) and every [agent-ready
+content](agent-ready-content.md) technique read fields from the model. When the
+model is weak, those failures look like a bad retriever or a bad template, and
+the real cause is a schema nobody enforced.
+
 ## How this applies to your role
 
 Content modeling comes first in information architecture work, ahead of
@@ -247,6 +313,62 @@ The fourth row is the one with teeth. A field that is optional is a field your
 pipeline cannot rely on, so "optional metadata" is usually a decision not to
 use it for anything.
 
+## Building it for real
+
+The golden path attacks one model, owned by one author, over one corpus, with
+the validator already written. A real content model is shared by many writers,
+changes as the product does, feeds several consumers and has existing content
+that does not fit it. These are the questions that come up, with the answer this
+guide would give.
+
+**Starting: how do you design a model for an existing corpus?** Inventory before
+you invent. Sample the pages you have, list the types they actually are and the
+fields they actually carry, and design the model from that, adding only the
+fields a consumer will read. A model designed in a workshop without an inventory
+produces categories nobody can apply consistently.
+
+**Enforcement: where should the model be checked?** In three places, with one
+validator: an editor or pre-commit hook for fast feedback, [documentation
+CI](documentation-ci.md) as the gate that blocks a merge, and the build, which
+should refuse to publish a page the model rejects. Parse front matter with a
+strict YAML parser in CI, because site generators are often more forgiving than
+the data format, and that forgiveness hides broken fields.
+
+**Evolution: how do you change the model without breaking the corpus?** Version
+it, and change it in two steps. First add the new field or value as optional,
+backfill every page with a script, and only then make it required in a separate
+change. Never rename a vocabulary value in place; add the new one, migrate, then
+remove the old. [Python for content](python-for-content.md) covers the
+scripting.
+
+**Required or optional: how do you decide?** A field is required if any consumer
+depends on it, and dropped if none does. Optional fields are where models rot:
+they are absent often enough that nothing can rely on them, and present often
+enough that nobody removes them. When in doubt, leave the field out until a
+consumer needs it.
+
+**Vocabularies: who controls the closed lists?** One owner, usually the
+documentation lead, with changes made by pull request to the file that holds the
+list. Keep the list in one place that both the validator and the site read.
+[Taxonomy](taxonomy.md) covers how to keep the terms themselves from drifting.
+
+**Consumers: how do you avoid breaking the tools that read the model?** Treat
+the model as an interface. List every consumer (navigation, search, the
+retrieval pipeline, generated indexes, analytics) and give each a test that runs
+on a model change. Announce breaking changes the way you would for an API, and
+prefer additions to changes.
+
+**Migration: what about content that cannot meet the model yet?** Mark it
+explicitly, with a status such as draft or legacy that the validator knows,
+rather than exempting it silently. Track the count and drive it down. A list of
+exemptions that only grows is a second, unwritten model.
+
+**Coverage: how do you know what the model misses?** Do what the golden path
+does: list the defects it should catch, break a copy of the corpus once per
+defect, and record where each is caught. Repeat it whenever the model changes,
+and add a case each time a defect reaches production. The most valuable result
+is always the defect nobody listed.
+
 ## Explaining it to your team
 
 **Lead with lies, not schemas.** "I judge a content model by the specific lies
@@ -295,6 +417,29 @@ required front-matter fields, two of them closed vocabularies, and
 per-page schema cannot express. The part worth explaining to your team is
 step 4: the model that caught eleven things and missed the twelfth, and how
 the twelfth was found.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Content Modelling: A Master
+  Skill](https://alistapart.com/article/content-modelling-a-master-skill/),
+  Rachel Lovinger, A List Apart, 2012. A short, clear introduction to what a
+  content model is and how it connects design, development and authoring in a
+  CMS project.
+- [Darwin Information Typing Architecture (DITA) Version 1.3 Part 0: Overview
+  Plus Errata
+  02](https://docs.oasis-open.org/dita/dita/v1.3/dita-v1.3-part0-overview.html),
+  OASIS DITA Technical Committee, Robert D. Anderson and Kristen James Eberlein
+  (editors), 2018. The entry point to the main structured-authoring standard,
+  worth reading for how it types, extends and constrains documents.
+- [What is a schema?](https://json-schema.org/understanding-json-schema/about),
+  JSON Schema. The opening of the project's own introductory guide, with a
+  worked example of validating a record; the right next step for writing
+  per-page rules on front matter.
+- [Diátaxis](https://diataxis.fr/), Daniele Procida. The four-part framework
+  that many documentation projects use as the page-type vocabulary in their
+  content model.
 
 ## Related
 

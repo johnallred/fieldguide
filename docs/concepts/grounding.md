@@ -28,6 +28,61 @@ enforcement: a claim with no supporting text is rejected before anyone reads it.
 The distinction matters because **a citation is not evidence of grounding.** A
 model will happily attach `[c3]` to a sentence `c3` does not support.
 
+## Overview
+
+A retrieval pipeline can hand a model exactly the right passage and still get a
+wrong answer back. The model may blend two passages into a claim neither makes,
+fill a gap from its training data, or attach a citation to a sentence the cited
+text does not support. Grounding is the discipline of tying each claim in an
+answer to the retrieved text that supports it, and checking that tie rather than
+assuming it. Citation is how the tie is shown to the reader; grounding is how it
+is enforced.
+
+**The problem has a research name, and it predates today's assistants.** Work on
+hallucination in text generation, surveyed by Ji and colleagues in ACM Computing
+Surveys, describes models generating text that their inputs do not support.
+Rashkin and colleagues proposed a framework called Attributable to Identified
+Sources for judging whether a generated statement can be verified against a
+named source. The ALCE benchmark from Gao and colleagues in 2023 then measured
+citation quality directly, and reported that even the best models lacked
+complete citation support about half the time.
+
+**Grounding is built in layers, from cheap to strict.** The prompt asks for one
+citation per sentence, verbatim values and an explicit refusal when the context
+does not answer. The output format makes citations machine-readable. Some model
+APIs now return citations as structured pointers into the supplied documents,
+with the cited text extracted rather than generated, which removes dangling
+citations but does not prove the claim follows. After generation, checks run
+from simple to strict: does every sentence cite something, does the citation
+resolve, do the claim's words and exact values appear in the cited text, and
+does a second model judge that the source entails the claim.
+
+**The main alternatives give up either usefulness or checkability.** An
+extractive system that only returns quoted passages cannot fabricate, and it
+cannot answer a question whose answer spans two sections. An unconstrained
+generator reads well and cannot be audited. Fine-tuning a model on the
+documentation gives it no way to cite at all. Grounded generation with
+mechanical checks sits between these, and for developer documentation, where a
+wrong flag or default costs real time, this guide treats it as the minimum.
+
+**The limits are worth stating plainly.** A grounded answer is supported by the
+retrieved text, not necessarily correct; if the page is wrong or stale, the
+answer inherits it. Grounding checks claims that were made, not claims that were
+left out, so a grounded answer can omit the caveat on another page. Lexical
+checks are proxies that a paraphrase can fool in either direction, and
+entailment checks introduce a second model whose own errors have to be measured
+through [output evaluation](output-evaluation.md).
+
+**For a documentation team, grounding turns assistant failures into content
+work.** Each rejected claim names a chunk, a question and a mismatch, which is a
+far better signal than a thumbs-down. Patterns in those rejections point at
+pages whose wording does not match how readers ask, values that differ between
+two pages, and gaps where no page answers at all. That makes grounding the link
+between [RAG](rag.md) engineering and ordinary documentation upkeep, through
+[hallucination guardrails](hallucination-guardrails.md) on one side and
+[freshness monitoring](freshness-monitoring.md) and [docs
+prioritization](docs-prioritization.md) on the other.
+
 ## How this applies to your role
 
 Applying LLMs to content work has three parts: [prompting](prompting.md), retrieval and
@@ -376,6 +431,62 @@ errors**, so it is a check on the pipeline and not on the documentation. That is
 what [freshness monitoring](freshness-monitoring.md) and
 [reading code to verify](reading-code-to-verify.md) are for.
 
+## Building it for real
+
+The golden path checks seven fixed answers against one context with a
+standard-library script. In production the checker runs on every answer an
+assistant gives, readers see the result in real time, and the corpus changes
+underneath. These are the questions that come up, with the answer this guide
+would give.
+
+**Placement: where does the check run?** Inline, between generation and display,
+for every answer. A claim that fails is removed or the answer is replaced with
+the refusal; it is never shown with a warning the reader will ignore. Run the
+same checker offline in CI against a fixed question set so a prompt or model
+change cannot quietly weaken grounding.
+
+**Thresholds: how strict should lexical support be?** Set it from a labeled
+sample of real answers, not by reasoning. Label a few hundred sentences as
+supported or not, choose the threshold that keeps fused claims out at an
+acceptable rate of false rejections, and keep the exact-value check strict
+regardless. Re-label a sample whenever the model or prompt changes.
+
+**Entailment: when is a second model worth it?** When lexical checks reject too
+much legitimate paraphrase, or pass too many claims your reviewers later flag.
+Use it as an additional gate, not a replacement for the exact-value check, and
+evaluate the judge model itself against labeled examples; [output
+evaluation](output-evaluation.md) covers how.
+
+**Refusals: what happens when nothing supports an answer?** Say so, in a fixed
+and friendly form that points to search or support. Track the refusal rate per
+topic. A rising refusal rate on one topic is a documentation gap, and it should
+reach the page owner as a ticket rather than sit in a dashboard; [repeat
+questions](repeat-questions.md) and [support deflection](support-deflection.md)
+use the same signal.
+
+**Display: how should readers see citations?** As links to the exact section,
+using the chunk's source path and heading anchor, with the cited text available
+on hover or expansion. A citation that opens the top of a long page is barely
+better than none. If the page has moved or been retired, the link must still
+resolve, which makes [link checking](link-checking.md) part of grounding.
+
+**Changing content: what if a cited page changes after the answer?** Log each
+answer with the chunk ids and content hashes it cited. When a reader reports a
+wrong answer, you can then tell whether the page was wrong at the time or
+changed afterward. Do not cache grounded answers past the next index update.
+
+**Security: can retrieved text attack the checker?** It can instruct the model,
+so grounding does not replace treating ingested content as untrusted. Keep
+user-contributed content out of the index or in a separate one, and never let
+retrieved text change the system prompt or the refusal rules; [hallucination
+guardrails](hallucination-guardrails.md) covers the wider controls.
+
+**Ownership and reporting: who reads the rejections?** The assistant team owns
+the checker; the documentation team owns a weekly review of rejected claims
+grouped by page. That review is the payoff. Without an owner, rejections become
+a metric nobody acts on; with one, they become a prioritized list of pages to
+fix.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the fused claim, because it is
@@ -434,6 +545,35 @@ that looks correct. The fused example is the one to share with your team.
 means almost nothing. A checker that rejects a fused claim carrying a valid
 citation, with the threshold justified from a labeled set, is grounding. Fused
 answers get caught before a reader sees them.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Enabling Large Language Models to Generate Text with
+  Citations](https://arxiv.org/abs/2305.14627), Tianyu Gao, Howard Yen, Jiatong
+  Yu and Danqi Chen, EMNLP 2023. The ALCE benchmark and its automatic
+  citation-quality metrics, and the finding that strong models often lack full
+  citation support. The best single paper on measuring citations.
+- [Measuring Attribution in Natural Language Generation
+  Models](https://arxiv.org/abs/2112.12870), Hannah Rashkin et al., 2021,
+  revised 2022. Defines Attributable to Identified Sources and a two-stage
+  annotation process. Read it before writing labeling guidelines for your own
+  grounding set.
+- [Survey of Hallucination in Natural Language
+  Generation](https://arxiv.org/abs/2202.03629), Ziwei Ji et al., ACM Computing
+  Surveys, 2022, revised 2024. A broad map of how and why generation departs
+  from its inputs, with metrics and mitigations by task. Use it as a reference,
+  not a read-through.
+- [Citations](https://platform.claude.com/docs/en/build-with-claude/citations),
+  Anthropic, Claude Platform Docs (undated). An API-level citation feature that
+  returns pointers into the supplied documents with extracted cited text. Read
+  it for what such a guarantee covers and, as important, what it does not.
+- [Ragas: Automated Evaluation of Retrieval Augmented
+  Generation](https://arxiv.org/abs/2309.15217), Shahul Es, Jithin James, Luis
+  Espinosa-Anke and Steven Schockaert, 2023, revised 2025. A reference-free
+  approach to scoring whether an answer is faithful to its retrieved context,
+  useful when you move from lexical checks to model-based ones.
 
 ## Related
 

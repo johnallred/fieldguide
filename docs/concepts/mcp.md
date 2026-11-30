@@ -29,6 +29,70 @@ For documentation, it means an agent can *query* your corpus mid-task instead of
 being given a pre-selected chunk of it. The difference matters: the agent gets
 to decide what it needs, and to ask twice.
 
+## Overview
+
+Before MCP, every pairing of an AI application with a data source needed its own
+integration. An editor that wanted your docs, an issue tracker and a database
+wrote three connectors, and the next editor wrote them again. Anthropic
+introduced the Model Context Protocol in November 2024 as an open standard to
+replace that pattern: a data source implements one server, and any application
+that speaks the protocol can use it.
+
+**The design borrows from the Language Server Protocol.** LSP let one language
+implementation serve every editor; MCP aims to let one server serve every AI
+host. The specification describes three roles. A host is the AI application, a
+client is the connector inside it, and a server provides context and
+capabilities. They talk in JSON-RPC 2.0 messages, negotiate capabilities at the
+start, and then exchange requests. The specification is versioned by date, and
+its current revision also defines optional extensions, so check which version a
+client supports before relying on a newer feature.
+
+**Servers offer three kinds of thing, and documentation needs mostly one.**
+Resources are addressable content a user or model can read. Prompts are
+templates a user can invoke. Tools are functions the model decides to call. For
+a large documentation corpus, tools win, because an agent that can search with a
+filter and fetch a page finds what it needs faster than one browsing a list of
+resources. This page's golden path builds three tools, a map, a search and a
+fetch, for that reason.
+
+**The quality is in the tool design, not the protocol.** The protocol is a thin
+envelope; what the model sees is each tool's name, description and input schema.
+A description is a prompt, read by the model every time it decides what to call,
+so writing it is documentation work in the most literal sense. Anthropic's
+guidance on writing tools makes the same points from the engineering side:
+fewer, well-chosen tools, clear names, small responses with sensible defaults,
+and error messages that say how to fix the call.
+
+**MCP is an interface, not a retrieval method.** It is usually compared with
+pasting docs into a prompt, publishing [llms.txt](llms-txt.md), and running a
+[RAG](rag.md) endpoint. Pasting does not scale and cannot be filtered. llms.txt
+is a static file any fetcher can read, which makes it cheaper and broader, but
+it cannot answer a query. A RAG endpoint answers queries but only for clients
+built to call it. An MCP server typically wraps retrieval and exposes it in a
+form every MCP host understands, with filters the model can see and choose.
+
+**Security is the main limit, because both directions are untrusted.** The
+specification itself says tools are arbitrary code execution and that hosts must
+get user consent before invoking them, and it treats tool descriptions from
+untrusted servers as untrusted. From the server's side, the agent calling it is
+an untrusted caller that may send a path traversal or ask for content it should
+not see. A documentation server needs input checks, response limits and
+per-caller filtering as much as it needs good search.
+
+**It also has an operational cost a file does not.** A server is a process that
+has to be deployed, versioned, monitored and kept compatible with clients as the
+specification moves. That is worth paying when [coding agents](coding-agents.md)
+and [agentic workflows](agentic-workflows.md) are doing multi-step work against
+your docs, and not before.
+
+**For documentation teams, MCP turns the content model into an interface.** The
+filter values in a tool schema are your [taxonomy](taxonomy.md), exposed to a
+model that will choose among them thousands of times. Which values agents pick,
+and whether they find the right page, is a direct test of your [information
+architecture](information-architecture.md). Pair a server with a short [context
+kit](agent-skills.md) that tells agents when to use it, and the corpus becomes
+something an agent can consult rather than something it has to remember.
+
 ## How this applies to your role
 
 MCP shows up twice in AI-ready work: as MCP-accessible sources, and as MCP
@@ -447,6 +511,73 @@ retrieval: the tool is the interface, the retrieval is the implementation.
 The third and fifth are the ones people skip, and the first is the one that
 actually gets attempted, usually by accident.
 
+## Building it for real
+
+The golden path runs a server over a local docs tree on standard input and
+output, for one trusted user, with a fixed corpus. A production docs server
+serves many users and clients over a network, from a corpus that changes daily,
+alongside a specification that keeps moving. These are the questions that come
+up when running one for real, with the answer this guide would give.
+
+**Transport: local process or remote server?** Remote, for anything beyond a
+personal tool. A local server means every user installs and updates it, and
+their copy of the corpus goes stale. A remote server over HTTP has one
+deployment, one index and one place to log. Keep a local mode for offline use
+and testing, built from the same code.
+
+**Authentication and access: who is calling?** Require authentication on any
+remote server that exposes more than public docs, and derive the caller's tier
+from their identity, not from a tool argument. Filter by tier before ranking,
+exactly as [partner documentation](partner-documentation.md) and [RAG](rag.md)
+describe. A public-only server can be anonymous, but still rate-limit it per
+client.
+
+**Freshness: how does the server see new content?** Build its index from the
+docs publish in [documentation CI](documentation-ci.md), the same pipeline that
+builds the site, and return each result's source path and last-updated date.
+Never let the server read from a separate copy of the docs that someone updates
+by hand. Retired pages must disappear from search in the same run that removes
+them from the site.
+
+**Versioning: what happens when you change a tool?** Treat tool names and
+schemas as a public API. Add new tools or optional parameters freely; rename or
+remove only with a deprecation period, because agents and context kits in other
+teams refer to them by name. Track which specification revisions your server
+supports and test against the clients your readers actually use.
+
+**Tool descriptions: how do you know they work?** Evaluate them. Write a set of
+realistic tasks with known correct pages, run a real client against the server,
+and record which tools and filters it chose and whether it found the right page.
+Change a description, rerun, compare. This is the same discipline as [retrieval
+evaluation](retrieval-evaluation.md), with the agent's choices as an extra
+variable.
+
+**Untrusted content: can a page instruct the agent?** It can try, so keep the
+server read-only and return page text clearly as content, never as instructions.
+Index only content you control or review. If the server exposes user-generated
+material such as forum posts, put it behind a separate tool whose description
+says it is unverified, so the agent and the user can weigh it differently.
+
+**Monitoring: what do you log?** Every tool call with its arguments, the
+caller's tier, the results returned, latency and errors. The arguments are the
+valuable part: the queries and filters agents choose show where your
+[taxonomy](taxonomy.md) confuses them and which content they look for and do not
+find. Feed empty results into the same gap backlog as
+[assistant](ai-assistants.md) refusals.
+
+**Ownership: who runs it?** The documentation team owns the tool design,
+descriptions, filters and corpus; a platform team can own hosting,
+authentication and uptime. Write that split down. A server owned entirely by
+platform engineers ends up with descriptions nobody revisits, and those are the
+part that decides whether agents use it well.
+
+**Third-party servers: should you trust other people's?** Not by default. A
+server you connect to an agent can see what the agent sends and can shape what
+it does through tool descriptions and results. Review a third-party server's
+code or vendor before connecting it, grant it the narrowest scope it needs, and
+never connect one with write access to anything you would not let a stranger
+change.
+
 ## Explaining it to your team
 
 **How to explain it.** Lead with the consumer and the recovery
@@ -506,6 +637,26 @@ what distinguish it from a tutorial copy.
 A designed one has three deliberately chosen tools, descriptions written as
 prompts, a path-traversal guard, errors returned rather than raised, and a
 committed transcript showing an agent recovering from a bad first query.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Introducing the Model Context
+  Protocol](https://www.anthropic.com/news/model-context-protocol), Anthropic,
+  November 2024. The announcement, with the problem MCP was meant to solve and
+  what was released with it. Short, and useful for the original framing.
+- [Specification](https://modelcontextprotocol.io/specification/latest), Model
+  Context Protocol, revision 2026-07-28. The authoritative protocol: roles,
+  JSON-RPC base, server and client features, extensions, and the security
+  principles every implementer is expected to follow. Read the overview and the
+  server features section first.
+- [Writing effective tools for agents, with
+  agents](https://www.anthropic.com/engineering/writing-tools-for-agents), Ken A
+  and colleagues, Anthropic, September 2025. Practical advice on choosing,
+  naming and describing tools, keeping responses small, and evaluating tools
+  with realistic tasks. The closest thing to a style guide for tool
+  descriptions.
 
 ## Related
 

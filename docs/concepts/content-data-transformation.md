@@ -27,6 +27,73 @@ Handing the result to another system is [API integration](api-integration.md).
 The whole discipline reduces to one question asked at every stage: **what did
 this drop, and who finds out?**
 
+## Overview
+
+Documentation is written for people, in Markdown or reStructuredText, with
+headings, front matter, admonitions and links that make sense in a browser. More
+and more of its readers are programs: a search index, a retrieval pipeline, an
+AI assistant's context window, a partner's portal, an offline bundle. Content
+data transformation is the work of converting the written form into each of
+those machine forms, and of knowing exactly what each conversion keeps, moves
+and throws away.
+
+**The problem it solves is that every consumer needs a different shape.** A
+retrieval pipeline wants small records with metadata, one per
+[chunk](chunking.md), usually as JSON Lines. An agent navigating a site wants a
+short map, such as an [`llms.txt`](llms-txt.md) file. A model with a large
+context window may want the whole corpus as one flat file. A search index wants
+titles, summaries and URLs. Writing each by hand would mean maintaining several
+copies of the same knowledge. Generating them from one source is
+[single-sourcing](single-sourcing.md) applied to machines.
+
+**The technique is older than the current use.** Document converters have always
+worked by parsing a source into a structured intermediate form and writing that
+form out again. Pandoc is the best-known example, and its own manual says
+plainly that the intermediate form is less expressive than many formats, so not
+every conversion can be perfect. Static site generators do the same thing to
+produce HTML. What changed is the number of targets, and that several of them
+now feed systems that answer questions, where a lost field becomes a wrong
+answer instead of an ugly page.
+
+**A transformation pipeline has three parts.** A parser turns the source into
+structure: front matter into fields, headings into a tree, code fences into
+typed blocks. The [CommonMark](markdown.md) specification pins down exactly
+these details for Markdown, so two parsers agree. A set of transforms reshapes
+that structure for a consumer: splitting into chunks, attaching a heading trail,
+dropping navigation text, resolving [single-sourced](single-sourcing.md)
+snippets. A serializer writes the result in a format the consumer reads. Most
+defects live in the middle, and the [content model](content-model.md) decides
+what the transforms can safely rely on, because a transformation can only carry
+fields that reliably exist.
+
+**Loss comes in several kinds, and only one is honest.** Discarding comments is
+intended. Relocating a heading into a separate field is a design decision that
+becomes a defect when a consumer reads only one field. Flattening, truncation
+and reordering degrade output quietly. The worst case is a page that parses to
+nothing at all, because nothing downstream fails; the page simply stops existing
+for every machine reader. That is why this page reduces the discipline to one
+question asked at every stage: what did this drop, and who finds out?
+
+**The alternatives each give something up.** Serving the HTML site to machines
+and letting them scrape it avoids a pipeline but hands every consumer the
+navigation, scripts and layout noise, and makes them guess at structure.
+Authoring in a structured format from the start, such as DITA or a headless CMS,
+reduces parsing problems and raises the cost of writing. Generating several
+targets from plain Markdown with a small, tested pipeline sits between them and
+is the usual choice for [docs-as-code](docs-as-code.md) teams.
+
+**Its limits are about contracts.** A derived artifact is an interface, even
+when nobody calls it one. Without a documented schema, stable identifiers, a
+record count checked in CI and a generation timestamp, a consumer cannot tell a
+correct run from a broken one, and cannot tell whether what it holds is current.
+
+**For documentation work, this is where content quality reaches machines.**
+Retrieval quality, agent navigation and partner integrations all depend on what
+the transformation kept. Handing the result to another system is [API
+integration](api-integration.md), and the parsing and scripting underneath are
+[Python for content](python-for-content.md). A writer who can measure what a
+pipeline drops can explain a bad AI answer that nobody else can.
+
 ## How this applies to your role
 
 This matters because the artifacts a documentation platform ships are mostly derived, and
@@ -228,6 +295,63 @@ and look at the distribution. An even seven percent is a design decision. One
 page at forty percent is a bug, and nothing else in the pipeline would have
 told you.
 
+## Building it for real
+
+The golden path measures one pipeline, run once, over a corpus that holds still,
+with every consumer in the same repository. Real transformation pipelines run on
+every change, feed consumers owned by other teams, and fail in ways that produce
+valid but wrong output. These are the questions that come up, with the answer
+this guide would give.
+
+**Triggering: when does the pipeline run?** On every merge to the main branch,
+as part of the docs build in [documentation CI](documentation-ci.md), so derived
+artifacts never lag the site. Publish them with the site, from the same commit,
+and stamp each with that commit and a generation time.
+
+**Incremental or full: should you rebuild everything each time?** Rebuild
+everything until it is too slow, because a full rebuild is deterministic and
+easy to reason about. When you need incremental runs, key each record by a
+content hash plus its heading trail, regenerate only changed source files, and
+delete records for removed files in the same run. Keep a scheduled full rebuild
+as a check.
+
+**Contracts: how do consumers know what they are getting?** Publish a schema for
+each artifact, versioned, and state every relocation in it: which field carries
+the heading, which carries the body, which must be joined for retrieval. Ship a
+small helper that does the obvious joining. Breaking schema changes get a new
+version, never an in-place edit.
+
+**Validation: how do you catch a run that succeeded and produced garbage?**
+Assert invariants in CI: record count within a tolerance of the previous run, no
+source page with zero records, every record valid against the schema, no
+duplicate identifiers, and the round-trip retention per page within a band. Fail
+the publish when any breaks, and keep serving the previous artifacts.
+
+**Determinism: why do two runs of the same input produce a diff?** Usually
+unordered iteration, timestamps in record bodies, or a salted hash used as an
+identifier. Sort output by stable keys, keep timestamps in a header rather than
+in records, and hash with a named algorithm. A pipeline whose output diffs
+cleanly can be reviewed like code.
+
+**Audiences: how do you produce different artifacts for different readers?**
+Filter on fields from the [content model](content-model.md), such as audience,
+product version or access level, at generation time, and produce one artifact
+per audience. Never produce one artifact with everything in it and rely on the
+consumer to filter, especially where some content is restricted; see [partner
+documentation](partner-documentation.md).
+
+**Ownership: who owns a derived artifact?** The documentation team owns the
+pipeline, the schema and the invariants, because only they can tell whether a
+change in output reflects a change in content. Consumers own their use of it.
+Record known consumers in the repository, so a schema change has a list of
+people to tell.
+
+**Migration: what happens when the source format changes?** Treat it as a
+[content migration](content-migration.md): run the old and new pipelines side by
+side on the same corpus, compare artifacts record by record, and switch only
+when the differences are explained. A parser change alone can move headings,
+lists and code blocks in ways that nothing else will report.
+
 ## Explaining it to your team
 
 **Lead with the question.** "Every transformation drops something, so the only
@@ -287,6 +411,26 @@ breadcrumb and not. What is absent is
 a consumer other than this project: nobody has integrated against these records,
 so the contract problem in step 4 is demonstrated by measurement rather than by
 a real integrator getting it wrong.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [Pandoc User's Guide](https://pandoc.org/MANUAL.html), pandoc project, current
+  release. The manual for the best-known document converter. Read the opening
+  for its candid account of why conversion through an intermediate syntax tree
+  is lossy, and why the more expressive formats lose most.
+- [CommonMark Spec](https://spec.commonmark.org/), John MacFarlane, version
+  0.31.2, 2024. A detailed, unambiguous specification of Markdown syntax with
+  examples; the reference to check when a transformation and a renderer disagree
+  about the same source.
+- [JSON Lines](https://jsonlines.org/), Ian Ward. The short format definition
+  for one JSON value per line, the usual container for chunk records and other
+  streamed derived data.
+- [The /llms.txt file](https://llmstxt.org/), Jeremy Howard, 2024, since
+  revised. The proposal for a Markdown map of a site for language models, with
+  per-page Markdown versions; a concrete example of a derived artifact with its
+  own structural contract.
 
 ## Related
 

@@ -23,6 +23,67 @@ the validation rule, the error path, and the thing the docstring forgot.
 It is not software engineering. The skill is narrow and reading-only: navigate
 an unfamiliar codebase well enough to answer one factual question, then get out.
 
+## Overview
+
+Documentation makes factual claims about software: a default value, a required
+argument, an error raised on bad input, a minimum version. The code makes the
+same claims, and when the two disagree the code wins, because it is what the
+reader actually runs. Reading code to verify is the habit of settling those
+disagreements at the source rather than by asking someone to remember.
+
+**The problem it solves is drift that nobody announces.** Defaults change in
+pull requests that nobody thought of as documentation changes. A wrapper starts
+overriding a library value. A version floor is raised to fix an unrelated bug.
+None of these touch the docs, so the page stays confident and becomes wrong. The
+traditional remedy, asking the engineer who wrote it, has a built-in flaw: their
+memory is of the code as it was when they wrote it, which is exactly the version
+that has drifted.
+
+**It grew up alongside docs as code.** Once documentation lived in the same
+repository as the implementation, with the same review and history, it became
+practical for a writer to open the file next to the page. The tooling was
+already there: language introspection such as Python's `inspect` module, text
+search, and version control history. `git log -S`, which Git's documentation
+calls one of its pickaxe options, finds the commits where a given string was
+added or removed, which is usually enough to tell whether the docs or the code
+moved.
+
+**The approach is an escalation from cheap to authoritative.** Read the
+signature for defaults and types. Distrust the docstring, which records intent
+rather than behavior. Follow the value to where it is defined, which is often a
+constant or a layer above. Read the tests, which encode the edge cases the
+author cared about and are maintained because they fail otherwise. When reading
+is not enough, run the code and observe. Each step costs more and settles more,
+and most questions end in the first two.
+
+**It sits between two alternatives.** Asking a subject-matter expert, covered
+under [SME interviews](sme-interviews.md), is still the right way to learn *why*
+something works the way it does; reading code is the right way to learn *what*
+it does now. Automation is the other alternative: [doctests](doctests.md),
+[code-sample validation](code-sample-validation.md) and [generated API
+reference](api-reference-generation.md) take whole classes of claims out of
+human hands. Reading code covers what neither reaches, and it is usually how a
+writer discovers which checks are worth automating.
+
+**Its limits are access, layers and time.** Some components are compiled,
+vendored or behind a service boundary, where the readable surface is the public
+API and its tests. Configuration layers mean the value in a constructor may not
+be the value a user sees, so reading has to be backed by running in a realistic
+environment. And verification is slow when you are new to a codebase. Felienne
+Hermans's book on how programmers read code is useful here: much of the
+difficulty is working-memory load, which practice and techniques such as
+dependency graphs reduce.
+
+**For documentation work, it changes both the pages and the relationships.** A
+verified claim can carry its provenance, a file and a commit, so the next writer
+knows how far to trust it. A writer who arrives at a review with "the page says
+30, the constructor says None" is reviewing the code, not taking dictation,
+which is the footing that [implementation feedback](implementation-feedback.md)
+and [working with engineers](working-with-engineers.md) both need. The habit
+matters more as machine-generated drafts arrive, because a fluent draft is no
+evidence of a true one; [AI trust judgment](ai-trust-judgment.md) depends on
+someone being able to check.
+
 ## How this applies to your role
 
 The bar is worth stating precisely: enough technical depth to read code and
@@ -228,6 +289,70 @@ improvement before anyone checks it.
 5. **The example works only in the author's environment**, which is what
    [cold-start testing](coldstart-testing.md) exists for.
 
+## Building it for real
+
+The golden path checks one claim in one small library you can install and
+inspect. Real verification happens in large repositories you did not write,
+across languages you may not know, against services you cannot read, under a
+deadline, and it has to stay verified after the next release. These are the
+questions that come up, with the answer this guide would give.
+
+**Scope: which claims do you verify?** Everything a reader will paste or type,
+and every number: defaults, limits, versions, flags, error names and the
+commands in examples. Leave conceptual sentences to review. On a new page,
+verify all of those; on an existing page, verify them when you touch the page
+and when [freshness monitoring](freshness-monitoring.md) flags it. Trying to
+verify everything everywhere at once means verifying nothing well.
+
+**Access: what if you cannot read the repository?** Ask for read access as a
+condition of documenting the product, and treat its absence as a risk to name,
+not a personal inconvenience. Read access to source and tests is cheap to grant
+and expensive to work without. Until you have it, verify by running the public
+surface and record that the claim was observed rather than read.
+
+**Navigation: how do you find the right file in a large codebase?** Start from
+the public entry point the page documents, such as the CLI command, the endpoint
+or the exported function, and follow calls inward. Search for the constant or
+the error message text rather than the concept name. Use the repository's
+ownership file to find who to ask when the trail goes cold. A [coding
+agent](coding-agents.md) can locate candidates quickly; accept its answer only
+after reading the lines it cites yourself.
+
+**Effective values: what about config layers and services?** Treat the code
+default as one candidate and the running system as the answer. Check the layers
+in order: library default, framework or wrapper override, deployment
+configuration, environment variables, server-side defaults. Confirm the result
+in an [ephemeral environment](ephemeral-environments.md) that matches what
+readers run, and document which layer the reader can change.
+
+**Provenance: how do you record what you checked?** Put the source file and
+commit, or "observed in version X", next to the claim in a review comment or a
+front matter field, not in reader-facing prose. A claim with no provenance is
+one a future writer will have to verify again from scratch. When a claim came
+from a person rather than the code, say so with a date; the existing Explaining
+section on this page makes the same point.
+
+**Keeping it verified: how do you stop the drift recurring?** Turn every
+repeated manual check into a test: compare documented defaults against
+signatures in [documentation CI](documentation-ci.md), run examples as
+[doctests](doctests.md), and generate reference where the source already holds
+the truth. Manual verification finds the class of problem; automation keeps it
+fixed. A check you did by hand twice is a [custom linter](custom-linters.md)
+waiting to be written.
+
+**Disagreement: when code and docs differ, which is wrong?** Find the commit
+with `git log -S` and read its message and linked issue. If the change was
+deliberate, fix the docs. If the docs describe the intended behavior and the
+code changed by accident, file a bug with both lines and the commit, and do not
+document the accident as if it were design. That report is [implementation
+feedback](implementation-feedback.md) in its plainest form.
+
+**Security: what can you take out of the repository?** Do not paste proprietary
+source into external tools that are not approved for it, and never copy secrets,
+internal hostnames or real tokens from tests into examples. Rewrite fixtures
+with obviously fake values. [Security documentation](security-documentation.md)
+covers the wider rules for what an example may expose.
+
 ## Explaining it to your team
 
 **How to explain it.** Give a concrete catch. "The page said
@@ -343,6 +468,30 @@ reviewer sees "fix timeout default: 60s not 30s" and cannot tell whether it came
 from the source, a ticket or a guess that happened to be right. The strongest
 available evidence is a habit of citing the file in the commit message, which is
 cheap and still only evidence of a habit.
+
+## Further reading
+
+Each source was opened and checked on 30 November 2026.
+
+- [inspect: Inspect live
+  objects](https://docs.python.org/3/library/inspect.html), Python documentation
+  (current release). The reference for `signature()`, `getsource()` and
+  `getfile()`, the fastest route from a documented Python function to its real
+  defaults and body.
+- [git-log Documentation](https://git-scm.com/docs/git-log), Git project. Read
+  the entries for the pickaxe options `-S` and `-G`, including the worked
+  example of how they differ. These are the tools that tell you when, and in
+  which commit, a documented value changed.
+- [ripgrep User
+  Guide](https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md), ripgrep
+  project on GitHub. How to search a large codebase quickly, including the
+  default filtering by `.gitignore` that keeps results to source you care about.
+  The search half of finding where a default really lives.
+- [The Programmer's Brain: What every programmer needs to know about
+  cognition](https://www.manning.com/books/the-programmers-brain), Felienne
+  Hermans, Manning, 2021. Why unfamiliar code is hard to read and practical
+  techniques for reading it faster. Worth it for anyone who reads code
+  occasionally and wants to stop feeling slow at it.
 
 ## Related
 
