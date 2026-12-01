@@ -162,6 +162,35 @@ jobs:
             grep -q "pages: mkdocs" out.txt || { echo "the drill printed no table:"; cat out.txt; exit 1; }
             cat out.txt )
 
+  # The successor generator, built alongside MkDocs until it passes every site
+  # check. Material for MkDocs is supported until 5 May 2027 and MkDocs 2.0
+  # will not run it; Zensical, from the same team, reads mkdocs.yml as it is.
+  # Non-blocking on purpose: it is beta, and a red run here is information
+  # about the move, not a reason to hold a change. Not in `pages` needs, and
+  # excluded from the gate count in tests/test_readme_claims.py. Pinned, so a
+  # Zensical release changes this job only when someone bumps the version.
+  zensical:
+    name: Zensical preview
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e '.[dev,docs]' 'zensical==0.1.4'
+
+      - name: Zensical builds the site with warnings as errors
+        run: zensical build --strict
+
+      - run: fieldguide llms site
+
+      - name: The Zensical build passes the render, crawl and accessibility checks
+        run: |
+          fieldguide render site
+          python scripts/crawl_site.py site
+          python scripts/a11y_check.py site
+
   pages:
     name: Build the site
     needs: [curriculum, site, release, coldstart, drills]

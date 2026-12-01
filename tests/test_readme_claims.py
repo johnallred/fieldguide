@@ -34,7 +34,9 @@ WORKFLOWS = REPO / ".github" / "workflows"
 
 # Jobs that run after a change has landed. They are not gates, whatever they
 # check, because by the time they run the change is already on main.
-NOT_GATES = {"deploy", "publish", "live", "monitor"}
+# `zensical` is a non-blocking preview build of the successor generator: a red
+# run there holds nothing, so it is not a gate.
+NOT_GATES = {"deploy", "publish", "live", "monitor", "zensical"}
 
 NUMBER_WORDS = {
     1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",

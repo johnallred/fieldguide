@@ -620,7 +620,11 @@ def pipeline_page(workflow_text: str) -> str:
     needs = {job: ([spec["needs"]] if isinstance(spec.get("needs"), str)
                    else list(spec.get("needs") or []))
              for job, spec in jobs.items()}
-    names = {job: spec.get("name", job) for job, spec in jobs.items()}
+    # A job that may fail without holding anything is labeled as such, so the
+    # diagram does not present a preview build as a gate.
+    names = {job: spec.get("name", job) + (" (non-blocking)" if spec.get("continue-on-error")
+                                          else "")
+             for job, spec in jobs.items()}
 
     layers: list[list[str]] = []
     placed: set[str] = set()

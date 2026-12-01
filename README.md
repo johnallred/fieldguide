@@ -138,6 +138,7 @@ drills/                  thirty-two runnable scripts behind figures the pages qu
 tests/                   285 tests, including tests against the real registry
                          (293 with the src/ doctests pytest also collects)
 .github/workflows/       eleven gates on every pull request, plus the deploy
+                         and a non-blocking Zensical preview build
 CHANGELOG.md             what changed in each version, held to its rules by a test
 ```
 

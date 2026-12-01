@@ -21,12 +21,13 @@ page works toward.
 ```mermaid
 flowchart LR
   accTitle: The Gates and deploy pipeline
-  accDescr: Five jobs run in parallel on every change: Curriculum, Site, Release, Cold start and Domain drills. Build the site runs after Curriculum, Site, Release, Cold start and Domain drills. Deploy runs after Build the site. Check the live site runs after Deploy.
+  accDescr: Six jobs run in parallel on every change: Curriculum, Site, Release, Cold start, Domain drills and Zensical preview (non-blocking). Build the site runs after Curriculum, Site, Release, Cold start and Domain drills. Deploy runs after Build the site. Check the live site runs after Deploy.
   curriculum["Curriculum"]
   site["Site"]
   release["Release"]
   coldstart["Cold start"]
   drills["Domain drills"]
+  zensical["Zensical preview (non-blocking)"]
   pages["Build the site"]
   deploy["Deploy"]
   live["Check the live site"]
@@ -41,7 +42,7 @@ flowchart LR
 
 ## Each job
 
-Five jobs run in parallel on every change: Curriculum, Site, Release, Cold start and Domain drills. Build the site runs after Curriculum, Site, Release, Cold start and Domain drills. Deploy runs after Build the site. Check the live site runs after Deploy.
+Six jobs run in parallel on every change: Curriculum, Site, Release, Cold start, Domain drills and Zensical preview (non-blocking). Build the site runs after Curriculum, Site, Release, Cold start and Domain drills. Deploy runs after Build the site. Check the live site runs after Deploy.
 
 | Job | Runs after | Named steps |
 |---|---|---|
@@ -50,6 +51,7 @@ Five jobs run in parallel on every change: Curriculum, Site, Release, Cold start
 | Release | the change | The release workflow passes every step |
 | Cold start | the change | The README quick start runs from an empty environment |
 | Domain drills | the change | The domain drills run on their real dependencies; The build-time drill still produces its table |
+| Zensical preview (non-blocking) | the change | Zensical builds the site with warnings as errors; The Zensical build passes the render, crawl and accessibility checks |
 | Build the site | Curriculum, Site, Release, Cold start, Domain drills | none |
 | Deploy | Build the site | none |
 | Check the live site | Deploy | none |

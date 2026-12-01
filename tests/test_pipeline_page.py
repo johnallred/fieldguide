@@ -19,7 +19,11 @@ def test_every_job_and_edge_is_in_the_diagram():
     diagram = re.search(r"```mermaid\n(.*?)```", page, re.S).group(1)
     jobs = yaml.safe_load(text)["jobs"]
     for job, spec in jobs.items():
-        assert f'{job}["{spec.get("name", job)}"]' in diagram
+        label = spec.get("name", job)
+        if spec.get("continue-on-error"):
+            # A job that cannot hold a change says so, so it is not read as a gate.
+            label += " (non-blocking)"
+        assert f'{job}["{label}"]' in diagram
         needs = spec.get("needs") or []
         for need in [needs] if isinstance(needs, str) else needs:
             assert f"{need} --> {job}" in diagram
