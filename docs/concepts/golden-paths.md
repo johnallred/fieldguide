@@ -1,6 +1,7 @@
 ---
 title: Golden paths
 summary: "One route from a clean environment to a working result, and the cost of every alternative you offer alongside it."
+description: "One route from a clean environment to a working result, and the cost of every alternative you offer alongside it."
 diataxis: explanation
 audience: developer
 concept: golden-paths
@@ -8,6 +9,8 @@ tags: [gp, core]
 ---
 
 # Golden paths
+
+*One route from a clean environment to a working result, and the cost of every alternative you offer alongside it.*
 
 `core` · difficulty 3 · 5h
 

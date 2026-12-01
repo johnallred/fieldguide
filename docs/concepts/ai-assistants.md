@@ -1,6 +1,7 @@
 ---
 title: Documentation-backed AI assistants
 summary: Wrapping retrieval in a product, where the hard parts are refusal, conversation state, and what happens when it is wrong in public.
+description: Wrapping retrieval in a product, where the hard parts are refusal, conversation state, and what happens when it is wrong in public.
 diataxis: explanation
 audience: developer
 concept: ai-assistants
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Documentation-backed AI assistants
+
+*Wrapping retrieval in a product, where the hard parts are refusal, conversation state, and what happens when it is wrong in public.*
 
 `core` · difficulty 3 · 8h
 

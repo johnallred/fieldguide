@@ -1,6 +1,7 @@
 ---
 title: Prompting for content work
 summary: Writing instructions for a model the way you would write a spec for a contractor, and checking the output the same way.
+description: Writing instructions for a model the way you would write a spec for a contractor, and checking the output the same way.
 diataxis: explanation
 audience: developer
 concept: prompting
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Prompting for content work
+
+*Writing instructions for a model the way you would write a spec for a contractor, and checking the output the same way.*
 
 `core` · difficulty 2 · 3h
 

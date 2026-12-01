@@ -1,6 +1,7 @@
 ---
 title: Real-time and graphics systems
 summary: "The median completion time barely moved while the deadline miss rate went from zero to a quarter, and then the system fell off a cliff."
+description: "The median completion time barely moved while the deadline miss rate went from zero to a quarter, and then the system fell off a cliff."
 diataxis: explanation
 audience: developer
 concept: realtime-systems
@@ -8,6 +9,8 @@ tags: [dom, context]
 ---
 
 # Real-time and graphics systems
+
+*The median completion time barely moved while the deadline miss rate went from zero to a quarter, and then the system fell off a cliff.*
 
 `context` · difficulty 2 · 4h
 

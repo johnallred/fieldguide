@@ -30,9 +30,10 @@ theme:
 plugins:
   - search
 
-hooks:
-  - hooks/summary.py
-  - hooks/llms.py
+# No hooks. The summary standfirst and meta description are written into each
+# page by `fieldguide build`, and llms.txt by `fieldguide llms site` after the
+# build, so the site comes out the same under MkDocs or Zensical, which does not
+# run MkDocs hooks.
 
 markdown_extensions:
   - admonition

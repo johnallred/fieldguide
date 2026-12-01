@@ -55,14 +55,15 @@ python3 -m pip install -e '.[dev,docs]'
 
 fieldguide status                  # what is written, what is left, what is unblocked
 fieldguide check                   # registry integrity and the page contract
-fieldguide build                   # regenerate coverage, paths, placeholders
+fieldguide build                   # regenerate coverage, paths, placeholders, standfirsts
 fieldguide build --check           # fail instead, for CI
 fieldguide new diataxis            # exits 2: every concept already has a page
-mkdocs build                       # the built site the next line reads
+mkdocs build                       # the built site the next lines read
+fieldguide llms site               # write llms.txt into the built site
 fieldguide render site             # every fenced sample reaches the built HTML as code
 fieldguide audit                   # every figure the pages quote about the corpus
 fieldguide release-check           # the release workflow, one named step at a time
-python3 -m pytest -q                # 292 tests
+python3 -m pytest -q                # 293 tests
 mkdocs serve                       # read it; not run by the cold start, it never exits
 
 python3 scripts/prepublication.py .   # before publishing, not in CI; see below
@@ -135,7 +136,7 @@ docs/
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
 tests/                   285 tests, including tests against the real registry
-                         (292 with the src/ doctests pytest also collects)
+                         (293 with the src/ doctests pytest also collects)
 .github/workflows/       eleven gates on every pull request, plus the deploy
 CHANGELOG.md             what changed in each version, held to its rules by a test
 ```

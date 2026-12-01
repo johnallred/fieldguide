@@ -1,6 +1,7 @@
 ---
 title: OpenUSD and Omniverse
 summary: "USD's whole model is a resolution order, and the surprising part is that the first sublayer wins, not the last."
+description: "USD's whole model is a resolution order, and the surprising part is that the first sublayer wins, not the last."
 diataxis: explanation
 audience: developer
 concept: usd-omniverse
@@ -8,6 +9,8 @@ tags: [dom, context]
 ---
 
 # OpenUSD and Omniverse
+
+*USD's whole model is a resolution order, and the surprising part is that the first sublayer wins, not the last.*
 
 `context` · difficulty 2 · 4h
 

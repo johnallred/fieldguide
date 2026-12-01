@@ -1,6 +1,7 @@
 ---
 title: Git authoring workflows for writers
 summary: How prose is wrapped decides whether diffs are readable and whether two writers conflict.
+description: How prose is wrapped decides whether diffs are readable and whether two writers conflict.
 diataxis: how-to
 audience: developer
 concept: git-authoring
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # Git authoring workflows for writers
+
+*How prose is wrapped decides whether diffs are readable and whether two writers conflict.*
 
 `core` · difficulty 2 · 4h
 

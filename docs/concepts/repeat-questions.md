@@ -1,6 +1,7 @@
 ---
 title: Repeat-question analysis
 summary: "A question repeats because the corpus answers it in the corpus's words; two words missing from a 1,159-term vocabulary moved five of six retrieval scores."
+description: "A question repeats because the corpus answers it in the corpus's words; two words missing from a 1,159-term vocabulary moved five of six retrieval scores."
 diataxis: explanation
 audience: developer
 concept: repeat-questions
@@ -8,6 +9,8 @@ tags: [meas, core]
 ---
 
 # Repeat-question analysis
+
+*A question repeats because the corpus answers it in the corpus's words; two words missing from a 1,159-term vocabulary moved five of six retrieval scores.*
 
 `core` · difficulty 2 · 3h
 

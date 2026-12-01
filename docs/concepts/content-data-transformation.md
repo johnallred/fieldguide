@@ -1,6 +1,7 @@
 ---
 title: Transforming content as data
 summary: "Every transformation drops something; the dangerous ones relocate it instead, so the pipeline is correct and any consumer who forgets the relocation is not."
+description: "Every transformation drops something; the dangerous ones relocate it instead, so the pipeline is correct and any consumer who forgets the relocation is not."
 diataxis: explanation
 audience: developer
 concept: content-data-transformation
@@ -8,6 +9,8 @@ tags: [auto, core]
 ---
 
 # Transforming content as data
+
+*Every transformation drops something; the dangerous ones relocate it instead, so the pipeline is correct and any consumer who forgets the relocation is not.*
 
 `core` · difficulty 2 · 4h
 

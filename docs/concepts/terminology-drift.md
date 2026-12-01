@@ -1,6 +1,7 @@
 ---
 title: Detecting terminology drift
 summary: Measuring how consistently a corpus uses its own vocabulary, and finding where it stopped.
+description: Measuring how consistently a corpus uses its own vocabulary, and finding where it stopped.
 diataxis: how-to
 audience: developer
 concept: terminology-drift
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Detecting terminology drift
+
+*Measuring how consistently a corpus uses its own vocabulary, and finding where it stopped.*
 
 `supporting` · difficulty 2 · 3h
 

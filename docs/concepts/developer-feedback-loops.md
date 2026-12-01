@@ -1,6 +1,7 @@
 ---
 title: Turning developer feedback into changes
 summary: "Ten automated gates were green when the first real reader could not tell what the software did; the only signal that catches that arrives once, from a person."
+description: "Ten automated gates were green when the first real reader could not tell what the software did; the only signal that catches that arrives once, from a person."
 diataxis: explanation
 audience: developer
 concept: developer-feedback-loops
@@ -8,6 +9,8 @@ tags: [meas, supporting]
 ---
 
 # Turning developer feedback into changes
+
+*Ten automated gates were green when the first real reader could not tell what the software did; the only signal that catches that arrives once, from a person.*
 
 `supporting` · difficulty 2 · 3h
 

@@ -1,11 +1,14 @@
 ---
 title: Why the curriculum is a data file
 summary: A checklist nobody can verify reports completion it has not earned, so this one is validated in CI.
+description: A checklist nobody can verify reports completion it has not earned, so this one is validated in CI.
 diataxis: explanation
 audience: contributor
 ---
 
 # Why the curriculum is a data file
+
+*A checklist nobody can verify reports completion it has not earned, so this one is validated in CI.*
 
 The obvious way to build this guide is a Markdown page with 120
 checkboxes on it. Someone ticks one when they write a page.

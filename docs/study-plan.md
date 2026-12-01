@@ -2,6 +2,8 @@
 title: The whole thing, in order
 summary: Every concept in a dependency-respecting order, for readers who want the
   complete route.
+description: Every concept in a dependency-respecting order, for readers who want
+  the complete route.
 diataxis: placeholder
 audience: new-user
 generated: true

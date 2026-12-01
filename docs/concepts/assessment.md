@@ -1,6 +1,7 @@
 ---
 title: Assessment and checks for understanding
 summary: "A task without a success criterion is practice, not assessment, and a corpus can be excellent at the first while doing almost none of the second."
+description: "A task without a success criterion is practice, not assessment, and a corpus can be excellent at the first while doing almost none of the second."
 diataxis: explanation
 audience: developer
 concept: assessment
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Assessment and checks for understanding
+
+*A task without a success criterion is practice, not assessment, and a corpus can be excellent at the first while doing almost none of the second.*
 
 `supporting` · difficulty 2 · 3h
 

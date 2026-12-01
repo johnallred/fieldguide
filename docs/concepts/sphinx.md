@@ -1,6 +1,7 @@
 ---
 title: Sphinx
 summary: The generator whose build fails when a symbol moves, and what that costs.
+description: The generator whose build fails when a symbol moves, and what that costs.
 diataxis: how-to
 audience: developer
 concept: sphinx
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # Sphinx
+
+*The generator whose build fails when a symbol moves, and what that costs.*
 
 `core` · difficulty 3 · 6h
 

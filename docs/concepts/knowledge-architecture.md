@@ -1,6 +1,7 @@
 ---
 title: Knowledge architecture
 summary: "Structuring what is known rather than where pages live, and auditing the dependency graph against itself."
+description: "Structuring what is known rather than where pages live, and auditing the dependency graph against itself."
 diataxis: explanation
 audience: developer
 concept: knowledge-architecture
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Knowledge architecture
+
+*Structuring what is known rather than where pages live, and auditing the dependency graph against itself.*
 
 `core` · difficulty 3 · 6h
 

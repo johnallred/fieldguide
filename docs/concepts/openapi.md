@@ -1,6 +1,7 @@
 ---
 title: OpenAPI and REST reference
 summary: A valid spec and an accurate spec are different properties, and only one of them has a tool.
+description: A valid spec and an accurate spec are different properties, and only one of them has a tool.
 diataxis: how-to
 audience: developer
 concept: openapi
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # OpenAPI and REST reference
+
+*A valid spec and an accurate spec are different properties, and only one of them has a tool.*
 
 `supporting` · difficulty 2 · 4h
 

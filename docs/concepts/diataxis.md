@@ -1,6 +1,7 @@
 ---
 title: Diátaxis
 summary: Four kinds of documentation that serve different needs and must not be mixed on one page.
+description: Four kinds of documentation that serve different needs and must not be mixed on one page.
 diataxis: explanation
 audience: developer
 concept: diataxis
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Diátaxis
+
+*Four kinds of documentation that serve different needs and must not be mixed on one page.*
 
 `core` · difficulty 1 · 2h
 

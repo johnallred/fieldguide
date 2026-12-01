@@ -1,6 +1,7 @@
 ---
 title: Structured data and JSON-LD
 summary: Telling a machine what a page is and what kind of question it answers, in a format crawlers already parse.
+description: Telling a machine what a page is and what kind of question it answers, in a format crawlers already parse.
 diataxis: explanation
 audience: developer
 concept: structured-data
@@ -8,6 +9,8 @@ tags: [ai, supporting]
 ---
 
 # Structured data and JSON-LD
+
+*Telling a machine what a page is and what kind of question it answers, in a format crawlers already parse.*
 
 `supporting` · difficulty 2 · 3h
 

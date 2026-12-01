@@ -1,6 +1,7 @@
 ---
 title: Quickstarts that survive contact
 summary: "The page with the shortest half-life in your corpus, and the three claims it makes that can each be checked."
+description: "The page with the shortest half-life in your corpus, and the three claims it makes that can each be checked."
 diataxis: how-to
 audience: new-user
 concept: quickstarts
@@ -8,6 +9,8 @@ tags: [gp, core]
 ---
 
 # Quickstarts that survive contact
+
+*The page with the shortest half-life in your corpus, and the three claims it makes that can each be checked.*
 
 `core` · difficulty 2 · 3h
 

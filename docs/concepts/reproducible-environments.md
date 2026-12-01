@@ -1,6 +1,7 @@
 ---
 title: Reproducible environments
 summary: "What a clean environment costs, which isolation level catches which defect, and the pinning decision nobody makes deliberately."
+description: "What a clean environment costs, which isolation level catches which defect, and the pinning decision nobody makes deliberately."
 diataxis: explanation
 audience: developer
 concept: reproducible-environments
@@ -8,6 +9,8 @@ tags: [gp, supporting]
 ---
 
 # Reproducible environments
+
+*What a clean environment costs, which isolation level catches which defect, and the pinning decision nobody makes deliberately.*
 
 `supporting` · difficulty 3 · 4h
 

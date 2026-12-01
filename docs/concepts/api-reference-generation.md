@@ -1,6 +1,7 @@
 ---
 title: Generated API reference
 summary: Pulling signatures from source so they cannot drift, and which half of the drift that actually fixes.
+description: Pulling signatures from source so they cannot drift, and which half of the drift that actually fixes.
 diataxis: how-to
 audience: developer
 concept: api-reference-generation
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # Generated API reference
+
+*Pulling signatures from source so they cannot drift, and which half of the drift that actually fixes.*
 
 `core` · difficulty 2 · 4h
 

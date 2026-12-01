@@ -1,6 +1,7 @@
 ---
 title: Treating docs, setup and samples as one product
 summary: The unit a developer experiences is not the page; it is everything between arriving and first success.
+description: The unit a developer experiences is not the page; it is everything between arriving and first success.
 diataxis: explanation
 audience: developer
 concept: docs-as-product
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Treating docs, setup and samples as one product
+
+*The unit a developer experiences is not the page; it is everything between arriving and first success.*
 
 `core` · difficulty 2 · 3h
 

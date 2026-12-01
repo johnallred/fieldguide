@@ -1,6 +1,7 @@
 ---
 title: Workshops and hands-on labs
 summary: "A three-hour workshop covers about one step of a thirty-four-hour path, so the design question is which step genuinely needs a room."
+description: "A three-hour workshop covers about one step of a thirty-four-hour path, so the design question is which step genuinely needs a room."
 diataxis: how-to
 audience: developer
 concept: workshops
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Workshops and hands-on labs
+
+*A three-hour workshop covers about one step of a thirty-four-hour path, so the design question is which step genuinely needs a room.*
 
 `supporting` · difficulty 2 · 4h
 

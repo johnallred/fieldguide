@@ -80,10 +80,10 @@ def test_links_inside_code_samples_are_not_links(tmp_path, capsys):
 def test_the_real_llms_txt_lists_every_concept():
     import yaml
 
-    llms = load("llms_hook", REPO / "hooks" / "llms.py")
-    config = yaml.load((REPO / "mkdocs.yml").read_text(encoding="utf-8"), Loader=_loader())
-    config["docs_dir"] = str(REPO / "docs")
-    text = llms.build(config)
+    from fieldguide import llms
+
+    config = llms.site_config(REPO / "mkdocs.yml")
+    text = llms.build(config, REPO)
     from fieldguide.registry import load_registry
 
     registry = load_registry(REPO / "concepts.yaml")
@@ -91,7 +91,9 @@ def test_the_real_llms_txt_lists_every_concept():
                if f"{config['site_url']}concepts/{c.id}/" not in text]
     assert not missing, missing
     assert text.startswith(f"# {config['site_name']}\n\n> ")
-    assert "\n## Optional\n" in text
+    # v2.1 of the proposal dropped `## Optional`; background pages are named.
+    assert "\n## How this guide is built\n" in text
+    assert "\n## Optional\n" not in text
 
 
 def _loader():

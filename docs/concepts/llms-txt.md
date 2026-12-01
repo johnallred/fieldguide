@@ -1,6 +1,7 @@
 ---
 title: llms.txt and llms-full.txt
 summary: A map of your corpus for a model that has not read it yet, and the whole corpus for one that wants it in a single fetch.
+description: A map of your corpus for a model that has not read it yet, and the whole corpus for one that wants it in a single fetch.
 diataxis: explanation
 audience: developer
 concept: llms-txt
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # llms.txt and llms-full.txt
+
+*A map of your corpus for a model that has not read it yet, and the whole corpus for one that wants it in a single fetch.*
 
 `core` · difficulty 1 · 2h
 

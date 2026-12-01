@@ -1,6 +1,7 @@
 ---
 title: Cold-start testing
 summary: Following the quickstart literally, from an empty environment, so the reader is not the first to try it.
+description: Following the quickstart literally, from an empty environment, so the reader is not the first to try it.
 diataxis: how-to
 audience: developer
 concept: coldstart-testing
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Cold-start testing
+
+*Following the quickstart literally, from an empty environment, so the reader is not the first to try it.*
 
 `core` · difficulty 3 · 5h
 

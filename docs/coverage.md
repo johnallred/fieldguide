@@ -2,6 +2,8 @@
 title: Coverage
 summary: Every concept this guide covers, where it shows up in the work, and whether
   it is written yet.
+description: Every concept this guide covers, where it shows up in the work, and whether
+  it is written yet.
 diataxis: placeholder
 audience: new-user
 generated: true

@@ -1,6 +1,7 @@
 ---
 title: Crawlability and the agent-ready front door
 summary: Being fetchable and parseable at all, which is the precondition for every other machine-facing thing you build.
+description: Being fetchable and parseable at all, which is the precondition for every other machine-facing thing you build.
 diataxis: explanation
 audience: operator
 concept: crawlability
@@ -8,6 +9,8 @@ tags: [ai, supporting]
 ---
 
 # Crawlability and the agent-ready front door
+
+*Being fetchable and parseable at all, which is the precondition for every other machine-facing thing you build.*
 
 `supporting` · difficulty 2 · 3h
 

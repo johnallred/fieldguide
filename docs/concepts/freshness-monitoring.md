@@ -1,6 +1,7 @@
 ---
 title: Freshness monitoring
 summary: Measuring staleness against the thing a page documents rather than against the calendar.
+description: Measuring staleness against the thing a page documents rather than against the calendar.
 diataxis: how-to
 audience: developer
 concept: freshness-monitoring
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Freshness monitoring
+
+*Measuring staleness against the thing a page documents rather than against the calendar.*
 
 `core` · difficulty 2 · 4h
 

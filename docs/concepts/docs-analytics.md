@@ -1,6 +1,7 @@
 ---
 title: Documentation analytics
 summary: "Corpus-side analytics need no audience and answer a surprising amount; reader-side analytics need one, and cannot see the terminal where most developer documentation is actually read."
+description: "Corpus-side analytics need no audience and answer a surprising amount; reader-side analytics need one, and cannot see the terminal where most developer documentation is actually read."
 diataxis: explanation
 audience: developer
 concept: docs-analytics
@@ -8,6 +9,8 @@ tags: [meas, core]
 ---
 
 # Documentation analytics
+
+*Corpus-side analytics need no audience and answer a surprising amount; reader-side analytics need one, and cannot see the terminal where most developer documentation is actually read.*
 
 `core` · difficulty 2 · 4h
 

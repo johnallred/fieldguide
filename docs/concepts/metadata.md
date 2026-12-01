@@ -1,6 +1,7 @@
 ---
 title: Metadata for navigation and retrieval
 summary: "Two audiences read your front matter, they want different fields, and a field with no reader is already wrong."
+description: "Two audiences read your front matter, they want different fields, and a field with no reader is already wrong."
 diataxis: explanation
 audience: developer
 concept: metadata
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Metadata for navigation and retrieval
+
+*Two audiences read your front matter, they want different fields, and a field with no reader is already wrong.*
 
 `core` · difficulty 2 · 3h
 

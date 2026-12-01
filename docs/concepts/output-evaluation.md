@@ -1,6 +1,7 @@
 ---
 title: Output evaluation
 summary: Scoring generated text against labeled examples, so a prompt change is a measurement rather than a feeling.
+description: Scoring generated text against labeled examples, so a prompt change is a measurement rather than a feeling.
 diataxis: explanation
 audience: developer
 concept: output-evaluation
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Output evaluation
+
+*Scoring generated text against labeled examples, so a prompt change is a measurement rather than a feeling.*
 
 `core` · difficulty 3 · 6h
 

@@ -1,6 +1,7 @@
 ---
 title: Code-sample validation
 summary: Executing the examples in your documentation, and asserting their output rather than just their exit code.
+description: Executing the examples in your documentation, and asserting their output rather than just their exit code.
 diataxis: how-to
 audience: developer
 concept: code-sample-validation
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Code-sample validation
+
+*Executing the examples in your documentation, and asserting their output rather than just their exit code.*
 
 `core` · difficulty 3 · 5h
 

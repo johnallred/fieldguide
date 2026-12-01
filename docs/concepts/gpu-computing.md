@@ -1,6 +1,7 @@
 ---
 title: GPU computing and CUDA
 summary: "No GPU was available, so this page measures arithmetic intensity on a CPU and verifies the compatibility rules by reading them: the promise is one line and its exceptions are five."
+description: "No GPU was available, so this page measures arithmetic intensity on a CPU and verifies the compatibility rules by reading them: the promise is one line and its exceptions are five."
 diataxis: explanation
 audience: developer
 concept: gpu-computing
@@ -8,6 +9,8 @@ tags: [dom, context]
 ---
 
 # GPU computing and CUDA
+
+*No GPU was available, so this page measures arithmetic intensity on a CPU and verifies the compatibility rules by reading them: the promise is one line and its exceptions are five.*
 
 `context` · difficulty 2 · 4h
 

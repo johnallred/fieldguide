@@ -1,6 +1,7 @@
 ---
 title: Single-sourcing and content reuse
 summary: "Writing a fact once, and the new silent failure that reuse introduces."
+description: "Writing a fact once, and the new silent failure that reuse introduces."
 diataxis: explanation
 audience: developer
 concept: single-sourcing
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Single-sourcing and content reuse
+
+*Writing a fact once, and the new silent failure that reuse introduces.*
 
 `supporting` · difficulty 2 · 3h
 

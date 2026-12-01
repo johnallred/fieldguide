@@ -1,6 +1,7 @@
 ---
 title: Model Context Protocol
 summary: A JSON-RPC interface that lets an agent call your documentation as tools instead of being handed a blob of text.
+description: A JSON-RPC interface that lets an agent call your documentation as tools instead of being handed a blob of text.
 diataxis: explanation
 audience: developer
 concept: mcp
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Model Context Protocol
+
+*A JSON-RPC interface that lets an agent call your documentation as tools instead of being handed a blob of text.*
 
 `core` · difficulty 3 · 5h
 

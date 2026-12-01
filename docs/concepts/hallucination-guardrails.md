@@ -1,6 +1,7 @@
 ---
 title: Hallucination and guardrails
 summary: Why a grounded system still invents things, and the layered checks that bound the damage.
+description: Why a grounded system still invents things, and the layered checks that bound the damage.
 diataxis: explanation
 audience: developer
 concept: hallucination-guardrails
@@ -8,6 +9,8 @@ tags: [ai, supporting]
 ---
 
 # Hallucination and guardrails
+
+*Why a grounded system still invents things, and the layered checks that bound the damage.*
 
 `supporting` · difficulty 3 · 4h
 

@@ -1,6 +1,7 @@
 ---
 title: Integrating with APIs
 summary: "Writing a client against a real server found three defects: two in the server, and the first one in the client, because the integrator read the wrong field."
+description: "Writing a client against a real server found three defects: two in the server, and the first one in the client, because the integrator read the wrong field."
 diataxis: how-to
 audience: developer
 concept: api-integration
@@ -8,6 +9,8 @@ tags: [auto, core]
 ---
 
 # Integrating with APIs
+
+*Writing a client against a real server found three defects: two in the server, and the first one in the client, because the integrator read the wrong field.*
 
 `core` · difficulty 2 · 4h
 

@@ -1,6 +1,7 @@
 ---
 title: Building a doc test harness
 summary: "The infrastructure around sample execution: shell state, failure attribution, and a check that cannot be fooled."
+description: "The infrastructure around sample execution: shell state, failure attribution, and a check that cannot be fooled."
 diataxis: how-to
 audience: developer
 concept: doc-test-harness
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Building a doc test harness
+
+*The infrastructure around sample execution: shell state, failure attribution, and a check that cannot be fooled.*
 
 `core` · difficulty 3 · 6h
 

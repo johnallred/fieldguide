@@ -1,6 +1,7 @@
 ---
 title: Agent-ready content
 summary: Structuring a corpus so machines can find, cite and act on it, which is three different consumers rather than one.
+description: Structuring a corpus so machines can find, cite and act on it, which is three different consumers rather than one.
 diataxis: explanation
 audience: developer
 concept: agent-ready-content
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Agent-ready content
+
+*Structuring a corpus so machines can find, cite and act on it, which is three different consumers rather than one.*
 
 `core` · difficulty 2 · 4h
 

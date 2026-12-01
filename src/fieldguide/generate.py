@@ -124,6 +124,10 @@ def _front_matter(title: str, summary: str, audience: str = "new-user") -> str:
     data = {
         "title": title,
         "summary": summary,
+        # The meta description, the same sentence. A MkDocs hook used to copy
+        # it at build time; written here, it survives a generator that does
+        # not run hooks.
+        "description": summary,
         # `placeholder`, not `reference`. A generated stub has no Diataxis
         # type, because it has no content; claiming one made the field mean
         # "not written yet" on 44 per cent of the corpus.

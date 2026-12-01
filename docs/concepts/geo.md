@@ -1,6 +1,7 @@
 ---
 title: Generative engine optimization
 summary: Being the source an assistant cites, which rewards different things from being the result a human clicks.
+description: Being the source an assistant cites, which rewards different things from being the result a human clicks.
 diataxis: explanation
 audience: developer
 concept: geo
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Generative engine optimization
+
+*Being the source an assistant cites, which rewards different things from being the result a human clicks.*
 
 `core` · difficulty 2 · 3h
 

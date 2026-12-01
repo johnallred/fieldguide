@@ -1,6 +1,7 @@
 ---
 title: Cognitive load in technical content
 summary: "The mean sentence length is fine on almost every corpus; the per-page maximum and the unprepared cross-reference are what actually cost the reader."
+description: "The mean sentence length is fine on almost every corpus; the per-page maximum and the unprepared cross-reference are what actually cost the reader."
 diataxis: explanation
 audience: developer
 concept: cognitive-load
@@ -8,6 +9,8 @@ tags: [edu, core]
 ---
 
 # Cognitive load in technical content
+
+*The mean sentence length is fine on almost every corpus; the per-page maximum and the unprepared cross-reference are what actually cost the reader.*
 
 `core` · difficulty 2 · 3h
 
@@ -174,7 +177,7 @@ the bug the solution exists for.
 **Step 3: the summary statistic is fine and it is useless**
 
 The original run, when the corpus held 7,178 sentences rather than today's
-9,759:
+19,393:
 
 ```
 mean 17.1 words, median 15
@@ -452,11 +455,12 @@ first by adding explanation increase the second. 'Fifteen minutes to a working
 result' is a claim about working memory, not about word count."
 
 **The follow-up is how you measure it, and this is where to bring the
-numbers.** Mean sentence length on my corpus is 15.6 words, which is healthy
+numbers.** Mean sentence length on my corpus is 16.0 words, which is healthy
 and useless. A reader never meets an average, so the metric I act on is the
 per-page maximum: 59 of 106 pages once carried a sentence over 45 words and six
-carried one over 60. After an editing pass, 27 pages and none, and today 36 of
-120 with none over 55. The honest part
+carried one over 60. After an editing pass, 27 pages and none, and today 43 of
+120 with none over 55, after the overview and further-reading
+sections roughly doubled the prose. The honest part
 of that story is that fixing the sentence splitter accounted for as much of the
 improvement as the editing did, because it had never treated a sentence ending
 in bold as a sentence ending.

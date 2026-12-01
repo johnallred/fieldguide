@@ -2,6 +2,8 @@
 title: The documentation lead
 summary: Write the programs that measure a corpus, then measure the four outcomes
   that matter most.
+description: Write the programs that measure a corpus, then measure the four outcomes
+  that matter most.
 diataxis: placeholder
 audience: new-user
 generated: true

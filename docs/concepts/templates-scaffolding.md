@@ -1,6 +1,7 @@
 ---
 title: Templates and scaffolding
 summary: "Generating a page that already satisfies the contract, and the gate a helpful template quietly weakens."
+description: "Generating a page that already satisfies the contract, and the gate a helpful template quietly weakens."
 diataxis: how-to
 audience: developer
 concept: templates-scaffolding
@@ -8,6 +9,8 @@ tags: [gp, core]
 ---
 
 # Templates and scaffolding
+
+*Generating a page that already satisfies the contract, and the gate a helpful template quietly weakens.*
 
 `core` · difficulty 2 · 3h
 

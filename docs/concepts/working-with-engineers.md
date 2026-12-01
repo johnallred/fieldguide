@@ -1,6 +1,7 @@
 ---
 title: Working with engineers as sources
 summary: Getting accurate information from people whose job is not documentation, repeatedly, without becoming a burden.
+description: Getting accurate information from people whose job is not documentation, repeatedly, without becoming a burden.
 diataxis: explanation
 audience: developer
 concept: working-with-engineers
@@ -8,6 +9,8 @@ tags: [craft, supporting]
 ---
 
 # Working with engineers as sources
+
+*Getting accurate information from people whose job is not documentation, repeatedly, without becoming a burden.*
 
 `supporting` · difficulty 2 · 3h
 

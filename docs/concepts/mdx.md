@@ -1,6 +1,7 @@
 ---
 title: MDX
 summary: Markdown that compiles to JavaScript, which moves some failures from build time to render time.
+description: Markdown that compiles to JavaScript, which moves some failures from build time to render time.
 diataxis: explanation
 audience: developer
 concept: mdx
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # MDX
+
+*Markdown that compiles to JavaScript, which moves some failures from build time to render time.*
 
 `supporting` · difficulty 2 · 3h
 

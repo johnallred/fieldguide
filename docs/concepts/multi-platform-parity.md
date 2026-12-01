@@ -1,6 +1,7 @@
 ---
 title: Multi-platform parity
 summary: Documenting one capability reached through several front doors, a first-party API and cloud marketplaces, where authentication, names, limits and features differ by route.
+description: Documenting one capability reached through several front doors, a first-party API and cloud marketplaces, where authentication, names, limits and features differ by route.
 diataxis: explanation
 audience: developer
 concept: multi-platform-parity
@@ -8,6 +9,8 @@ tags: [craft, supporting]
 ---
 
 # Multi-platform parity
+
+*Documenting one capability reached through several front doors, a first-party API and cloud marketplaces, where authentication, names, limits and features differ by route.*
 
 `supporting` · difficulty 3 · 4h
 

@@ -1,6 +1,7 @@
 ---
 title: Content migration
 summary: Moving a corpus from a wiki or CMS into docs-as-code without losing the pages people read, the links that point at them, or the readers who find them through search.
+description: Moving a corpus from a wiki or CMS into docs-as-code without losing the pages people read, the links that point at them, or the readers who find them through search.
 diataxis: explanation
 audience: developer
 concept: content-migration
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Content migration
+
+*Moving a corpus from a wiki or CMS into docs-as-code without losing the pages people read, the links that point at them, or the readers who find them through search.*
 
 `supporting` · difficulty 3 · 6h
 

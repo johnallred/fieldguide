@@ -2,6 +2,8 @@
 title: The lab engineer
 summary: Taking a lab from a working draft to one that is tested nightly, published
   on evidence, safe for learners and portable.
+description: Taking a lab from a working draft to one that is tested nightly, published
+  on evidence, safe for learners and portable.
 diataxis: placeholder
 audience: new-user
 generated: true

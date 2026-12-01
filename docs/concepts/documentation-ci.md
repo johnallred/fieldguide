@@ -1,6 +1,7 @@
 ---
 title: Documentation CI
 summary: The pipeline that decides what counts as a broken page, and fails a pull request over it.
+description: The pipeline that decides what counts as a broken page, and fails a pull request over it.
 diataxis: how-to
 audience: developer
 concept: documentation-ci
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Documentation CI
+
+*The pipeline that decides what counts as a broken page, and fails a pull request over it.*
 
 `core` · difficulty 2 · 4h
 

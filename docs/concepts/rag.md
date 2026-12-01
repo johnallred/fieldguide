@@ -1,6 +1,7 @@
 ---
 title: RAG pipelines
 summary: "Retrieve, assemble, generate: the architecture, and which stage is actually failing when the answer is wrong."
+description: "Retrieve, assemble, generate: the architecture, and which stage is actually failing when the answer is wrong."
 diataxis: explanation
 audience: developer
 concept: rag
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # RAG pipelines
+
+*Retrieve, assemble, generate: the architecture, and which stage is actually failing when the answer is wrong.*
 
 `core` · difficulty 3 · 8h
 

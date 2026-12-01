@@ -1,6 +1,7 @@
 ---
 title: Findability and search design
 summary: "Auditing what your search index actually contains, which is usually less than you think."
+description: "Auditing what your search index actually contains, which is usually less than you think."
 diataxis: how-to
 audience: developer
 concept: findability
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Findability and search design
+
+*Auditing what your search index actually contains, which is usually less than you think.*
 
 `supporting` · difficulty 2 · 3h
 
@@ -235,6 +238,16 @@ assert len(descriptions) > pages * 0.9, (
 Verified in both directions: with the hook, 121 distinct descriptions across
 121 pages. With the `hooks:` key removed, 1 across 121, and the assertion
 fails.
+
+This guide no longer uses the hook. On 30 November 2026 a test build under
+Zensical, the successor the Material for MkDocs team is building, produced a
+site with one shared meta description and no standfirsts, because Zensical does
+not run MkDocs hooks; the same crawl gate caught it. The same logic now runs in
+`fieldguide build` (`src/fieldguide/standfirst.py`), which writes the summary
+into each page as its `description` and its standfirst, and `build --check`
+fails if either drifts from the summary. The lesson carries over: logic that
+lives in one generator's extension point moves with that generator, and logic
+that writes the source survives a change of generator.
 
 **What you built.** An audited index, a field with three readers instead of
 zero, and a gate that fails if the wiring is removed.

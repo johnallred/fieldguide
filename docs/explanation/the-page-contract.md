@@ -1,11 +1,14 @@
 ---
 title: The page contract
 summary: Ten required sections in a fixed order, enforced in CI, and the reasoning behind each one.
+description: Ten required sections in a fixed order, enforced in CI, and the reasoning behind each one.
 diataxis: explanation
 audience: contributor
 ---
 
 # The page contract
+
+*Ten required sections in a fixed order, enforced in CI, and the reasoning behind each one.*
 
 Every concept page in this guide answers the same ten questions in the same
 order. `fieldguide check` rejects one that does not, and `fieldguide new`

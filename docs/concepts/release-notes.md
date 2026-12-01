@@ -1,6 +1,7 @@
 ---
 title: Release notes and changelogs
 summary: Writing the record of what changed for the people who have to act on it, and checking it against the commits so nothing user-facing is missing and nothing internal leaks in.
+description: Writing the record of what changed for the people who have to act on it, and checking it against the commits so nothing user-facing is missing and nothing internal leaks in.
 diataxis: explanation
 audience: developer
 concept: release-notes
@@ -8,6 +9,8 @@ tags: [craft, supporting]
 ---
 
 # Release notes and changelogs
+
+*Writing the record of what changed for the people who have to act on it, and checking it against the commits so nothing user-facing is missing and nothing internal leaks in.*
 
 `supporting` · difficulty 2 · 3h
 

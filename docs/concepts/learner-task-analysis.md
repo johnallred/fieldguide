@@ -1,6 +1,7 @@
 ---
 title: Learner and task analysis
 summary: Finding out what readers actually do and already know before writing a single objective, and noticing when the fix is not teaching at all.
+description: Finding out what readers actually do and already know before writing a single objective, and noticing when the fix is not teaching at all.
 diataxis: explanation
 audience: developer
 concept: learner-task-analysis
@@ -8,6 +9,8 @@ tags: [edu, core]
 ---
 
 # Learner and task analysis
+
+*Finding out what readers actually do and already know before writing a single objective, and noticing when the fix is not teaching at all.*
 
 `core` · difficulty 2 · 5h
 

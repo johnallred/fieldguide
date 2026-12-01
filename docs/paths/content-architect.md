@@ -1,6 +1,7 @@
 ---
 title: The content architect
 summary: From a folder of Markdown to a modeled, governed, machine-readable corpus.
+description: From a folder of Markdown to a modeled, governed, machine-readable corpus.
 diataxis: placeholder
 audience: new-user
 generated: true

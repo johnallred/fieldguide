@@ -1,6 +1,7 @@
 ---
 title: Robotics simulation, Isaac Sim and ROS
 summary: "Two frames, both required, that disagree on purpose: one drifts without bound and never jumps, the other stays accurate and jumps, and differentiating the wrong one invents 1.2 m/s of velocity."
+description: "Two frames, both required, that disagree on purpose: one drifts without bound and never jumps, the other stays accurate and jumps, and differentiating the wrong one invents 1.2 m/s of velocity."
 diataxis: explanation
 audience: developer
 concept: robotics-sim
@@ -8,6 +9,8 @@ tags: [dom, context]
 ---
 
 # Robotics simulation, Isaac Sim and ROS
+
+*Two frames, both required, that disagree on purpose: one drifts without bound and never jumps, the other stays accurate and jumps, and differentiating the wrong one invents 1.2 m/s of velocity.*
 
 `context` · difficulty 2 · 4h
 

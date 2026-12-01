@@ -1,6 +1,7 @@
 ---
 title: Embeddings
 summary: Turning text into vectors so similar meaning lands nearby, and knowing what that buys and costs.
+description: Turning text into vectors so similar meaning lands nearby, and knowing what that buys and costs.
 diataxis: explanation
 audience: developer
 concept: embeddings
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Embeddings
+
+*Turning text into vectors so similar meaning lands nearby, and knowing what that buys and costs.*
 
 `core` · difficulty 2 · 4h
 

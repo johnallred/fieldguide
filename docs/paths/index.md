@@ -2,6 +2,8 @@
 title: Learning paths
 summary: Ordered routes through the concepts, for readers who want a curriculum rather
   than a reference.
+description: Ordered routes through the concepts, for readers who want a curriculum
+  rather than a reference.
 diataxis: placeholder
 audience: new-user
 generated: true

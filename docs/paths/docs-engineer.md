@@ -2,6 +2,8 @@
 title: The documentation engineer
 summary: Every automated gate that stops documentation rotting, in the order worth
   adding them.
+description: Every automated gate that stops documentation rotting, in the order worth
+  adding them.
 diataxis: placeholder
 audience: new-user
 generated: true

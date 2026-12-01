@@ -1,6 +1,7 @@
 ---
 title: Grounding and citation
 summary: Making an answer traceable to the text it came from, and failing it mechanically when it is not.
+description: Making an answer traceable to the text it came from, and failing it mechanically when it is not.
 diataxis: explanation
 audience: developer
 concept: grounding
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Grounding and citation
+
+*Making an answer traceable to the text it came from, and failing it mechanically when it is not.*
 
 `core` · difficulty 2 · 4h
 

@@ -1,6 +1,7 @@
 ---
 title: Field enablement
 summary: Teaching the people who demo, sell and support the product, measuring whether they can deliver without you, and carrying what they hear back to product.
+description: Teaching the people who demo, sell and support the product, measuring whether they can deliver without you, and carrying what they hear back to product.
 diataxis: explanation
 audience: developer
 concept: field-enablement
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Field enablement
+
+*Teaching the people who demo, sell and support the product, measuring whether they can deliver without you, and carrying what they hear back to product.*
 
 `supporting` · difficulty 2 · 4h
 

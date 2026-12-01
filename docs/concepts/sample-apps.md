@@ -1,6 +1,7 @@
 ---
 title: Sample applications and galleries
 summary: "A gallery is a list of promises, and the two ways it breaks are a sample that stopped working and a sample nobody needed."
+description: "A gallery is a list of promises, and the two ways it breaks are a sample that stopped working and a sample nobody needed."
 diataxis: how-to
 audience: developer
 concept: sample-apps
@@ -8,6 +9,8 @@ tags: [gp, supporting]
 ---
 
 # Sample applications and galleries
+
+*A gallery is a list of promises, and the two ways it breaks are a sample that stopped working and a sample nobody needed.*
 
 `supporting` · difficulty 3 · 6h
 

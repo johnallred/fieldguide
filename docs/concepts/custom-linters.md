@@ -1,6 +1,7 @@
 ---
 title: Writing custom linters
 summary: Building the check no off-the-shelf tool can express, and learning what its first run tells you.
+description: Building the check no off-the-shelf tool can express, and learning what its first run tells you.
 diataxis: how-to
 audience: developer
 concept: custom-linters
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Writing custom linters
+
+*Building the check no off-the-shelf tool can express, and learning what its first run tells you.*
 
 `supporting` · difficulty 3 · 5h
 

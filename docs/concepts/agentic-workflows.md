@@ -1,6 +1,7 @@
 ---
 title: Agentic workflows
 summary: Documentation work done by an agent over several steps, and the checkpoints that keep it reviewable.
+description: Documentation work done by an agent over several steps, and the checkpoints that keep it reviewable.
 diataxis: explanation
 audience: developer
 concept: agentic-workflows
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Agentic workflows
+
+*Documentation work done by an agent over several steps, and the checkpoints that keep it reviewable.*
 
 `core` · difficulty 3 · 6h
 

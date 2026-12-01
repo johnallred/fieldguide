@@ -1,11 +1,14 @@
 ---
 title: Start here
 summary: A training manual for documentation engineering, developer education and KnowledgeOps work, whatever your title.
+description: A training manual for documentation engineering, developer education and KnowledgeOps work, whatever your title.
 diataxis: explanation
 audience: new-user
 ---
 
 # Start here
+
+*A training manual for documentation engineering, developer education and KnowledgeOps work, whatever your title.*
 
 **A training manual for work that does not have a settled name yet.**
 

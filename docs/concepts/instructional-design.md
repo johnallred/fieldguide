@@ -1,6 +1,7 @@
 ---
 title: Instructional design for developers
 summary: "The structural commitments that make a page teach rather than inform, and why auditing your own corpus for them is harder than writing them."
+description: "The structural commitments that make a page teach rather than inform, and why auditing your own corpus for them is harder than writing them."
 diataxis: explanation
 audience: developer
 concept: instructional-design
@@ -8,6 +9,8 @@ tags: [edu, core]
 ---
 
 # Instructional design for developers
+
+*The structural commitments that make a page teach rather than inform, and why auditing your own corpus for them is harder than writing them.*
 
 `core` · difficulty 2 · 5h
 

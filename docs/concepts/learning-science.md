@@ -1,6 +1,7 @@
 ---
 title: Learning science for developer education
 summary: What research says about how people learn, reduced to the handful of results that change how a tutorial, lab or learning path is built.
+description: What research says about how people learn, reduced to the handful of results that change how a tutorial, lab or learning path is built.
 diataxis: explanation
 audience: developer
 concept: learning-science
@@ -8,6 +9,8 @@ tags: [edu, core]
 ---
 
 # Learning science for developer education
+
+*What research says about how people learn, reduced to the handful of results that change how a tutorial, lab or learning path is built.*
 
 `core` · difficulty 2 · 6h
 

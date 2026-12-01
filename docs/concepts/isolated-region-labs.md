@@ -1,6 +1,7 @@
 ---
 title: Labs for isolated regions
 summary: Finding what stops a lab built in a commercial AWS region from running in another partition or an isolated region, and separating the lab, which can be made portable, from the tooling that tests it.
+description: Finding what stops a lab built in a commercial AWS region from running in another partition or an isolated region, and separating the lab, which can be made portable, from the tooling that tests it.
 diataxis: explanation
 audience: developer
 concept: isolated-region-labs
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Labs for isolated regions
+
+*Finding what stops a lab built in a commercial AWS region from running in another partition or an isolated region, and separating the lab, which can be made portable, from the tooling that tests it.*
 
 `supporting` · difficulty 3 · 5h
 

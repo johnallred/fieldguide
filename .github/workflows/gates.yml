@@ -57,6 +57,11 @@ jobs:
       - name: The site builds with warnings as errors
         run: mkdocs build --strict
 
+      # A step of its own, not a MkDocs hook, so it runs after any generator.
+      # Unnamed, because it builds rather than checks; the crawl audit below
+      # is the gate that fails when llms.txt is missing or wrong.
+      - run: fieldguide llms site
+
       # Runs after the build because it reads the built HTML, not the source.
       - name: Every fenced sample renders as code
         run: fieldguide render site
@@ -171,6 +176,7 @@ jobs:
           python-version: "3.13"
       - run: python -m pip install -e '.[dev,docs]'
       - run: mkdocs build
+      - run: fieldguide llms site
       # The site goes up in one job and is deployed from another. In one job,
       # deploy-pages can list the run's artifacts a fraction of a second after
       # the upload finalized and find none (actions/deploy-pages#451), which

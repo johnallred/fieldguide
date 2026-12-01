@@ -1,6 +1,7 @@
 ---
 title: Playbooks and decision guides
 summary: "Turning what one person knows into a branching path other people can follow, and validating that every branch ends."
+description: "Turning what one person knows into a branching path other people can follow, and validating that every branch ends."
 diataxis: how-to
 audience: developer
 concept: playbooks
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Playbooks and decision guides
+
+*Turning what one person knows into a branching path other people can follow, and validating that every branch ends.*
 
 `core` · difficulty 2 · 4h
 

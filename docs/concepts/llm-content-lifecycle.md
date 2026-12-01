@@ -1,6 +1,7 @@
 ---
 title: LLMs in the content lifecycle
 summary: Drafting, updating and auditing a corpus with models, with the human placed where judgment is actually required.
+description: Drafting, updating and auditing a corpus with models, with the human placed where judgment is actually required.
 diataxis: explanation
 audience: operator
 concept: llm-content-lifecycle
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # LLMs in the content lifecycle
+
+*Drafting, updating and auditing a corpus with models, with the human placed where judgment is actually required.*
 
 `core` · difficulty 3 · 6h
 

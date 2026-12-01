@@ -1,6 +1,7 @@
 ---
 title: Agent skills and context kits
 summary: Packaging the conventions an agent needs before it writes anything, so it does not have to infer them from the code.
+description: Packaging the conventions an agent needs before it writes anything, so it does not have to infer them from the code.
 diataxis: explanation
 audience: developer
 concept: agent-skills
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Agent skills and context kits
+
+*Packaging the conventions an agent needs before it writes anything, so it does not have to infer them from the code.*
 
 `core` · difficulty 2 · 4h
 

@@ -1,6 +1,7 @@
 ---
 title: Designing tutorials
 summary: "Measuring how long a tutorial leaves the reader without feedback, which is where its defects hide."
+description: "Measuring how long a tutorial leaves the reader without feedback, which is where its defects hide."
 diataxis: how-to
 audience: developer
 concept: tutorial-design
@@ -8,6 +9,8 @@ tags: [gp, core]
 ---
 
 # Designing tutorials
+
+*Measuring how long a tutorial leaves the reader without feedback, which is where its defects hide.*
 
 `core` · difficulty 2 · 4h
 

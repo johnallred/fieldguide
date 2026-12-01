@@ -1,6 +1,7 @@
 ---
 title: Technical writing as a craft
 summary: Writing that a competent stranger can act on without asking you a question.
+description: Writing that a competent stranger can act on without asking you a question.
 diataxis: explanation
 audience: developer
 concept: technical-writing
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Technical writing as a craft
+
+*Writing that a competent stranger can act on without asking you a question.*
 
 `core` · difficulty 2 · 8h
 

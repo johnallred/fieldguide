@@ -1,6 +1,7 @@
 ---
 title: Doctests and executable docstrings
 summary: Making the example in a docstring run, and measuring the examples that are not there.
+description: Making the example in a docstring run, and measuring the examples that are not there.
 diataxis: how-to
 audience: developer
 concept: doctests
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Doctests and executable docstrings
+
+*Making the example in a docstring run, and measuring the examples that are not there.*
 
 `supporting` · difficulty 2 · 2h
 

@@ -1,6 +1,7 @@
 ---
 title: Reviewing documentation
 summary: Spending human attention only on what no check can judge, and shrinking the checklist as automation grows.
+description: Spending human attention only on what no check can judge, and shrinking the checklist as automation grows.
 diataxis: how-to
 audience: developer
 concept: docs-review
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Reviewing documentation
+
+*Spending human attention only on what no check can judge, and shrinking the checklist as automation grows.*
 
 `supporting` · difficulty 2 · 3h
 

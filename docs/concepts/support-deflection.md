@@ -1,6 +1,7 @@
 ---
 title: Support deflection
 summary: "The deflection a corpus is capable of is measurable without a single ticket; the deflection it achieved is not measurable without a controlled comparison nobody runs."
+description: "The deflection a corpus is capable of is measurable without a single ticket; the deflection it achieved is not measurable without a controlled comparison nobody runs."
 diataxis: explanation
 audience: developer
 concept: support-deflection
@@ -8,6 +9,8 @@ tags: [meas, core]
 ---
 
 # Support deflection
+
+*The deflection a corpus is capable of is measurable without a single ticket; the deflection it achieved is not measurable without a controlled comparison nobody runs.*
 
 `core` · difficulty 2 · 3h
 

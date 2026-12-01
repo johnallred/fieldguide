@@ -1,6 +1,7 @@
 ---
 title: Content models
 summary: "A schema for your content, judged by the specific lies it makes impossible."
+description: "A schema for your content, judged by the specific lies it makes impossible."
 diataxis: explanation
 audience: developer
 concept: content-model
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Content models
+
+*A schema for your content, judged by the specific lies it makes impossible.*
 
 `core` · difficulty 2 · 4h
 

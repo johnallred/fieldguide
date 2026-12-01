@@ -1,6 +1,7 @@
 ---
 title: Docs-as-code
 summary: "Treating documentation as source: same repository, same review, same CI, same release."
+description: "Treating documentation as source: same repository, same review, same CI, same release."
 diataxis: explanation
 audience: developer
 concept: docs-as-code
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # Docs-as-code
+
+*Treating documentation as source: same repository, same review, same CI, same release.*
 
 `core` · difficulty 1 · 2h
 

@@ -1,6 +1,7 @@
 ---
 title: User stories as a documentation standard
 summary: Using the story format as a validator on documentation scope rather than as a planning ritual.
+description: Using the story format as a validator on documentation scope rather than as a planning ritual.
 diataxis: explanation
 audience: contributor
 concept: user-stories
@@ -8,6 +9,8 @@ tags: [craft, supporting]
 ---
 
 # User stories as a documentation standard
+
+*Using the story format as a validator on documentation scope rather than as a planning ritual.*
 
 `supporting` · difficulty 1 · 2h
 

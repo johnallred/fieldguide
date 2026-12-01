@@ -1,6 +1,7 @@
 ---
 title: Vector stores and hybrid search
 summary: Where the vectors live, and why a documentation corpus needs lexical search alongside them rather than instead.
+description: Where the vectors live, and why a documentation corpus needs lexical search alongside them rather than instead.
 diataxis: explanation
 audience: developer
 concept: vector-stores
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Vector stores and hybrid search
+
+*Where the vectors live, and why a documentation corpus needs lexical search alongside them rather than instead.*
 
 `core` · difficulty 3 · 5h
 

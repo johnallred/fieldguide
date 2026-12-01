@@ -1,6 +1,7 @@
 ---
 title: Prioritizing documentation work
 summary: Deciding what to build, fix and retire from evidence rather than from whoever asked most recently.
+description: Deciding what to build, fix and retire from evidence rather than from whoever asked most recently.
 diataxis: explanation
 audience: operator
 concept: docs-prioritization
@@ -8,6 +9,8 @@ tags: [craft, supporting]
 ---
 
 # Prioritizing documentation work
+
+*Deciding what to build, fix and retire from evidence rather than from whoever asked most recently.*
 
 `supporting` · difficulty 2 · 3h
 

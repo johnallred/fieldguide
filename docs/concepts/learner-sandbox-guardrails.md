@@ -1,6 +1,7 @@
 ---
 title: Learner sandbox guardrails
 summary: Layering an identity policy, a permissions boundary, a service control policy and a budget so a learner can do the lab and nothing that breaks the account, the bill or the lab itself.
+description: Layering an identity policy, a permissions boundary, a service control policy and a budget so a learner can do the lab and nothing that breaks the account, the bill or the lab itself.
 diataxis: explanation
 audience: developer
 concept: learner-sandbox-guardrails
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Learner sandbox guardrails
+
+*Layering an identity policy, a permissions boundary, a service control policy and a budget so a learner can do the lab and nothing that breaks the account, the bill or the lab itself.*
 
 `supporting` · difficulty 3 · 5h
 

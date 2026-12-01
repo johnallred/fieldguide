@@ -1,6 +1,7 @@
 ---
 title: The developer educator
 summary: Taking a developer from a clean environment to a working result, repeatably.
+description: Taking a developer from a clean environment to a working result, repeatably.
 diataxis: placeholder
 audience: new-user
 generated: true

@@ -1,6 +1,7 @@
 ---
 title: Documentation for partners and internal teams
 summary: One corpus serving four audiences across three access tiers, with different trust and different consequences for a leak.
+description: One corpus serving four audiences across three access tiers, with different trust and different consequences for a leak.
 diataxis: explanation
 audience: operator
 concept: partner-documentation
@@ -8,6 +9,8 @@ tags: [craft, context]
 ---
 
 # Documentation for partners and internal teams
+
+*One corpus serving four audiences across three access tiers, with different trust and different consequences for a leak.*
 
 `context` · difficulty 2 · 3h
 

@@ -1,6 +1,8 @@
 ---
 title: The discoverability lead
 summary: From metadata to being cited, making a public corpus discoverable and quotable.
+description: From metadata to being cited, making a public corpus discoverable and
+  quotable.
 diataxis: placeholder
 audience: new-user
 generated: true

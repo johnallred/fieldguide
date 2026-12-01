@@ -1,6 +1,7 @@
 ---
 title: Learning content standards
 summary: SCORM, xAPI, cmi5 and LTI, what each one actually standardizes, and how to catch the defects an LMS or LRS will reject before you upload.
+description: SCORM, xAPI, cmi5 and LTI, what each one actually standardizes, and how to catch the defects an LMS or LRS will reject before you upload.
 diataxis: explanation
 audience: developer
 concept: learning-content-standards
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Learning content standards
+
+*SCORM, xAPI, cmi5 and LTI, what each one actually standardizes, and how to catch the defects an LMS or LRS will reject before you upload.*
 
 `supporting` · difficulty 2 · 5h
 

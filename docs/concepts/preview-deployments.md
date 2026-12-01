@@ -1,6 +1,7 @@
 ---
 title: Preview deployments and publishing
 summary: Shipping the site, and giving reviewers a rendered page instead of a diff.
+description: Shipping the site, and giving reviewers a rendered page instead of a diff.
 diataxis: how-to
 audience: developer
 concept: preview-deployments
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Preview deployments and publishing
+
+*Shipping the site, and giving reviewers a rendered page instead of a diff.*
 
 `supporting` · difficulty 2 · 3h
 

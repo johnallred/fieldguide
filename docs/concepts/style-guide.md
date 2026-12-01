@@ -1,6 +1,7 @@
 ---
 title: Style guides and terminology management
 summary: "Splitting a style guide into the half a machine enforces and the half it cannot, and proving each rule fires."
+description: "Splitting a style guide into the half a machine enforces and the half it cannot, and proving each rule fires."
 diataxis: explanation
 audience: developer
 concept: style-guide
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Style guides and terminology management
+
+*Splitting a style guide into the half a machine enforces and the half it cannot, and proving each rule fires.*
 
 `supporting` · difficulty 1 · 2h
 

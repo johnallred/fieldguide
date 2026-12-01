@@ -1,6 +1,7 @@
 ---
 title: Retiring content
 summary: "Deleting a page without breaking the links to it, and why corpora only ever grow."
+description: "Deleting a page without breaking the links to it, and why corpora only ever grow."
 diataxis: how-to
 audience: developer
 concept: content-retirement
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Retiring content
+
+*Deleting a page without breaking the links to it, and why corpora only ever grow.*
 
 `supporting` · difficulty 2 · 3h
 

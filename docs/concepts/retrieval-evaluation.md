@@ -1,6 +1,7 @@
 ---
 title: Evaluating retrieval
 summary: A golden set of questions with expected sources, scored in CI, because every other check asks whether the docs are correct rather than useful.
+description: A golden set of questions with expected sources, scored in CI, because every other check asks whether the docs are correct rather than useful.
 diataxis: explanation
 audience: developer
 concept: retrieval-evaluation
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Evaluating retrieval
+
+*A golden set of questions with expected sources, scored in CI, because every other check asks whether the docs are correct rather than useful.*
 
 `core` · difficulty 3 · 6h
 

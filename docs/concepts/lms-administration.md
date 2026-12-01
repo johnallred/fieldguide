@@ -1,6 +1,7 @@
 ---
 title: LMS administration
 summary: Running courses in a learning management system as a maintained system, with the repository as the source and the LMS as one of its outputs.
+description: Running courses in a learning management system as a maintained system, with the repository as the source and the LMS as one of its outputs.
 diataxis: explanation
 audience: developer
 concept: lms-administration
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # LMS administration
+
+*Running courses in a learning management system as a maintained system, with the repository as the source and the LMS as one of its outputs.*
 
 `supporting` · difficulty 2 · 4h
 

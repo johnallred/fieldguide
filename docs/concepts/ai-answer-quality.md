@@ -1,6 +1,7 @@
 ---
 title: Measuring AI answer quality
 summary: "Retrieval quality is a ceiling on answer quality, and when a wider context window stops helping, the failures left are vocabulary rather than ranking."
+description: "Retrieval quality is a ceiling on answer quality, and when a wider context window stops helping, the failures left are vocabulary rather than ranking."
 diataxis: explanation
 audience: developer
 concept: ai-answer-quality
@@ -8,6 +9,8 @@ tags: [meas, core]
 ---
 
 # Measuring AI answer quality
+
+*Retrieval quality is a ceiling on answer quality, and when a wider context window stops helping, the failures left are vocabulary rather than ranking.*
 
 `core` · difficulty 3 · 5h
 

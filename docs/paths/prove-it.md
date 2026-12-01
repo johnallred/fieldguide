@@ -1,6 +1,7 @@
 ---
 title: A working result in a weekend
 summary: The shortest path through the concepts that produce something reviewable.
+description: The shortest path through the concepts that produce something reviewable.
 diataxis: placeholder
 audience: new-user
 generated: true

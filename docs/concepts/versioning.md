@@ -1,6 +1,7 @@
 ---
 title: Versioned documentation
 summary: Publishing a site per release, and the duplication that nobody measures until it is large.
+description: Publishing a site per release, and the duplication that nobody measures until it is large.
 diataxis: how-to
 audience: developer
 concept: versioning
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # Versioned documentation
+
+*Publishing a site per release, and the duplication that nobody measures until it is large.*
 
 `supporting` · difficulty 2 · 3h
 

@@ -1,6 +1,7 @@
 ---
 title: Inference serving and microservices
 summary: "Batching bought 14x throughput and cost 21x latency, and past a knee at batch 16 it bought nothing and still cost."
+description: "Batching bought 14x throughput and cost 21x latency, and past a knee at batch 16 it bought nothing and still cost."
 diataxis: explanation
 audience: developer
 concept: inference-serving
@@ -8,6 +9,8 @@ tags: [dom, context]
 ---
 
 # Inference serving and microservices
+
+*Batching bought 14x throughput and cost 21x latency, and past a knee at batch 16 it bought nothing and still cost.*
 
 `context` · difficulty 2 · 4h
 

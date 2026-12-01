@@ -2,6 +2,8 @@
 title: The domain newcomer
 summary: Six technical domains, at the depth where you can follow an engineer and
   know which questions are not yours to answer.
+description: Six technical domains, at the depth where you can follow an engineer
+  and know which questions are not yours to answer.
 diataxis: placeholder
 audience: new-user
 generated: true

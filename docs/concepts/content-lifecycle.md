@@ -1,6 +1,7 @@
 ---
 title: Content lifecycle and governance
 summary: "The states a page moves through, and making the state a field something checks rather than a label."
+description: "The states a page moves through, and making the state a field something checks rather than a label."
 diataxis: explanation
 audience: developer
 concept: content-lifecycle
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Content lifecycle and governance
+
+*The states a page moves through, and making the state a field something checks rather than a label.*
 
 `supporting` · difficulty 2 · 3h
 

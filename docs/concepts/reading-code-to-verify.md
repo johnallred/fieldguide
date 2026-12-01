@@ -1,6 +1,7 @@
 ---
 title: Reading code to verify accuracy
 summary: Checking a documented claim against the implementation instead of against the person who told you.
+description: Checking a documented claim against the implementation instead of against the person who told you.
 diataxis: explanation
 audience: developer
 concept: reading-code-to-verify
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Reading code to verify accuracy
+
+*Checking a documented claim against the implementation instead of against the person who told you.*
 
 `core` · difficulty 2 · 5h
 

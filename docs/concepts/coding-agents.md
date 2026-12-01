@@ -1,6 +1,7 @@
 ---
 title: Documentation for coding agents
 summary: Writing for a reader that pastes your example straight into a file and cannot ask whether it was meant to be complete.
+description: Writing for a reader that pastes your example straight into a file and cannot ask whether it was meant to be complete.
 diataxis: explanation
 audience: developer
 concept: coding-agents
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Documentation for coding agents
+
+*Writing for a reader that pastes your example straight into a file and cannot ask whether it was meant to be complete.*
 
 `core` · difficulty 2 · 4h
 

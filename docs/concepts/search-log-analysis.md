@@ -1,6 +1,7 @@
 ---
 title: Search and query log analysis
 summary: "Query logs are the only direct statement of what readers wanted, and an attempt to substitute a hand-built retrieval proxy for them measures the proxy."
+description: "Query logs are the only direct statement of what readers wanted, and an attempt to substitute a hand-built retrieval proxy for them measures the proxy."
 diataxis: explanation
 audience: developer
 concept: search-log-analysis
@@ -8,6 +9,8 @@ tags: [meas, supporting]
 ---
 
 # Search and query log analysis
+
+*Query logs are the only direct statement of what readers wanted, and an attempt to substitute a hand-built retrieval proxy for them measures the proxy.*
 
 `supporting` · difficulty 2 · 3h
 

@@ -1,6 +1,7 @@
 ---
 title: Reading an AI software stack
 summary: "The newest onnx writes a file the newest onnxruntime refuses to load, and the error message is a C++ function signature and a path on somebody else's build machine."
+description: "The newest onnx writes a file the newest onnxruntime refuses to load, and the error message is a C++ function signature and a path on somebody else's build machine."
 diataxis: explanation
 audience: developer
 concept: ai-stack
@@ -8,6 +9,8 @@ tags: [dom, context]
 ---
 
 # Reading an AI software stack
+
+*The newest onnx writes a file the newest onnxruntime refuses to load, and the error message is a C++ function signature and a path on somebody else's build machine.*
 
 `context` · difficulty 2 · 4h
 

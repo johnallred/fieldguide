@@ -1,6 +1,7 @@
 ---
 title: Guided workflows
 summary: "A checklist that verifies each item instead of asking, and the sequencing mistake that doubles the round trips."
+description: "A checklist that verifies each item instead of asking, and the sequencing mistake that doubles the round trips."
 diataxis: how-to
 audience: developer
 concept: guided-workflows
@@ -8,6 +9,8 @@ tags: [gp, core]
 ---
 
 # Guided workflows
+
+*A checklist that verifies each item instead of asking, and the sequencing mistake that doubles the round trips.*
 
 `core` · difficulty 3 · 5h
 

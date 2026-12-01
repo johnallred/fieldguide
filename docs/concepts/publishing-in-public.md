@@ -1,6 +1,7 @@
 ---
 title: Publishing in public
 summary: "Publishing documentation tooling openly means a stranger can run it and check it, and the most trustworthy page in a repository is the one listing what it does not demonstrate."
+description: "Publishing documentation tooling openly means a stranger can run it and check it, and the most trustworthy page in a repository is the one listing what it does not demonstrate."
 diataxis: how-to
 audience: developer
 concept: publishing-in-public
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Publishing in public
+
+*Publishing documentation tooling openly means a stranger can run it and check it, and the most trustworthy page in a repository is the one listing what it does not demonstrate.*
 
 `supporting` · difficulty 1 · 4h
 

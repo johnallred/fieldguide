@@ -1,6 +1,7 @@
 ---
 title: Chunking strategies
 summary: Splitting a corpus into retrieval units without destroying the context that makes them findable.
+description: Splitting a corpus into retrieval units without destroying the context that makes them findable.
 diataxis: explanation
 audience: developer
 concept: chunking
@@ -8,6 +9,8 @@ tags: [ai, core]
 ---
 
 # Chunking strategies
+
+*Splitting a corpus into retrieval units without destroying the context that makes them findable.*
 
 `core` · difficulty 3 · 5h
 

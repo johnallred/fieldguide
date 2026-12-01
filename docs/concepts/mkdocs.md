@@ -1,6 +1,7 @@
 ---
 title: MkDocs and Material
 summary: The fastest route to a good documentation site, and the three checks you have to add yourself.
+description: The fastest route to a good documentation site, and the three checks you have to add yourself.
 diataxis: how-to
 audience: developer
 concept: mkdocs
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # MkDocs and Material
+
+*The fastest route to a good documentation site, and the three checks you have to add yourself.*
 
 `core` · difficulty 2 · 4h
 

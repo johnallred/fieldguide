@@ -1,6 +1,7 @@
 ---
 title: Taxonomy and controlled vocabularies
 summary: "Closing a vocabulary so values can be relied on, and checking that something actually reads it."
+description: "Closing a vocabulary so values can be relied on, and checking that something actually reads it."
 diataxis: explanation
 audience: developer
 concept: taxonomy
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Taxonomy and controlled vocabularies
+
+*Closing a vocabulary so values can be relied on, and checking that something actually reads it.*
 
 `core` · difficulty 2 · 3h
 

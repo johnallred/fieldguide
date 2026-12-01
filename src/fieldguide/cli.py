@@ -113,7 +113,30 @@ def build_parser() -> argparse.ArgumentParser:
         help="Built site directory (default: site)",
     )
 
+    llms = sub.add_parser(
+        "llms", help="Write llms.txt into the built site (run after the site generator)"
+    )
+    _common(llms)
+    llms.add_argument(
+        "site",
+        type=Path,
+        nargs="?",
+        default=Path("site"),
+        help="Built site directory (default: site)",
+    )
+
     return parser
+
+
+def cmd_llms(args: argparse.Namespace) -> int:
+    from .llms import write
+
+    if not args.site.is_dir():
+        print(f"FAIL: {args.site} is not a built site; run the site build first", file=sys.stderr)
+        return 1
+    target = write(args.registry.parent, args.site)
+    print(f"wrote {target}")
+    return 0
 
 
 def cmd_check(args: argparse.Namespace) -> int:
@@ -188,6 +211,19 @@ def cmd_build(args: argparse.Namespace) -> int:
         if page.exists() and "generated: true" not in page.read_text(encoding="utf-8"):
             continue
         targets[page] = placeholder_page(registry, concept.id)
+
+    # Every written page's summary, also as its meta description and as the
+    # italic standfirst under its title. This was a MkDocs hook; it lives here so
+    # any generator that reads front matter and Markdown shows the same thing.
+    from .standfirst import with_standfirst
+
+    for page in sorted(args.docs.rglob("*.md")):
+        if page in targets:
+            continue
+        text = page.read_text(encoding="utf-8")
+        wanted = with_standfirst(text)
+        if wanted != text:
+            targets[page] = wanted
 
     stale: list[Path] = []
     for path, text in targets.items():
@@ -365,6 +401,7 @@ def main(argv: list[str] | None = None) -> int:
             "new": cmd_new,
             "status": cmd_status,
             "render": cmd_render,
+            "llms": cmd_llms,
             "audit": cmd_audit,
             "release-check": cmd_release_check,
         }[args.command](args)

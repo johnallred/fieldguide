@@ -1,6 +1,7 @@
 ---
 title: reStructuredText
 summary: The markup with directives and cross-references, and the line between docutils and Sphinx.
+description: The markup with directives and cross-references, and the line between docutils and Sphinx.
 diataxis: explanation
 audience: developer
 concept: restructuredtext
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # reStructuredText
+
+*The markup with directives and cross-references, and the line between docutils and Sphinx.*
 
 `supporting` · difficulty 2 · 3h
 

@@ -1,6 +1,7 @@
 ---
 title: Docusaurus
 summary: A React documentation site with versioning and i18n built in, and 771 packages behind it.
+description: A React documentation site with versioning and i18n built in, and 771 packages behind it.
 diataxis: how-to
 audience: developer
 concept: docusaurus
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # Docusaurus
+
+*A React documentation site with versioning and i18n built in, and 771 packages behind it.*
 
 `supporting` · difficulty 2 · 5h
 

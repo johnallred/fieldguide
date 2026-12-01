@@ -1,6 +1,7 @@
 ---
 title: Lab publishing pipelines
 summary: Gating a lab document before it ships, promoting immutable lab versions on evidence, and deciding between rollback and fix-forward when a published lab breaks.
+description: Gating a lab document before it ships, promoting immutable lab versions on evidence, and deciding between rollback and fix-forward when a published lab breaks.
 diataxis: explanation
 audience: developer
 concept: lab-publishing
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Lab publishing pipelines
+
+*Gating a lab document before it ships, promoting immutable lab versions on evidence, and deciding between rollback and fix-forward when a published lab breaks.*
 
 `supporting` · difficulty 3 · 5h
 

@@ -1,6 +1,7 @@
 ---
 title: Security guidance as encoded standard
 summary: "Documentation samples get copy-pasted into production, so the security review belongs in CI rather than in a wiki page."
+description: "Documentation samples get copy-pasted into production, so the security review belongs in CI rather than in a wiki page."
 diataxis: how-to
 audience: developer
 concept: security-documentation
@@ -8,6 +9,8 @@ tags: [ia, supporting]
 ---
 
 # Security guidance as encoded standard
+
+*Documentation samples get copy-pasted into production, so the security review belongs in CI rather than in a wiki page.*
 
 `supporting` · difficulty 2 · 3h
 

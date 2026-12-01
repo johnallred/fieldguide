@@ -1,6 +1,7 @@
 ---
 title: Screencasts and video
 summary: "A screencast script is a code sample with timestamps, so it can be tested; the recording cannot be fixed, which is the whole cost of the medium."
+description: "A screencast script is a code sample with timestamps, so it can be tested; the recording cannot be fixed, which is the whole cost of the medium."
 diataxis: how-to
 audience: developer
 concept: screencasts
@@ -8,6 +9,8 @@ tags: [edu, context]
 ---
 
 # Screencasts and video
+
+*A screencast script is a code sample with timestamps, so it can be tested; the recording cannot be fixed, which is the whole cost of the medium.*
 
 `context` · difficulty 2 · 4h
 
@@ -363,7 +366,7 @@ recording, an upstream output change twelve seconds in, which the check flagged
 by timestamp, so a stale-video audit is a report instead of an afternoon
 rewatching your own back catalog.
 
-**The scale point.** My corpus has 824 code blocks over 11,118 lines, all
+**The scale point.** My corpus has 829 code blocks over 11,261 lines, all
 checked. A video corpus of that size would have nothing checking any of it and
 no way to fix one line. Screencasts are maintainable only at a size you are
 willing to re-record, that number is small, and deciding it before you start is
@@ -401,7 +404,7 @@ narration, plus a CI job that runs every beat and reports drift by timestamp.
 **How to tell it is working.** The script checker above was
 executed, caught a beat that was never true, passed cleanly after the flag was
 implemented, and caught the upstream output change by timestamp; the corpus
-figures of 824 blocks and 11,118 lines come from this guide's own pages. What
+figures of 829 blocks and 11,261 lines come from this guide's own pages. What
 does not exist is a screencast: no video has been recorded, so the production
 guidance is conventional practice rather than measured, and the
 [demonstrated](../demonstrated.md) page records screencasts as a partial

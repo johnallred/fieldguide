@@ -1,6 +1,7 @@
 ---
 title: Judging where AI can be trusted
 summary: Deciding which content tasks an LLM can own, which it can draft, and which it must never touch.
+description: Deciding which content tasks an LLM can own, which it can draft, and which it must never touch.
 diataxis: explanation
 audience: developer
 concept: ai-trust-judgment
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Judging where AI can be trusted
+
+*Deciding which content tasks an LLM can own, which it can draft, and which it must never touch.*
 
 `core` · difficulty 2 · 4h
 

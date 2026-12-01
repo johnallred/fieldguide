@@ -1,6 +1,7 @@
 ---
 title: Link checking
 summary: Failing the build on a dead cross-reference, including the anchors a strict build ignores.
+description: Failing the build on a dead cross-reference, including the anchors a strict build ignores.
 diataxis: how-to
 audience: developer
 concept: link-checking
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Link checking
+
+*Failing the build on a dead cross-reference, including the anchors a strict build ignores.*
 
 `core` · difficulty 1 · 2h
 

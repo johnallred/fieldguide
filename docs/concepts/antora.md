@@ -1,6 +1,7 @@
 ---
 title: Antora and AsciiDoc
 summary: The generator built for documentation spread across many repositories, and the markup that has includes in the base language.
+description: The generator built for documentation spread across many repositories, and the markup that has includes in the base language.
 diataxis: explanation
 audience: developer
 concept: antora
@@ -8,6 +9,8 @@ tags: [dac, context]
 ---
 
 # Antora and AsciiDoc
+
+*The generator built for documentation spread across many repositories, and the markup that has includes in the base language.*
 
 `context` · difficulty 2 · 3h
 

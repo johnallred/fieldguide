@@ -1,6 +1,7 @@
 ---
 title: The first week
 summary: The shortest route to shipping a documentation change with confidence.
+description: The shortest route to shipping a documentation change with confidence.
 diataxis: placeholder
 audience: new-user
 generated: true

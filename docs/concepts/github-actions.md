@@ -1,6 +1,7 @@
 ---
 title: GitHub Actions for docs
 summary: Implementing the gates so CI and a contributor's laptop run the same checks.
+description: Implementing the gates so CI and a contributor's laptop run the same checks.
 diataxis: how-to
 audience: developer
 concept: github-actions
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # GitHub Actions for docs
+
+*Implementing the gates so CI and a contributor's laptop run the same checks.*
 
 `core` · difficulty 2 · 4h
 

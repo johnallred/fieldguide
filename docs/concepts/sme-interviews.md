@@ -1,6 +1,7 @@
 ---
 title: Extracting tribal knowledge
 summary: Getting what an expert knows out of their head and into something other people can use without them.
+description: Getting what an expert knows out of their head and into something other people can use without them.
 diataxis: explanation
 audience: developer
 concept: sme-interviews
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Extracting tribal knowledge
+
+*Getting what an expert knows out of their head and into something other people can use without them.*
 
 `core` · difficulty 2 · 3h
 

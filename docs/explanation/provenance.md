@@ -1,11 +1,14 @@
 ---
 title: Provenance
 summary: Every concept names the day-to-day work that needs it, and the limits of that judgment are stated rather than implied.
+description: Every concept names the day-to-day work that needs it, and the limits of that judgment are stated rather than implied.
 diataxis: explanation
 audience: new-user
 ---
 
 # Provenance
+
+*Every concept names the day-to-day work that needs it, and the limits of that judgment are stated rather than implied.*
 
 Every concept in this guide prints a line naming the work that needs it. The
 line appears on every row of the [coverage matrix](../coverage.md) and at the

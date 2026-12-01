@@ -1,6 +1,7 @@
 ---
 title: Accessibility checks
 summary: Automating the subset of accessibility a machine can judge, on the built HTML rather than the source.
+description: Automating the subset of accessibility a machine can judge, on the built HTML rather than the source.
 diataxis: how-to
 audience: developer
 concept: accessibility
@@ -8,6 +9,8 @@ tags: [qa, supporting]
 ---
 
 # Accessibility checks
+
+*Automating the subset of accessibility a machine can judge, on the built HTML rather than the source.*
 
 `supporting` · difficulty 2 · 3h
 

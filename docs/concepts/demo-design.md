@@ -1,6 +1,7 @@
 ---
 title: Demo design
 summary: Designing a product demo as a performance with a time slot, an audience and a result to show first, and making sure someone other than its author can run it.
+description: Designing a product demo as a performance with a time slot, an audience and a result to show first, and making sure someone other than its author can run it.
 diataxis: explanation
 audience: developer
 concept: demo-design
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Demo design
+
+*Designing a product demo as a performance with a time slot, an audience and a result to show first, and making sure someone other than its author can run it.*
 
 `supporting` · difficulty 2 · 3h
 

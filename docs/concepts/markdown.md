@@ -1,6 +1,7 @@
 ---
 title: Markdown and its dialects
 summary: Markdown is a family, not a format, and unsupported syntax ships to the reader as literal text.
+description: Markdown is a family, not a format, and unsupported syntax ships to the reader as literal text.
 diataxis: explanation
 audience: developer
 concept: markdown
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # Markdown and its dialects
+
+*Markdown is a family, not a format, and unsupported syntax ships to the reader as literal text.*
 
 `core` · difficulty 1 · 2h
 

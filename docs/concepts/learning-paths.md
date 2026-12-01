@@ -1,6 +1,7 @@
 ---
 title: Learning paths and curriculum
 summary: "A path is a route through a graph rather than a self-contained course, and the gap between those two things is what the reader pays for."
+description: "A path is a route through a graph rather than a self-contained course, and the gap between those two things is what the reader pays for."
 diataxis: how-to
 audience: developer
 concept: learning-paths
@@ -8,6 +9,8 @@ tags: [edu, core]
 ---
 
 # Learning paths and curriculum
+
+*A path is a route through a graph rather than a self-contained course, and the gap between those two things is what the reader pays for.*
 
 `core` · difficulty 3 · 5h
 

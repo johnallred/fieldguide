@@ -1,6 +1,7 @@
 ---
 title: Information architecture
 summary: Deciding what the units of your content are, what they are called, and how someone finds the one they need.
+description: Deciding what the units of your content are, what they are called, and how someone finds the one they need.
 diataxis: explanation
 audience: developer
 concept: information-architecture
@@ -8,6 +9,8 @@ tags: [ia, core]
 ---
 
 # Information architecture
+
+*Deciding what the units of your content are, what they are called, and how someone finds the one they need.*
 
 `core` · difficulty 2 · 4h
 

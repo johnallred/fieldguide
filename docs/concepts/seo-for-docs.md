@@ -1,6 +1,7 @@
 ---
 title: SEO for documentation
 summary: Making a page findable by someone searching the problem rather than the product.
+description: Making a page findable by someone searching the problem rather than the product.
 diataxis: explanation
 audience: developer
 concept: seo-for-docs
@@ -8,6 +9,8 @@ tags: [ai, supporting]
 ---
 
 # SEO for documentation
+
+*Making a page findable by someone searching the problem rather than the product.*
 
 `supporting` · difficulty 2 · 3h
 

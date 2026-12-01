@@ -1,6 +1,7 @@
 ---
 title: A systems mindset
 summary: Fixing the condition that produced a defect rather than the defect, and knowing when not to.
+description: Fixing the condition that produced a defect rather than the defect, and knowing when not to.
 diataxis: explanation
 audience: developer
 concept: systems-mindset
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # A systems mindset
+
+*Fixing the condition that produced a defect rather than the defect, and knowing when not to.*
 
 `core` · difficulty 2 · 2h
 

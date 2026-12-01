@@ -1,6 +1,7 @@
 ---
 title: Localization and translation pipelines
 summary: Segmenting Markdown for translators, protecting what must not be translated, and verifying it came back intact.
+description: Segmenting Markdown for translators, protecting what must not be translated, and verifying it came back intact.
 diataxis: how-to
 audience: developer
 concept: localization
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # Localization and translation pipelines
+
+*Segmenting Markdown for translators, protecting what must not be translated, and verifying it came back intact.*
 
 `supporting` · difficulty 3 · 4h
 

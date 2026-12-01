@@ -1,6 +1,7 @@
 ---
 title: Prose linting with Vale
 summary: Enforcing the parts of a style guide a machine can check, and leaving the rest alone.
+description: Enforcing the parts of a style guide a machine can check, and leaving the rest alone.
 diataxis: how-to
 audience: developer
 concept: prose-linting
@@ -8,6 +9,8 @@ tags: [qa, core]
 ---
 
 # Prose linting with Vale
+
+*Enforcing the parts of a style guide a machine can check, and leaving the rest alone.*
 
 `core` · difficulty 2 · 3h
 

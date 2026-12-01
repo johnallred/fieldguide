@@ -2,6 +2,8 @@
 title: How this guide ships
 summary: The checks every change passes and the order they run in, drawn from the
   workflow file itself.
+description: The checks every change passes and the order they run in, drawn from
+  the workflow file itself.
 diataxis: placeholder
 audience: new-user
 generated: true

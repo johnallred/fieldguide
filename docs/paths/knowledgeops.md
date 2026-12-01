@@ -1,6 +1,7 @@
 ---
 title: The knowledge engineer
 summary: Making a corpus answerable by machines, and knowing whether it worked.
+description: Making a corpus answerable by machines, and knowing whether it worked.
 diataxis: placeholder
 audience: new-user
 generated: true

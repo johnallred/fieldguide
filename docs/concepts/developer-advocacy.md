@@ -1,6 +1,7 @@
 ---
 title: Developer advocacy
 summary: "Making documentation part of the definition of done needs a gate at capability granularity, and three plausible gates at the wrong granularity all fail in ways that get them switched off."
+description: "Making documentation part of the definition of done needs a gate at capability granularity, and three plausible gates at the wrong granularity all fail in ways that get them switched off."
 diataxis: explanation
 audience: developer
 concept: developer-advocacy
@@ -8,6 +9,8 @@ tags: [edu, supporting]
 ---
 
 # Developer advocacy
+
+*Making documentation part of the definition of done needs a gate at capability granularity, and three plausible gates at the wrong granularity all fail in ways that get them switched off.*
 
 `supporting` · difficulty 2 · 3h
 

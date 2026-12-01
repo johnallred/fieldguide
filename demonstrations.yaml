@@ -228,9 +228,9 @@ demonstrates:
 
   - concept: findability
     project: fieldguide
-    artifact: hooks/summary.py
+    artifact: src/fieldguide/standfirst.py
     extent: full
-    note: "An audit of the search index found 72 of 73 page summaries absent from it; this hook gives the field three readers (page body, search index, meta description) and a CI step asserts the wiring, because the hook's unit tests pass either way."
+    note: "An audit of the search index found 72 of 73 page summaries absent from it. The summary now has three readers (page body, search index, meta description): first through a MkDocs hook, now written into each page by `fieldguide build` and held there by `build --check`, so it survives a generator that does not run hooks."
 
   - concept: knowledge-architecture
     project: fieldguide

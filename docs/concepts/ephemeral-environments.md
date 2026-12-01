@@ -1,6 +1,7 @@
 ---
 title: Ephemeral lab environments
 summary: Provisioning a real environment for each lab run, asserting on what happened, and proving the teardown left nothing behind.
+description: Provisioning a real environment for each lab run, asserting on what happened, and proving the teardown left nothing behind.
 diataxis: explanation
 audience: developer
 concept: ephemeral-environments
@@ -8,6 +9,8 @@ tags: [gp, supporting]
 ---
 
 # Ephemeral lab environments
+
+*Provisioning a real environment for each lab run, asserting on what happened, and proving the teardown left nothing behind.*
 
 `supporting` · difficulty 3 · 6h
 

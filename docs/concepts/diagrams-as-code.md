@@ -1,6 +1,7 @@
 ---
 title: Diagrams as code
 summary: Keeping diagrams in version control as text, checking them against the system they describe, and giving every one a text alternative.
+description: Keeping diagrams in version control as text, checking them against the system they describe, and giving every one a text alternative.
 diataxis: explanation
 audience: developer
 concept: diagrams-as-code
@@ -8,6 +9,8 @@ tags: [dac, supporting]
 ---
 
 # Diagrams as code
+
+*Keeping diagrams in version control as text, checking them against the system they describe, and giving every one a text alternative.*
 
 `supporting` · difficulty 2 · 3h
 

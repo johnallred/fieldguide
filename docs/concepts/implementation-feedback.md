@@ -1,6 +1,7 @@
 ---
 title: Giving architecture owners implementation feedback
 summary: Reporting what broke when you built someone else's design, in a form they can act on.
+description: Reporting what broke when you built someone else's design, in a form they can act on.
 diataxis: explanation
 audience: developer
 concept: implementation-feedback
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Giving architecture owners implementation feedback
+
+*Reporting what broke when you built someone else's design, in a form they can act on.*
 
 `core` · difficulty 2 · 3h
 

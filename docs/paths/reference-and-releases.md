@@ -2,6 +2,8 @@
 title: The API writer
 summary: Reference generated from the source, checked against it, and versioned with
   each release.
+description: Reference generated from the source, checked against it, and versioned
+  with each release.
 diataxis: placeholder
 audience: new-user
 generated: true

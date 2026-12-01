@@ -1,6 +1,7 @@
 ---
 title: Choosing a static site generator
 summary: The decision is about how much correctness the build checks, not about which syntax you prefer.
+description: The decision is about how much correctness the build checks, not about which syntax you prefer.
 diataxis: explanation
 audience: developer
 concept: static-site-generators
@@ -8,6 +9,8 @@ tags: [dac, core]
 ---
 
 # Choosing a static site generator
+
+*The decision is about how much correctness the build checks, not about which syntax you prefer.*
 
 `core` · difficulty 2 · 3h
 

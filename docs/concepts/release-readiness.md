@@ -1,6 +1,7 @@
 ---
 title: Release readiness for documentation
 summary: Making a documented path part of what shipping means, rather than something that follows it.
+description: Making a documented path part of what shipping means, rather than something that follows it.
 diataxis: explanation
 audience: operator
 concept: release-readiness
@@ -8,6 +9,8 @@ tags: [craft, core]
 ---
 
 # Release readiness for documentation
+
+*Making a documented path part of what shipping means, rather than something that follows it.*
 
 `core` · difficulty 2 · 4h
 

@@ -1,6 +1,7 @@
 ---
 title: Sample walkthroughs
 summary: "Explaining code that already exists, and transcluding it so the prose cannot quietly disagree with the file."
+description: "Explaining code that already exists, and transcluding it so the prose cannot quietly disagree with the file."
 diataxis: how-to
 audience: developer
 concept: sample-walkthroughs
@@ -8,6 +9,8 @@ tags: [gp, core]
 ---
 
 # Sample walkthroughs
+
+*Explaining code that already exists, and transcluding it so the prose cannot quietly disagree with the file.*
 
 `core` · difficulty 2 · 3h
 

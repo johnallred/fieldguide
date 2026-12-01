@@ -1,6 +1,7 @@
 ---
 title: Time to first success
 summary: "The best metric in this field, and worth exactly as much as the path you instrumented: a cold-start test passed in nine seconds while a real reader never succeeded at all."
+description: "The best metric in this field, and worth exactly as much as the path you instrumented: a cold-start test passed in nine seconds while a real reader never succeeded at all."
 diataxis: explanation
 audience: developer
 concept: time-to-first-success
@@ -8,6 +9,8 @@ tags: [meas, core]
 ---
 
 # Time to first success
+
+*The best metric in this field, and worth exactly as much as the path you instrumented: a cold-start test passed in nine seconds while a real reader never succeeded at all.*
 
 `core` · difficulty 2 · 3h
 
