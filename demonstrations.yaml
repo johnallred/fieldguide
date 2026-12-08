@@ -655,7 +655,7 @@ demonstrates:
     artifact: CHANGELOG.md
     extent: full
     note: "A real changelog for this guide in Keep a Changelog form, held in CI by tests/test_changelog.py: only the six standard headings, ISO dates, versions descending with the newest equal to the package version, and every concept added since 0.1.0 named under Added. The coverage rule checks concepts rather than commits, because the guide's commits are not Conventional Commits; drills/release_notes.py still runs the page's commit-based check on invented commits."
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: diagrams-as-code
     project: fieldguide
