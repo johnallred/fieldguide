@@ -20,8 +20,8 @@ tags: [dac, core]
 
 ## What it is
 
-Documentation kept in the same version control as the code, written in plain
-text, reviewed through pull requests, and built and published by [CI](documentation-ci.md). The
+Documentation kept in the same [version control](git-authoring.md) as the code, written in plain
+text, [reviewed through pull requests](docs-review.md), and built and published by [CI](documentation-ci.md). The
 opposite is documentation kept in a CMS, a wiki, or a shared drive, edited
 through a web form, and published by someone clicking a button.
 
@@ -62,7 +62,7 @@ you have a wiki with extra steps.
 **The real payoff is automation, not convenience.** Once a page is a file in a
 pipeline, any rule that a script can check becomes a gate: [link
 checking](link-checking.md), [prose linting](prose-linting.md), [code-sample
-validation](code-sample-validation.md), metadata schemas, freshness dates. None
+validation](code-sample-validation.md), [metadata schemas](content-model.md), [freshness dates](freshness-monitoring.md). None
 of that is possible when content lives behind a web form. This is why the
 approach is the foundation for most of the quality work in this guide rather
 than one technique among many.
@@ -96,8 +96,8 @@ possible once the content is in the pipeline.
 ## How this applies to your role
 
 Most of the daily work in this field assumes it, even where nobody uses the
-phrase: [Git authoring](git-authoring.md), CI/CD builds, linting, link validation, publishing, and
-standards encoded into validators. Those are all things you can only do to
+phrase: [Git authoring](git-authoring.md), [CI/CD builds](documentation-ci.md), [linting](prose-linting.md), [link validation](link-checking.md), [publishing](preview-deployments.md), and
+[standards encoded into validators](custom-linters.md). Those are all things you can only do to
 documentation that lives in a repository.
 
 The practical reason this matters on a Tuesday is **drift**. Documentation

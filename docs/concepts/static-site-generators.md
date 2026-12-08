@@ -23,7 +23,7 @@ tags: [dac, core]
 ## What it is
 
 The tool that turns a tree of source files into a website. It decides your
-[Markdown dialect](markdown.md), your navigation model, your theming, your
+[Markdown dialect](markdown.md), your [navigation model](information-architecture.md), your theming, your
 extension mechanism, and, least discussed and most important, **how much of
 your corpus's correctness the build is willing to check**.
 
@@ -53,7 +53,7 @@ features.
 **Every generator makes the same handful of decisions, and they matter more than
 its name.** It chooses a source format, which fixes your [Markdown
 dialect](markdown.md) or moves you to [reStructuredText](restructuredtext.md) or
-AsciiDoc. It chooses a navigation model: a config file, the directory tree, or a
+[AsciiDoc](antora.md). It chooses a navigation model: a config file, the directory tree, or a
 document tree. It chooses an extension mechanism, such as Python plugins, React
 components or Go templates. And it chooses how much it verifies, from nothing
 beyond "the files exist" up to typed references against a symbol table. That
@@ -66,7 +66,7 @@ against it, which suits API reference. [MkDocs](mkdocs.md), usually with the
 Material theme, renders a set of Markdown pages quickly and checks less.
 [Docusaurus](docusaurus.md), from Meta's open source team, builds a React
 single-page application and supports [MDX](mdx.md), [versioning](versioning.md)
-and translation out of the box, which suits product sites with interactive
+and [translation](localization.md) out of the box, which suits product sites with interactive
 examples. [Antora](antora.md) assembles one site from AsciiDoc in many Git
 repositories, which suits large organizations whose docs live next to many
 codebases. General-purpose generators such as Hugo, written in Go and built for
@@ -87,7 +87,7 @@ between generators means rewriting those constructs and remapping URLs, which is
 why the choice is close to permanent in practice. And no generator checks
 whether a page is correct, current or useful: it checks structure at best.
 Correctness still needs [code-sample validation](code-sample-validation.md),
-[link checking](link-checking.md) and review.
+[link checking](link-checking.md) and [review](docs-review.md).
 
 **For documentation work, the generator defines the edges of your quality
 system.** Whatever the build checks, you get for free on every pull request.

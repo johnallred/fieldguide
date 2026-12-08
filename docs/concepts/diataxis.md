@@ -77,8 +77,8 @@ writer can apply with no tooling at all, and that is both its appeal and its
 weakness.
 
 **Its limits are real and well known.** It has no slot for some content people
-need, such as [release notes](release-notes.md), troubleshooting indexed by
-symptom and landing pages. It multiplies pages and links, which costs more than
+need, such as [release notes](release-notes.md), [troubleshooting indexed by
+symptom](playbooks.md) and landing pages. It multiplies pages and links, which costs more than
 it returns on a small product. It is not validated in any formal sense, and
 critics such as Tom Johnson have asked what evidence sits behind the four types.
 Procida's answer is that the types describe an analysis of user needs, not rigid
@@ -97,7 +97,7 @@ reads.
 ## How this applies to your role
 
 Few teams say "Diátaxis", but nearly all of them describe the problem it
-solves. Developer-education work produces golden paths, [curriculum](learning-paths.md), tutorials,
+solves. Developer-education work produces [golden paths](golden-paths.md), [curriculum](learning-paths.md), [tutorials](tutorial-design.md),
 [sample walkthroughs](sample-walkthroughs.md) and reference documentation as *separate deliverables*,
 which is a Diátaxis decomposition written out without the name. KnowledgeOps
 work models content and structures it for machine retrieval, and the type of a

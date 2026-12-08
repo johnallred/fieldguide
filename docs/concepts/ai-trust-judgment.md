@@ -97,7 +97,7 @@ reading.
 ## How this applies to your role
 
 It shows up in two places. One is the practical skill of applying [LLMs](llm-content-lifecycle.md) to
-content workflows: prompting, retrieval and [grounding](grounding.md), output evaluation. The
+content workflows: [prompting](prompting.md), retrieval and [grounding](grounding.md), [output evaluation](output-evaluation.md). The
 other is the responsibility of automating the content lifecycle, from drafting
 and updating to auditing, with checks for [freshness](freshness-monitoring.md), code accuracy and
 [terminology drift](terminology-drift.md), **and human review where judgment matters**.

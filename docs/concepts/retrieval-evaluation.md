@@ -89,7 +89,7 @@ model](content-model.md) change made things better.
 ## How this applies to your role
 
 Evaluation sets for answer accuracy sit beside the other AI-ready outputs:
-chunk records, [llms.txt](llms-txt.md) and an [MCP](mcp.md) server. They are the rarest of these in
+[chunk records](chunking.md), [llms.txt](llms-txt.md) and an [MCP](mcp.md) server. They are the rarest of these in
 practice and the most diagnostic of whether a team is serious.
 
 Here is why it matters more than it sounds. Every other gate in this guide,

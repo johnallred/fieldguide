@@ -1,0 +1,305 @@
+# Terms that name concepts, and terms that do not.
+#
+# `aliases`: wording, other than a concept's name, that refers to that concept.
+# tests/test_list_links.py uses it to find an unlinked item in a list whose
+# other items are linked: if every item names something with a page, every
+# item gets a link, so a reader does not take the link as a ranking.
+#
+# `no_page`: list items that appeared next to linked concepts and have no page
+# of their own, with where they appeared and where they are covered. Kept so
+# that whether each deserves a page is a decision someone can make, rather
+# than an accident of which items happened to get a link. The test fails if a
+# term here is also a concept name or alias, so the list stays true when a
+# page is added.
+aliases:
+  accessibility:
+  - accessibility checks
+  agent-ready-content:
+  - agent-ready content
+  - AI-readiness patterns
+  agent-skills:
+  - agent skills
+  agentic-workflows:
+  - agentic workflows
+  ai-answer-quality:
+  - AI answer quality
+  - answer quality
+  ai-assistants:
+  - AI assistants
+  - AI assistant
+  antora:
+  - Antora
+  api-integration:
+  - API integration
+  api-reference-generation:
+  - generated API reference
+  - API reference
+  chunking:
+  - chunk records
+  - chunking
+  - chunks
+  code-sample-validation:
+  - code-sample validation
+  - sample validation
+  - sample execution
+  - code-sample
+  - samples run
+  coding-agents:
+  - coding agents
+  - coding agent
+  cognitive-load:
+  - cognitive load
+  coldstart-testing:
+  - cold-start testing
+  - cold-start test
+  - cold-start
+  content-lifecycle:
+  - content lifecycle
+  - lifecycle stage
+  content-model:
+  - content model
+  - content model validation
+  - content models
+  - front-matter schema
+  - metadata schemas
+  content-retirement:
+  - retirement
+  - mkdocs-redirects
+  crawlability:
+  - crawlable
+  - crawlability
+  custom-linters:
+  - custom linters
+  - validators
+  developer-advocacy:
+  - developer advocacy
+  - developer-relations
+  - developer relations
+  - documentation advocacy
+  developer-feedback-loops:
+  - developer feedback
+  - feedback loop
+  diataxis:
+  - Diátaxis
+  - Diataxis
+  doc-test-harness:
+  - doc test harness
+  - doc test harnesses
+  - test harness
+  - tests
+  docs-analytics:
+  - documentation analytics
+  docs-as-code:
+  - docs-as-code
+  docs-prioritization:
+  - prioritization
+  - build, fix or retire
+  docs-review:
+  - docs review
+  - review
+  - reviewing documentation
+  doctests:
+  - doctests
+  - doctest
+  - --doctest-modules
+  documentation-ci:
+  - CI/CD builds
+  - documentation CI
+  docusaurus:
+  - Docusaurus
+  embeddings:
+  - embeddings
+  findability:
+  - findability
+  - findable
+  - search integration
+  - site search
+  - the search index
+  freshness-monitoring:
+  - freshness
+  - freshness dates
+  geo:
+  - GEO
+  - generative engine optimization
+  git-authoring:
+  - Git authoring
+  github-actions:
+  - GitHub Actions
+  - GitHub-hosted
+  - gates.yml
+  golden-paths:
+  - golden path
+  - golden paths
+  guided-workflows:
+  - guided workflows
+  - guided workflow
+  implementation-feedback:
+  - implementation feedback
+  information-architecture:
+  - information architecture
+  - information-architecture
+  instructional-design:
+  - instructional design
+  knowledge-architecture:
+  - knowledge architecture
+  - topological sort
+  learner-task-analysis:
+  - task analysis
+  learning-paths:
+  - learning paths
+  - learning path
+  - curriculum
+  learning-science:
+  - learning science
+  - deliberate-practice
+  - cognitive load theory
+  link-checking:
+  - dead link
+  - link check
+  - link checker
+  - link checking
+  - link validation
+  - link-checked
+  llm-content-lifecycle:
+  - automating the content lifecycle
+  llms-txt:
+  - llms.txt
+  lms-administration:
+  - learning management system
+  localization:
+  - internationalization
+  - translation
+  markdown:
+  - Markdown
+  mcp:
+  - MCP
+  mdx:
+  - MDX
+  mkdocs:
+  - MkDocs
+  openapi:
+  - OpenAPI
+  output-evaluation:
+  - output evaluation
+  partner-documentation:
+  - Partner Programs
+  - partner programs
+  - partners
+  preview-deployments:
+  - preview deployments
+  - preview deployment
+  prompting:
+  - prompting
+  prose-linting:
+  - prose linting
+  quickstarts:
+  - quickstarts
+  rag:
+  - RAG
+  - RAG pipelines
+  - retrieval-augmented
+  reading-code-to-verify:
+  - code accuracy
+  realtime-systems:
+  - real-time systems
+  release-notes:
+  - release notes
+  release-readiness:
+  - release readiness
+  repeat-questions:
+  - repeat question
+  - repeat questions
+  - repeat support questions
+  reproducible-environments:
+  - reproducible environments
+  restructuredtext:
+  - reStructuredText
+  retrieval-evaluation:
+  - retrieval evaluation
+  sample-walkthroughs:
+  - sample walkthroughs
+  - sample walkthrough
+  screencasts:
+  - screencasts
+  search-log-analysis:
+  - search logs
+  - query logs
+  seo-for-docs:
+  - SEO
+  single-sourcing:
+  - single-sourcing
+  - single-source
+  - single source
+  sme-interviews:
+  - tribal knowledge
+  sphinx:
+  - Sphinx
+  static-site-generators:
+  - static site generators
+  - static site generator
+  style-guide:
+  - style guide
+  support-deflection:
+  - deflection
+  - support deflection
+  - support tickets
+  taxonomy:
+  - closed vocabulary
+  - closed vocabularies
+  technical-writing:
+  - technical writing
+  - technical-writing
+  templates-scaffolding:
+  - scaffolding
+  - templates
+  - templates and scaffolding
+  terminology-drift:
+  - terminology drift
+  - terminology inventory
+  time-to-first-success:
+  - time to first success
+  - time-to-first-success
+  tutorial-design:
+  - tutorials
+  usd-omniverse:
+  - OpenUSD
+  vector-stores:
+  - vector stores
+  - vector store
+  - hybrid search
+  - vector index
+  versioning:
+  - versioned docs
+  working-with-engineers:
+  - working with engineers
+no_page:
+  CommonMark: markdown. Covered by markdown.
+  Engineering: working-with-engineers. A partner function, not a concept.
+  Product: working-with-engineers. A partner function, not a concept.
+  Read the Docs: versioning. A hosting platform. Candidate only as part of a 'docs hosting' page.
+  answer sheet: field-enablement. Part of enablement material; covered there.
+  blog: docusaurus. A product feature, not a documentation concept.
+  bulk edits: python-for-content. A task; covered there.
+  chat search: sme-interviews. A feedback source; covered by repeat-questions.
+  completion: cognitive-load, learning-science, tutorial-design. A metric; covered by docs-analytics and
+    time-to-first-success.
+  contributor onboarding: guided-workflows. No page on CONTRIBUTING guides and onboarding contributors
+    to a docs repo. Candidate.
+  defaults: systems-mindset. Secure and sensible defaults are covered on security-documentation and templates-scaffolding.
+    Candidate only if 'designing defaults' grows into its own practice.
+  drop-off: cognitive-load. A metric; covered by docs-analytics.
+  extension mechanism: static-site-generators. A generator facet; covered there.
+  how-to guides: openapi ('guides'). Diataxis has pages for tutorials (tutorial-design) but not for how-to
+    guides or explanation. Candidate.
+  issue trackers: docs-analytics. A feedback source; covered by developer-feedback-loops.
+  landing pages: 'diataxis. No page on writing section or product landing pages. Candidate: it sits between
+    information-architecture and findability.'
+  pre-commit hooks: systems-mindset. Covered by documentation-ci and git-authoring.
+  reference documentation: diataxis. Hand-written reference has no page of its own (api-reference-generation
+    and openapi cover generated reference). Candidate, alongside how-to guides.
+  retention data: time-to-first-success. A metric; covered by assessment.
+  sidebar model: docusaurus. Covered by information-architecture.
+  simulators: gpu-computing. Covered by robotics-sim.
+  sitemap: crawlability. Covered by crawlability and seo-for-docs; too small for its own page.
+  theming: static-site-generators. A generator facet; covered there.
+  ticket tags: sme-interviews. A feedback source; covered by repeat-questions.

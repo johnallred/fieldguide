@@ -62,7 +62,7 @@ answer instead of an ugly page.
 structure: front matter into fields, headings into a tree, code fences into
 typed blocks. The [CommonMark](markdown.md) specification pins down exactly
 these details for Markdown, so two parsers agree. A set of transforms reshapes
-that structure for a consumer: splitting into chunks, attaching a heading trail,
+that structure for a consumer: [splitting into chunks](chunking.md), attaching a heading trail,
 dropping navigation text, resolving [single-sourced](single-sourcing.md)
 snippets. A serializer writes the result in a format the consumer reads. Most
 defects live in the middle, and the [content model](content-model.md) decides

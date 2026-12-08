@@ -94,7 +94,7 @@ for structure the team always meant to add.
 ## How this applies to your role
 
 The clearest statement of this work is a list of outputs: structure and package
-content for RAG, [internal assistants](ai-assistants.md) and [agentic workflows](agentic-workflows.md), including
+content for [RAG](rag.md), [internal assistants](ai-assistants.md) and [agentic workflows](agentic-workflows.md), including
 `llms.txt`, MCP-accessible sources, agent skills and context kits, and
 evaluation sets for answer accuracy.
 

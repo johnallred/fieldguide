@@ -89,7 +89,7 @@ prioritization](docs-prioritization.md) on the other.
 ## How this applies to your role
 
 Applying LLMs to content work has three parts: [prompting](prompting.md), retrieval and
-grounding, output evaluation. The ordering is the pipeline, and
+grounding, [output evaluation](output-evaluation.md). The ordering is the pipeline, and
 grounding is the stage that makes the other two auditable.
 
 What makes it `core` rather than a nicety is the asymmetry described in

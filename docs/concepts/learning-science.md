@@ -393,7 +393,7 @@ new context, not a repeated page.
 
 **Evidence: how do you know a redesign improved learning?** Compare behavior
 before and after on the same task: completion, [time to first
-success](time-to-first-success.md) and repeat support questions. Treat page
+success](time-to-first-success.md) and [repeat support questions](repeat-questions.md). Treat page
 ratings as a measure of reaction only. Where the content is a course, run a
 short delayed check, because immediate tests favor the same rereading the
 research warns about.

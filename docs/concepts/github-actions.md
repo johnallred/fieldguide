@@ -48,9 +48,9 @@ such as a push, a pull request, a schedule or a manual trigger, starts it.
 told to wait for another. *Actions* are reusable packaged steps, such as
 checking out the code or deploying to GitHub Pages. *Runners* are the machines,
 either hosted by GitHub or your own. A typical docs repository has one workflow
-with a fast quality job on every pull request, a slower sample or
+with a fast quality job on every pull request, a slower [sample](code-sample-validation.md) or
 [cold-start](coldstart-testing.md) job, a publish job on merge, and a scheduled
-external link check.
+[external link check](link-checking.md).
 
 **Its advantage is proximity, not capability.** Other CI systems, such as GitLab
 CI, CircleCI, Jenkins or a docs host's own build, run the same commands just as

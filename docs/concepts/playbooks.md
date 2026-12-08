@@ -65,7 +65,7 @@ golden path, can be rendered as a page and checked for dangling targets, dead
 ends, unreachable nodes, orphaned outcomes and cycles.
 
 **Data also makes the playbook usable by software.** The Reference table lists
-the payoffs: generated pages, an interactive widget and an [agent
+the payoffs: [generated pages](single-sourcing.md), an [interactive widget](guided-workflows.md) and an [agent
 skill](agent-skills.md). An assistant given a well-formed decision graph can ask
 the same discriminating questions a human expert would. Without one, it tends to
 guess a diagnosis from a symptom, which is the step it is least reliable at.

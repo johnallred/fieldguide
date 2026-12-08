@@ -24,7 +24,7 @@ tags: [craft, core]
 Telling the person who designed a standard what happened when you applied it at
 scale, specifically enough that they can change the design. Not escalating a
 complaint, and not quietly working around it.
-The standards it concerns are things like content models, [taxonomies](taxonomy.md) and AI-readiness patterns.
+The standards it concerns are things like [content models](content-model.md), [taxonomies](taxonomy.md) and [AI-readiness patterns](agent-ready-content.md).
 
 The useful unit is an instance with a count: this rule, this many pages, this
 failure, this proposal.
@@ -97,7 +97,7 @@ mindset](systems-mindset.md).
 This is the most distinctive part of KnowledgeOps work and the easiest to
 overlook. You collaborate with documentation leads on [knowledge architecture](knowledge-architecture.md),
 and you share implementation feedback (what works, breaks and scales) to refine
-[content models](content-model.md), [information architecture](information-architecture.md) and AI-readiness patterns. You turn
+[content models](content-model.md), [information architecture](information-architecture.md) and [AI-readiness patterns](agent-ready-content.md). You turn
 design intent into working systems and give leads clear, constructive feedback
 grounded in implementation.
 

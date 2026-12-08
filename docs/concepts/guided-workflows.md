@@ -80,8 +80,8 @@ reliably read text the team will write.
 checklist is cheap to change and honest about nothing. A playbook routes a
 person through decisions that depend on judgment, which a linear workflow cannot
 do. The workflow wins where the steps are mechanical and checkable, such as
-[release readiness](release-readiness.md), contributor onboarding and content
-audits. It loses where the next step depends on interpreting what was observed,
+[release readiness](release-readiness.md), contributor onboarding and [content
+audits](content-lifecycle.md). It loses where the next step depends on interpreting what was observed,
 as in much of incident response.
 
 **The limits are cost and coverage.** Every checklist line becomes a function

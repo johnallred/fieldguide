@@ -88,7 +88,7 @@ contributors are engineers and the content is mostly prose, code blocks and
 links, which describes most developer documentation.
 
 **For documentation work, Markdown is also a data format now.** The same files
-feed the site, the search index, AI retrieval pipelines and
+feed the site, the [search index](findability.md), [AI retrieval pipelines](rag.md) and
 [llms.txt](llms-txt.md) exports. Plain, standard constructs survive all of those
 consumers. Tool-specific extensions and raw HTML often survive only the one
 renderer they were written for. Choosing a small, deliberate extension set is

@@ -342,7 +342,7 @@ randomize the order of anything it compares, and recheck agreement whenever you
 change either model; see [output evaluation](output-evaluation.md).
 
 **Change: when do you rerun the evaluation?** On every change to the corpus, the
-chunking, the retriever, the prompt or the model, in [documentation
+[chunking](chunking.md), the [retriever](vector-stores.md), the [prompt](prompting.md) or the model, in [documentation
 CI](documentation-ci.md). The deterministic retrieval metrics are cheap enough
 to run on every pull request. Run the model-graded layer nightly or on release,
 and run it on a schedule even with no changes, because hosted models change

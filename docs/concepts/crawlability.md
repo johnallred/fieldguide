@@ -24,7 +24,7 @@ tags: [ai, supporting]
 Making sure a machine can fetch your pages, follow your links, and find the
 content in the response. The dull precondition underneath
 [SEO](seo-for-docs.md), [GEO](geo.md), [llms.txt](llms-txt.md) and every
-retrieval system: **none of them work on a page nobody can fetch.**
+[retrieval system](rag.md): **none of them work on a page nobody can fetch.**
 Once a page can be fetched, its [metadata](metadata.md) is what tells the machine what kind of page it is.
 
 The phrase "front door" is the useful part. It means there is an entry
@@ -72,7 +72,7 @@ advertises the path.
 
 **The alternative to being crawled is to push.** Instead of waiting for machines
 to find pages, you can hand them content directly: a submitted sitemap, an
-[llms.txt](llms-txt.md) and `llms-full.txt`, Markdown served beside the HTML, or
+[llms.txt](llms-txt.md) and [`llms-full.txt`](llms-txt.md), Markdown served beside the HTML, or
 an [MCP](mcp.md) server over the corpus. These are good additions and poor
 replacements. You control the consumers you push to; you do not control the
 search engines, assistants and agents that arrive on their own, and they all
@@ -107,7 +107,7 @@ following your redirects, and already signed in.
 On a Tuesday it is a discovery that invalidates a quarter. Somebody asks why
 the [assistant](ai-assistants.md) never cites the [API reference](api-reference-generation.md). The reference is
 client-rendered, so a fetch returns an empty `<div id="root">`. Every [chunk](chunking.md), every
-[embedding](embeddings.md) and every llms.txt entry for those pages has been built from nothing.
+[embedding](embeddings.md) and every [llms.txt](llms-txt.md) entry for those pages has been built from nothing.
 **No error was raised anywhere** because an empty page is a valid page.
 
 ## The golden path

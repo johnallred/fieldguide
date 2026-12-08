@@ -91,8 +91,8 @@ and the real fix is a conversation with engineering through [implementation
 feedback](implementation-feedback.md).
 
 **For documentation work, it is what turns the role from producing pages into
-building mechanisms.** Pages are one mechanism among several, alongside tests,
-templates, validators, defaults and [guided workflows](guided-workflows.md). The
+building mechanisms.** Pages are one mechanism among several, alongside [tests](doc-test-harness.md),
+[templates](templates-scaffolding.md), [validators](custom-linters.md), defaults and [guided workflows](guided-workflows.md). The
 same habit applies to social problems: a page an engineer keeps getting wrong
 has a class, and the fix is usually a template or a [review](docs-review.md)
 checklist rather than another conversation.
@@ -102,7 +102,7 @@ checklist rather than another conversation.
 The short version is: you fix the class of problem, not just the instance. The
 goals around it explain why: build systems where the right way is easier than
 the wrong way, and turn documentation, standards and [tribal knowledge](sme-interviews.md) into
-tooling, templates and self-service paths, so fewer people have to ask "how do
+tooling, [templates](templates-scaffolding.md) and [self-service paths](guided-workflows.md), so fewer people have to ask "how do
 I".
 
 Read those together and the work becomes clear. This is not a documentation job

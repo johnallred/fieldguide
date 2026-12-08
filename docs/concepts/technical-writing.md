@@ -42,7 +42,7 @@ routinely produce paragraphs that are true and unusable: they open with history,
 use several names for one thing, bury the command in the middle of a sentence,
 and never say what happens when it goes wrong. Nothing in that text is wrong
 enough for a review to reject. The cost shows up later, as [repeat
-questions](repeat-questions.md), support tickets and readers who give up.
+questions](repeat-questions.md), [support tickets](support-deflection.md) and readers who give up.
 
 **The field has two main lines of descent.** One is the plain-language movement
 in government, which treats clarity as an obligation to the reader; in the

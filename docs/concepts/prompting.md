@@ -95,7 +95,7 @@ trusted](ai-trust-judgment.md) answers.
 ## How this applies to your role
 
 It is the first of three parts of applying LLMs to content work: prompting,
-retrieval and [grounding](grounding.md), output evaluation. The ordering is the pipeline, and prompting is
+retrieval and [grounding](grounding.md), [output evaluation](output-evaluation.md). The ordering is the pipeline, and prompting is
 the part people think is the whole thing.
 
 What makes it `core` in a documentation role rather than a general skill is the

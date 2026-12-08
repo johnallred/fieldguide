@@ -49,7 +49,7 @@ current.** The first is training data, which is months or years behind and mixes
 every version the model ever saw. The second is what the agent fetches while
 working: your pages, a Markdown copy of them, or an [llms.txt](llms-txt.md)
 index that points to those copies. The third is a tool that injects
-documentation on request, through [MCP](mcp.md) or a skill; services such as
+documentation on request, through [MCP](mcp.md) or a [skill](agent-skills.md); services such as
 Context7 exist because the first source keeps producing APIs that do not exist.
 Your documentation only influences the second and third, so it has to be
 reachable as clean text and has to win against the model's memory.

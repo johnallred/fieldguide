@@ -20,7 +20,7 @@ tags: [edu, supporting]
 
 Putting your team's documentation tooling, samples and writing where a
 stranger can run it: open-source contributions, public repositories, published
-write-ups on [docs-as-code](docs-as-code.md), AI-assisted documentation or knowledge engineering.
+write-ups on [docs-as-code](docs-as-code.md), [AI-assisted documentation](llm-content-lifecycle.md) or [knowledge engineering](knowledge-architecture.md).
 Its defining property is that it is verifiable: a reader can clone the thing
 and find out.
 

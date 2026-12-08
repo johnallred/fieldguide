@@ -356,7 +356,7 @@ inherits from production, as the golden path does, so the differences are listed
 in one place and reviewed.
 
 **Machine consumers: should previews feed search and AI indexes?** No. Point
-site search, [RAG](rag.md) ingestion and [llms.txt](llms-txt.md) generation at
+[site search](findability.md), [RAG](rag.md) ingestion and [llms.txt](llms-txt.md) generation at
 production only, and exclude preview hosts explicitly. An index that ingests
 drafts will answer from text nobody approved.
 

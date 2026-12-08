@@ -109,8 +109,8 @@ minutes. Time to first success is the metric that refuses to be fooled by that,
 which is precisely why it is uncomfortable to adopt: it is the one number that
 can make a quarter of good work look insufficient.
 
-It belongs first of the four outcome measures, ahead of deflection, repeat
-questions and [answer quality](ai-answer-quality.md), and that ordering is defensible. Deflection measures the load you removed from someone
+It belongs first of the four outcome measures, ahead of [deflection](support-deflection.md), [repeat
+questions](repeat-questions.md) and [answer quality](ai-answer-quality.md), and that ordering is defensible. Deflection measures the load you removed from someone
 else. First success measures whether the thing works for the person in front of
 you.
 

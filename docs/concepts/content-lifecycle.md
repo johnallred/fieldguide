@@ -325,7 +325,7 @@ checks existed, `complete` was an opinion."
 
 **The follow-up is usually where the human review goes**, and the division to
 offer is that measurement automates and judgment does not.
-Freshness, [terminology drift](terminology-drift.md) and code accuracy are all measurable; whether a
+[Freshness](freshness-monitoring.md), [terminology drift](terminology-drift.md) and [code accuracy](reading-code-to-verify.md) are all measurable; whether a
 page should exist, and whether a proposed correction is right, are not.
 
 **The tradeoff to name.** Every state is overhead, and a lifecycle with

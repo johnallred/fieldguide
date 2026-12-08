@@ -354,7 +354,7 @@ Never put user identifiers into search logs; strip them at collection.
 **Blind spots: how do you cover the surfaces with no analytics?** Do not try to
 track terminals or IDEs. Count what the platforms already expose, such as
 repository traffic and package downloads, and treat those as coarse trend lines.
-For the rest, rely on human channels: support tickets, issue trackers and
+For the rest, rely on human channels: [support tickets](support-deflection.md), issue trackers and
 [developer feedback](developer-feedback-loops.md). State in every report which
 surfaces it does not see.
 

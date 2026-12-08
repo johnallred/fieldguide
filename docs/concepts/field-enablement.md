@@ -58,7 +58,7 @@ systematic review in nursing found the approach promising but the comparative
 evidence still thin. That is a fair summary of enablement generally.
 
 **A program has three moving parts.** *Material* is what the field uses: the
-[demo](demo-design.md), the lab, the answer sheet. *Practice* turns material
+[demo](demo-design.md), the [lab](workshops.md), the answer sheet. *Practice* turns material
 into delivery: rehearsal with a reviewer, then a teach-back where the person
 delivers alone to someone who checks it, as the [assessment](assessment.md) page
 describes. *Signal* runs the other way: the questions the field brings back,

@@ -99,7 +99,7 @@ CI](documentation-ci.md) can enforce it on every change.
 ## How this applies to your role
 
 You will maintain reference documentation that assumes no prior context,
-alongside tutorials and [sample walkthroughs](sample-walkthroughs.md). Reference is the layer where hand-authoring
+alongside [tutorials](tutorial-design.md) and [sample walkthroughs](sample-walkthroughs.md). Reference is the layer where hand-authoring
 fails first and worst: a corpus with two hundred functions cannot be
 hand-maintained through a refactor, and the failure is silent.
 

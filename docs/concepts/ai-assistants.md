@@ -98,7 +98,7 @@ documentation teams never had.
 ## How this applies to your role
 
 You meet assistants from two sides. Sometimes you build or feed one, usually
-alongside RAG pipelines and [MCP](mcp.md) servers. More often your documentation is the
+alongside [RAG pipelines](rag.md) and [MCP](mcp.md) servers. More often your documentation is the
 corpus someone else's assistant reads, and it has to be discoverable and usable
 by that assistant as well as by developers.
 
