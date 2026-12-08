@@ -310,8 +310,9 @@ decision.
 Because a published version must already have passed with its content, a
 published version that later fails points at the environment, and the tool's
 status says to fix forward; a rollback command points learners back at the
-previous copy for the rarer case. The first promotion waits for three nightly
-runs, because runs recorded before versioning carry no version.
+previous copy for the rarer case. The first promotion came on 27 November
+2026, after three nightly passes on one version; it could not come sooner,
+because runs recorded before versioning carry no version.
 
 ### Roll back or fix forward
 
@@ -428,9 +429,10 @@ written rule for pull, roll back and fix forward.
    instructors when a lab is pulled.
 
 **How to tell it is working.** The drill above runs in this guide's test suite
-and its output is the output quoted here. The labs and runs are invented, and
-no lab catalog is published through such a pipeline here, so the
-[demonstrated](../demonstrated.md) page records the concept as partial. In
+and its output is the output quoted here. The drill's labs and runs are
+invented. The real pipeline is in coldlab, which promoted its one lab to
+learners on evidence, so the [demonstrated](../demonstrated.md) page records it
+as full for that lab; there is still no catalog of many labs. In
 your own work, the sign is that an instructor's report of a broken lab can be
 answered with a version number and a decision, the same day.
 

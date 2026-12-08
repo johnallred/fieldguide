@@ -52,6 +52,14 @@ an `Added` heading.
 
 ### Changed
 
+- Lab publishing is recorded as fully demonstrated: coldlab's nightly promoted
+  its lab to learners on 27 November 2026 after three passing runs on one
+  version.
+- Demonstration notes reviewed against their evidence after the freshness
+  issue listed 24: the docpack retrieval, CI, llms.txt and test-count notes
+  were rewritten to match the code, and CI now scaffolds every concept rather
+  than the first, which the scaffold note already claimed.
+
 - Freshness monitoring, API integration, accessibility, diagrams as code, the
   style guide and single-sourcing are recorded as fully demonstrated, the last
   two by `docpack`.

@@ -63,7 +63,7 @@ fieldguide llms site               # write llms.txt into the built site
 fieldguide render site             # every fenced sample reaches the built HTML as code
 fieldguide audit                   # every figure the pages quote about the corpus
 fieldguide release-check           # the release workflow, one named step at a time
-python3 -m pytest -q                # 301 tests
+python3 -m pytest -q                # 302 tests
 mkdocs serve                       # read it; not run by the cold start, it never exits
 
 python3 scripts/prepublication.py .   # before publishing, not in CI; see below
@@ -136,8 +136,8 @@ docs/
   concepts/                125 pages, all written
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
-tests/                   293 tests, including tests against the real registry
-                         (301 with the src/ doctests pytest also collects)
+tests/                   294 tests, including tests against the real registry
+                         (302 with the src/ doctests pytest also collects)
 .github/workflows/       eleven gates on every pull request, plus the deploy
                          and a non-blocking Zensical preview build
 CHANGELOG.md             what changed in each version, held to its rules by a test

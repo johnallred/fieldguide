@@ -110,7 +110,7 @@ demonstrates:
     artifact: src/docpack/pack.py
     extent: full
     note: Every chunk record carries the page's type, audience, summary, tags and review date, so a retriever can filter before ranking.
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: diataxis
     project: docpack
@@ -166,14 +166,14 @@ demonstrates:
     artifact: .github/workflows/docs.yml
     extent: full
     note: "The whole repository is the demonstration: page source, style rules, content model and pipeline all under review."
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: git-authoring
     project: docpack
     artifact: .github/workflows/docs.yml
     extent: full
     note: "Ten gates on every pull request, nine checks plus the cold start, each failing independently so one problem does not mask another."
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: markdown
     project: docpack
@@ -187,7 +187,7 @@ demonstrates:
     artifact: README.md
     extent: partial
     note: Makes and backs the argument that the generator is the most replaceable part; the docs build unchanged against the stock theme.
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: mkdocs
     project: docpack
@@ -207,15 +207,15 @@ demonstrates:
     project: docpack
     artifact: .github/workflows/docs.yml
     extent: full
-    note: Content model, links, tests, doc samples, retrieval quality, prose, strict build, and a generated-page wiring check.
-    reviewed: 2026-11-24
+    note: "Nine checks on every pull request: content model, links, unit tests and doctests, code samples in the docs, retrieval quality, scaffolded pages validated, prose, a strict build, and a check that per-page SEO tags are actually rendered."
+    reviewed: 2026-12-08
 
   - concept: github-actions
     project: docpack
     artifact: .github/workflows/docs.yml
     extent: full
     note: "Four jobs: the checks, a separate cold start so the slow check does not hold up fast feedback, then a build job and a deploy job, split so the deploy does not race its own upload."
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: prose-linting
     project: docpack
@@ -265,6 +265,7 @@ demonstrates:
     artifact: concepts.yaml
     extent: full
     note: "120 concepts and 138 prerequisite edges as of version 0.2.0, acyclic and enforced, with a topological order driving the writing sequence. The audit found four supporting concepts carrying more of the graph than the average core concept, and three core concepts correctly isolated because craft skills are not prerequisites."
+    reviewed: 2026-12-08
 
   - concept: metadata
     project: fieldguide
@@ -276,7 +277,8 @@ demonstrates:
     project: fieldguide
     artifact: src/fieldguide/scaffold.py
     extent: full
-    note: "`fieldguide new` computes tags, the work line and both sets of graph links, and names a failure mode in every section prompt. CI asserts its output satisfies the validator for all planned concepts; a measurement showed the prompt comments were supplying 84 percent of the 450-word gate, so word counts now exclude them."
+    note: "`fieldguide new` computes tags, the work line and both sets of graph links, and names a failure mode in every section prompt. CI scaffolds every concept in the registry and asserts each page has the required sections in order; a measurement showed the prompt comments were supplying 84 percent of the 450-word gate, so word counts now exclude them."
+    reviewed: 2026-12-08
 
   - concept: style-guide
     project: docpack
@@ -320,7 +322,7 @@ demonstrates:
     artifact: .github/workflows/docs.yml
     extent: partial
     note: Publishes to GitHub Pages on main, and regenerates the retrieval artifacts alongside the site. No per-pull-request preview.
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: freshness-monitoring
     project: docpack
@@ -361,14 +363,14 @@ demonstrates:
     artifact: src/docpack/pack.py
     extent: full
     note: Three outputs for three consumers, with the argument for why one file serves none of them.
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: llms-txt
     project: docpack
     artifact: src/docpack/pack.py
     extent: full
-    note: "`to_llms_txt` and `to_llms_full_txt`, generated from front matter and grouped by Diátaxis type, so the index cannot go stale."
-    reviewed: 2026-11-24
+    note: "`to_llms_txt` and `to_llms_full_txt`, generated from front matter and grouped by Diátaxis type, so the index cannot go stale; pages not reviewed in a year are listed under a heading that says so, rather than under the retired `## Optional`."
+    reviewed: 2026-12-08
 
   - concept: chunking
     project: docpack
@@ -380,8 +382,8 @@ demonstrates:
     project: docpack
     artifact: src/docpack/pack.py
     extent: partial
-    note: Emits chunks with stable ids and filterable metadata. No embedding, no vector store, no retrieval loop; the README argues that is the replaceable part.
-    reviewed: 2026-11-24
+    note: "Emits chunks with stable ids and filterable metadata, and retrieves over them: a dependency-free BM25 retriever (`retrieve.py`) shared by `docpack search` and `docpack eval`, scored on a 20-case golden set with a floor enforced in CI. No embeddings, no vector store and no generation step; the retriever's docstring argues a lexical baseline is the number to beat before adding them."
+    reviewed: 2026-12-08
 
   - concept: retrieval-evaluation
     project: docpack
@@ -425,27 +427,29 @@ demonstrates:
     project: docpack
     artifact: src/docpack/
     extent: full
-    note: Seven modules and 153 tests at the time of writing, operating on a documentation tree as data.
+    note: "Seven modules operating on a documentation tree as data, with 155 tests as of December 2026 (153 when this was first recorded)."
+    reviewed: 2026-12-08
 
   - concept: content-data-transformation
     project: docpack
     artifact: src/docpack/pack.py
     extent: full
     note: "A Markdown tree to JSONL, llms.txt and llms-full.txt, deterministically, so diffs stay small, with included snippets expanded so no artifact carries an include line. When measured on the twelve-page corpus, it kept 89, 5 and 99 percent of source; the seven percent round-trip gap resolved into relocated headings and blank lines."
+    reviewed: 2026-12-08
 
   - concept: learning-paths
     project: fieldguide
     artifact: src/fieldguide/generate.py
     extent: partial
     note: "Twelve paths generated from the registry in four groups, ordering and grouping enforced in CI, the site menu tested against them, entry state computed; no reader has walked one."
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: developer-advocacy
     project: fieldguide
     artifact: tests/test_registry.py
     extent: partial
     note: A docs gate at capability granularity, enumerating subcommands from the parser; the partnership half is undemonstrable in a one-person repository.
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: publishing-in-public
     project: fieldguide
@@ -538,12 +542,14 @@ demonstrates:
     artifact: src/fieldguide/release.py
     extent: full
     note: "`fieldguide release-check`: seven named steps over this corpus, each returning a detail on success and a specific remedy on failure, with an explicit GATES set of exactly one, the registry parse every other step depends on. `drills/release_rounds.py` reproduces the round-trip measurement against the real command: four runs against two for the same three independent defects."
+    reviewed: 2026-12-08
 
   - concept: release-readiness
     project: fieldguide
     artifact: src/fieldguide/release.py
     extent: partial
     note: "The gate exists, blocks, runs in CI and carries --report-only for the run-it-before-you-enforce-it advice. What it cannot demonstrate is the political half: the only author here is also the only reviewer, so no one else ever accepted the constraint, and the page says so rather than implying otherwise."
+    reviewed: 2026-12-08
 
   - concept: sample-walkthroughs
     project: fieldguide
@@ -592,19 +598,21 @@ demonstrates:
     artifact: harness/run.py
     extent: partial
     note: "The whole lifecycle against a real AWS account: deploy, run the lab document's own steps, assert, tear down in a finally block, verify the teardown three ways with every tagged ARN resolved against its service, and append the run to health/health.jsonl, with the summary in health/HEALTH.md generated from it. Partial because it is one lab in one personal account and region, with no account vending."
-    reviewed: 2026-11-24
+    reviewed: 2026-12-08
 
   - concept: lab-publishing
     project: coldlab
     artifact: harness/publish.py
-    extent: partial
-    note: "The whole pipeline for one lab: extract.py gates the lab document, every run records the content version it tested, and publish.py promotes a version into published/ for learners after three consecutive passing runs on that exact content, run by the nightly workflow itself, with rollback and a status that tells an environment failure from a broken promotion. Partial until the first promotion is on record: runs before versioning carry no version, so it waits for three nightly runs."
+    extent: full
+    note: "The whole pipeline for one lab: extract.py gates the lab document, every run records the content version it tested, and publish.py promotes a version into published/ for learners after three consecutive passing runs on that exact content, run by the nightly workflow itself, with rollback and a status that tells an environment failure from a broken promotion. The first promotion is on record: version e8f67309ee66, promoted on 2026-11-27 by the nightly after passing runs on 25, 26 and 27 November (published/sqs-retry/channels.json). One lab, so no catalog; rollback has not yet been needed."
+    reviewed: 2026-12-08
 
   - concept: learner-sandbox-guardrails
     project: coldlab
     artifact: harness/sandbox.py
     extent: partial
     note: "A learner role with an attached permissions boundary (bootstrap/learner-role.yaml), a requirement list of eight things a learner must do and ten they must never do, and a check that asks AWS's policy simulator about each line for the deployed role, plus the finding the simulator cannot see: learners run cdk deploy, which deploys through the CDK's default administrator execution role. The template is checked against the list offline; partial until the check has run against the deployed role, and there are still no real learners."
+    reviewed: 2026-12-08
 
   - concept: lab-publishing
     project: fieldguide
@@ -654,6 +662,7 @@ demonstrates:
     artifact: docs/explanation/pipeline.md
     extent: full
     note: "This guide's own pipeline as a Mermaid flowchart generated by fieldguide build from .github/workflows/gates.yml, rendered on the published site, with an accessible title and description and a table as a text alternative. build --check fails CI when the workflow changes without it, so it cannot drift. drills/diagram_drift.py still runs the page's golden path, checking a hand-drawn diagram against an invented workflow."
+    reviewed: 2026-12-08
 
   - concept: lms-administration
     project: fieldguide
@@ -696,6 +705,7 @@ demonstrates:
     artifact: drills/security_lint.py
     extent: partial
     note: "A five-rule linter over a quickstart with six planted problems, which finds five. The miss is the demonstration: the credential rule was case-sensitive and environment variables are uppercase, so it missed the commonest shape a secret takes in a shell sample. Tests pin both the findings and the samples to the page. No threat model, no review process, no real product."
+    reviewed: 2026-12-08
 
   - concept: usd-omniverse
     project: fieldguide
@@ -742,6 +752,7 @@ demonstrates:
     artifact: concepts.yaml
     extent: full
     note: "All three decisions made and enforced: units with a closed vocabulary for category, tier and Diataxis type (120 concepts at version 0.2.0), a prerequisite DAG with a cycle check, and generated routes (twelve paths in four groups, coverage, a topological study plan). No audience, so findability itself is unevidenced."
+    reviewed: 2026-12-08
 
   - concept: instructional-design
     project: fieldguide

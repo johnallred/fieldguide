@@ -607,3 +607,21 @@ def test_a_path_page_marks_steps_shared_with_other_paths(registry):
             assert f"**Shared with other paths.** {len(shared)} of these steps" in text
         else:
             assert "Shared with other paths" not in text
+
+
+def test_the_scaffold_satisfies_the_contract_for_every_concept(registry):
+    """Every concept, not one: the scaffold and the validator are edited apart.
+
+    `templates-scaffolding` says this check belongs in CI and quotes it over
+    the whole registry, and `demonstrations.yaml` records it as done. Until
+    this test, CI scaffolded only the first concept.
+    """
+    from fieldguide.registry import _headings_outside_fences
+
+    failing = []
+    for concept in registry.concepts:
+        heads = _headings_outside_fences(render_concept_page(registry, concept.id))
+        order = [heads[s] for s in REQUIRED_SECTIONS if s in heads]
+        if len(order) != len(REQUIRED_SECTIONS) or order != sorted(order):
+            failing.append(concept.id)
+    assert not failing, f"scaffolded pages failing the section contract: {failing}"
