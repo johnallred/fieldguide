@@ -18,7 +18,7 @@ tags: [dac, core]
 
 **Prerequisites:** [Docs-as-code](docs-as-code.md)
 
-**Leads to:** [Documentation CI](documentation-ci.md), [Reviewing documentation](docs-review.md)
+**Leads to:** [Documentation CI](documentation-ci.md), [Onboarding contributors](contributor-onboarding.md), [Reviewing documentation](docs-review.md)
 
 ## What it is
 
@@ -205,7 +205,7 @@ git diff --word-diff=color -- perline.md | tail -3
 ```
 
 `.gitattributes` is committed and applies to everyone; the `diff.markdown`
-driver is local config, so document it in your contributing guide or ship it in
+driver is local config, so document it in your [contributing guide](contributor-onboarding.md) or ship it in
 a setup script. Word diffs make even a re-wrapped paragraph legible, which is
 the mitigation when you inherit a hard-wrapped corpus and cannot reflow it
 today.

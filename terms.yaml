@@ -65,6 +65,11 @@ aliases:
   content-retirement:
   - retirement
   - mkdocs-redirects
+  contributor-onboarding:
+  - contributor onboarding
+  - contributing guide
+  - contributing guides
+  - CONTRIBUTING guide
   crawlability:
   - crawlable
   - crawlability
@@ -151,6 +156,11 @@ aliases:
   knowledge-architecture:
   - knowledge architecture
   - topological sort
+  landing-pages:
+  - landing pages
+  - landing page
+  - section index
+  - index pages
   learner-task-analysis:
   - task analysis
   learning-paths:
@@ -296,15 +306,11 @@ no_page:
   chat search: sme-interviews. A feedback source; covered by repeat-questions.
   completion: cognitive-load, learning-science, tutorial-design. A metric; covered by docs-analytics and
     time-to-first-success.
-  contributor onboarding: guided-workflows. No page on CONTRIBUTING guides and onboarding contributors
-    to a docs repo. Candidate.
   defaults: systems-mindset. Secure and sensible defaults are covered on security-documentation and templates-scaffolding.
     Candidate only if 'designing defaults' grows into its own practice.
   drop-off: cognitive-load. A metric; covered by docs-analytics.
   extension mechanism: static-site-generators. A generator facet; covered there.
   issue trackers: docs-analytics. A feedback source; covered by developer-feedback-loops.
-  landing pages: 'diataxis. No page on writing section or product landing pages. Candidate: it sits between
-    information-architecture and findability.'
   pre-commit hooks: systems-mindset. Covered by documentation-ci and git-authoring.
   retention data: time-to-first-success. A metric; covered by assessment.
   sidebar model: docusaurus. Covered by information-architecture.

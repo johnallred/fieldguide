@@ -26,6 +26,12 @@ an `Added` heading.
   state, one that holds a reference table to the parser it describes, and one
   that keeps commands out of an explanation and asks for its alternatives and
   costs.
+- Two concept pages for items that had no page:
+  [Landing pages](docs/concepts/landing-pages.md), with a check that holds a
+  landing page to the tasks readers arrive with, and
+  [Onboarding contributors](docs/concepts/contributor-onboarding.md), with a
+  check that follows a contributing guide from a fresh clone and runs what CI
+  runs on the result.
 - `terms.yaml`, the wording that names each concept and the list items that
   have no page, and `tests/test_list_links.py`, which fails when an item in a
   list names a concept and is not linked while others in the list are.

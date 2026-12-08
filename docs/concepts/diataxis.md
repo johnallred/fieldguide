@@ -18,7 +18,7 @@ tags: [ia, core]
 
 **Prerequisites:** [Information architecture](information-architecture.md)
 
-**Leads to:** [Designing tutorials](tutorial-design.md), [Golden paths](golden-paths.md), [Learning paths and curriculum](learning-paths.md), [Writing explanation](explanation-docs.md), [Writing how-to guides](how-to-guides.md), [Writing reference documentation](reference-docs.md)
+**Leads to:** [Designing tutorials](tutorial-design.md), [Golden paths](golden-paths.md), [Landing pages](landing-pages.md), [Learning paths and curriculum](learning-paths.md), [Writing explanation](explanation-docs.md), [Writing how-to guides](how-to-guides.md), [Writing reference documentation](reference-docs.md)
 
 ## What it is
 
@@ -81,7 +81,7 @@ weakness.
 
 **Its limits are real and well known.** It has no slot for some content people
 need, such as [release notes](release-notes.md), [troubleshooting indexed by
-symptom](playbooks.md) and landing pages. It multiplies pages and links, which costs more than
+symptom](playbooks.md) and [landing pages](landing-pages.md). It multiplies pages and links, which costs more than
 it returns on a small product. It is not validated in any formal sense, and
 critics such as Tom Johnson have asked what evidence sits behind the four types.
 Procida's answer is that the types describe an analysis of user needs, not rigid
@@ -330,7 +330,7 @@ Worth knowing, because being asked is likely:
 - **[Release notes](release-notes.md) and changelogs.** Chronological, not topical. Outside the model.
 - **Troubleshooting pages.** Usually a how-to guide indexed by symptom rather than goal, which the model handles awkwardly.
 - **[API reference](api-reference-generation.md) generated from source.** Reference, but the type is determined by the generator rather than a choice.
-- **Landing and orientation pages.** Navigation, not content.
+- **[Landing](landing-pages.md) and orientation pages.** Navigation, not content.
 
 ## Building it for real
 
@@ -504,4 +504,5 @@ Each source was opened and checked on 30 November 2026.
 - [Writing how-to guides](how-to-guides.md), the type most pages already are, and the one that can be tested by running it
 - [Writing reference documentation](reference-docs.md), the type that has to mirror the product and be checked against it
 - [Writing explanation](explanation-docs.md), the type teams skip because nothing breaks without it
+- [Landing pages](landing-pages.md), the navigation that sits outside the four types and routes readers to them
 - [Golden paths](golden-paths.md), the tutorial done properly

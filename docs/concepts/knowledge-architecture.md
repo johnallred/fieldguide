@@ -64,7 +64,7 @@ most for documentation that people learn from.
 classification. A prerequisite graph is directed and acyclic, with an edge
 wherever one concept assumes another, good for sequencing. A concept map has
 typed, undirected edges and explains a domain's shape. A topic map is a hub with
-spokes, good for landing pages. A decision graph branches on conditions, which
+spokes, good for [landing pages](landing-pages.md). A decision graph branches on conditions, which
 is what [playbooks](playbooks.md) are. The commonest confusion is between the
 first two: a taxonomy says what a thing is, a prerequisite graph says what to
 learn first, and a corpus organized only by taxonomy can be perfectly classified
@@ -128,7 +128,7 @@ minutes. Every number below comes from this guide's registry.
 
 **Step 1: make the relationships data**
 
-This guide's knowledge architecture is 123 concepts with a prerequisite edge
+This guide's knowledge architecture is 125 concepts with a prerequisite edge
 wherever one concept assumes another, a tier recording how much of the
 reader's time each may claim, and a category for grouping. The prerequisites
 are the graph:
@@ -145,12 +145,12 @@ for c in reg.concepts:
 ```
 
 ```
-nodes: 123   edges: 141
+nodes: 125   edges: 145
 roots (no prerequisite):   17
-leaves (nothing needs it): 61
+leaves (nothing needs it): 63
 ```
 
-Sixty-one of 123 concepts are terminal: nothing in the curriculum builds on
+Sixty-three of 125 concepts are terminal: nothing in the curriculum builds on
 them. That is not necessarily wrong, but it is worth knowing, because a graph
 that is mostly leaves is closer to a list than to an architecture.
 
@@ -419,7 +419,7 @@ the audit from steps 2 through 5.
 
 **How to tell it is working.** Neither of this guide's
 repositories was recorded as demonstrating this, and the honest position is
-that the registry itself is the demonstration: 123 concepts, 141 edges,
+that the registry itself is the demonstration: 125 concepts, 145 edges,
 acyclic and enforced, with prerequisite resolution failing the build and a
 topological order driving the writing sequence. Every number on this page came
 from running the audit against it, including the one that corrected my own

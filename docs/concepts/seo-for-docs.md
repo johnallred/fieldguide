@@ -87,7 +87,7 @@ builds. Within those limits, the gains are real and cheap: titles, headings and
 summaries that use the words readers type.
 
 For a documentation team the payoff is distribution. Every page is a possible
-landing page, and the [metadata](metadata.md) already required for navigation
+[landing page](landing-pages.md), and the [metadata](metadata.md) already required for navigation
 and retrieval is most of what search needs. Wiring it into the HTML, and
 checking that the reader's vocabulary appears where it counts, turns an existing
 discipline into traffic.

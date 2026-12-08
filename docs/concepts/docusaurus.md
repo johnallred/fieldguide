@@ -60,7 +60,7 @@ plugin turns a folder of Markdown and MDX into sidebars, routes and, if you ask,
 [versions](versioning.md). The i18n system builds one site per locale from
 translated copies of the same files, which is the model
 [localization](localization.md) describes. The blog and pages plugins cover
-release announcements and landing pages. The classic theme supplies the navbar,
+release announcements and [landing pages](landing-pages.md). The classic theme supplies the navbar,
 footer, dark mode and search slot, and any of its components can be replaced, or
 "swizzled", when the defaults are not enough.
 

@@ -34,7 +34,7 @@ an item, decides whether it is done, and ticks it.
 ## Overview
 
 Most standards in a documentation team live as pages: a release checklist, a
-contributor onboarding guide, a list of steps for adding an integration. A page
+[contributor onboarding](contributor-onboarding.md) guide, a list of steps for adding an integration. A page
 can describe a standard but cannot tell whether anyone met it. The person
 following it decides each item is done, usually under time pressure, and the
 record that results is self-reported. A guided workflow moves the standard out
@@ -80,7 +80,7 @@ reliably read text the team will write.
 checklist is cheap to change and honest about nothing. A playbook routes a
 person through decisions that depend on judgment, which a linear workflow cannot
 do. The workflow wins where the steps are mechanical and checkable, such as
-[release readiness](release-readiness.md), contributor onboarding and [content
+[release readiness](release-readiness.md), [contributor onboarding](contributor-onboarding.md) and [content
 audits](content-lifecycle.md). It loses where the next step depends on interpreting what was observed,
 as in much of incident response.
 

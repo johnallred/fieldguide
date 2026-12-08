@@ -190,11 +190,11 @@ for c in reg.concepts:
 ```
 
 ```
-concepts scaffolded: 123
+concepts scaffolded: 125
 scaffolded pages failing the section contract: 0
 ```
 
-All 123 pass. When this first ran it scaffolded only the 27 concepts still
+All 125 pass. When this first ran it scaffolded only the 27 concepts still
 planned; every concept is written now, so it scaffolds all of them, which is
 the stronger test. This check belongs in CI, not in a one-off
 script, because the two modules are edited independently.
@@ -333,7 +333,7 @@ competes with copy-and-paste. These are the questions a team building one has to
 answer, with the answer this guide would give.
 
 **Distribution: where does the scaffold live?** In the documentation repository,
-as a command the contributing guide names as the way to start a page. A scaffold
+as a command the [contributing guide](contributor-onboarding.md) names as the way to start a page. A scaffold
 in a separate tool that authors must install will be skipped. For several
 repositories that share a standard, publish the templates as one versioned
 package and pin it in each repository.

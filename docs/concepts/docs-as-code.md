@@ -16,7 +16,7 @@ tags: [dac, core]
 
 > Running documentation through Git, CI builds, linting, link and sample checks, and automated publishing.
 
-**Leads to:** [Code-sample validation](code-sample-validation.md), [Content migration](content-migration.md), [Diagrams as code](diagrams-as-code.md), [Documentation CI](documentation-ci.md), [Generated API reference](api-reference-generation.md), [Git authoring workflows for writers](git-authoring.md), [Link checking](link-checking.md), [Markdown and its dialects](markdown.md)
+**Leads to:** [Code-sample validation](code-sample-validation.md), [Content migration](content-migration.md), [Diagrams as code](diagrams-as-code.md), [Documentation CI](documentation-ci.md), [Generated API reference](api-reference-generation.md), [Git authoring workflows for writers](git-authoring.md), [Link checking](link-checking.md), [Markdown and its dialects](markdown.md), [Onboarding contributors](contributor-onboarding.md)
 
 ## What it is
 
@@ -240,7 +240,7 @@ answer, with the answer this guide would give.
 **Repository layout: should the docs live in the code repository or their own?**
 Put reference and task docs for one product in that product's repository, so a
 change and its documentation can share a pull request. Use a separate docs
-repository only for cross-product content such as tutorials, landing pages and
+repository only for cross-product content such as [tutorials](tutorial-design.md), [landing pages](landing-pages.md) and
 the site shell, and pull per-product content into it at build time. Keeping
 everything in one separate repository loses the atomic change, which is most of
 the point.

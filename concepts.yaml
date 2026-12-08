@@ -117,6 +117,17 @@ concepts:
       - "Writing the pages that say why a system is built the way it is, and what that design costs."
     status: complete
 
+  - id: landing-pages
+    name: Landing pages
+    category: ia
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [information-architecture, diataxis]
+    in_practice:
+      - "Writing the home and section pages that send each reader to the page for the job they came to do."
+    status: complete
+
   - id: content-model
     name: Content models
     category: ia
@@ -615,6 +626,17 @@ concepts:
     prerequisites: [reproducible-environments, coldstart-testing]
     in_practice:
       - "Standing up a real cloud environment for every lab run, checking the lab against it, and proving the teardown left nothing running."
+    status: complete
+
+  - id: contributor-onboarding
+    name: Onboarding contributors
+    category: gp
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [docs-as-code, git-authoring]
+    in_practice:
+      - "Making a docs repository one a newcomer can contribute to on the first try, without asking a maintainer how."
     status: complete
 
   # =========================================================================
@@ -1518,6 +1540,7 @@ paths:
       - content-retirement
       - content-migration
       - findability
+      - landing-pages
       - playbooks
       - knowledge-architecture
 
@@ -1545,6 +1568,7 @@ paths:
       - docs-review
       - templates-scaffolding
       - guided-workflows
+      - contributor-onboarding
 
   - id: reference-and-releases
     group: role

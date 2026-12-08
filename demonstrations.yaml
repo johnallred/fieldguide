@@ -1,6 +1,6 @@
 # Which concepts have a working demonstration, and in which file.
 #
-# This guide is 123 concepts of prose about how to do a job. Prose is cheap.
+# This guide is 125 concepts of prose about how to do a job. Prose is cheap.
 # `docpack` and `coldlab` are companion repositories that actually do a chunk of
 # the work, and this file records exactly which chunk, down to the file that does it.
 #
@@ -131,6 +131,13 @@ demonstrates:
     artifact: docs/reference/
     extent: partial
     note: "api.md is generated from docstrings by mkdocstrings. cli.md is written by hand and mirrors the parser's commands and flags, but nothing checks it against src/docpack/cli.py, which is the check the concept page builds."
+    reviewed: 2026-12-07
+
+  - concept: landing-pages
+    project: fieldguide
+    artifact: docs/index.md
+    extent: partial
+    note: "The home page routes by what the reader came to do (follow a route, look something up, do all of it), with a description beside every link, and the paths index is generated so no path can be missing from it. There is no task list and no check against readers' searches, because the site has no search logs to draw one from."
     reviewed: 2026-12-07
 
   - concept: explanation-docs
@@ -811,6 +818,10 @@ ceilings:
 
 triage:
   # Demonstrable, and on the backlog to build.
+  # None of the three repositories has a CONTRIBUTING file yet. Writing one
+  # and testing it from a fresh clone, as the page's golden path does, is the
+  # demonstration.
+  contributor-onboarding: planned
 
   # Demonstrating these would mean adopting a second generator, a second markup
   # language, a release train or a translation pipeline in a twelve-page

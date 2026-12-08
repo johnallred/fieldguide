@@ -98,7 +98,7 @@ because a core concept assumes them, and they are marked.
 70. [Treating docs, setup and samples as one product](concepts/docs-as-product.md) · 3h
 71. [llms.txt and llms-full.txt](concepts/llms-txt.md) · 2h
 
-## Everything (123 concepts)
+## Everything (125 concepts)
 
 | # | Concept | Category | Tier | Time |
 |---|---|---|---|---|
@@ -184,44 +184,46 @@ because a core concept assumes them, and they are marked.
 | 80 | [Single-sourcing and content reuse](concepts/single-sourcing.md) | Information and knowledge architecture | supporting | 3h |
 | 81 | [Multi-platform parity](concepts/multi-platform-parity.md) | Ways of working | supporting | 4h |
 | 82 | [Labs for isolated regions](concepts/isolated-region-labs.md) | Quality automation and documentation CI | supporting | 5h |
-| 83 | [Security guidance as encoded standard](concepts/security-documentation.md) | Information and knowledge architecture | supporting | 3h |
-| 84 | [Learner sandbox guardrails](concepts/learner-sandbox-guardrails.md) | Quality automation and documentation CI | supporting | 5h |
-| 85 | [Learning content standards](concepts/learning-content-standards.md) | Developer education and curriculum | supporting | 5h |
-| 86 | [Link checking](concepts/link-checking.md) | Quality automation and documentation CI | core | 2h |
-| 87 | [Localization and translation pipelines](concepts/localization.md) | Docs-as-code toolchain | supporting | 4h |
-| 88 | [Measuring AI answer quality](concepts/ai-answer-quality.md) | Measurement and feedback | core | 5h |
-| 89 | [MkDocs and Material](concepts/mkdocs.md) | Docs-as-code toolchain | core | 4h |
-| 90 | [OpenAPI and REST reference](concepts/openapi.md) | Docs-as-code toolchain | supporting | 4h |
-| 91 | [OpenUSD and Omniverse](concepts/usd-omniverse.md) | Domain context | context | 4h |
-| 92 | [Playbooks and decision guides](concepts/playbooks.md) | Information and knowledge architecture | core | 4h |
-| 93 | [Preview deployments and publishing](concepts/preview-deployments.md) | Quality automation and documentation CI | supporting | 3h |
-| 94 | [Support deflection](concepts/support-deflection.md) | Measurement and feedback | core | 3h |
-| 95 | [Repeat-question analysis](concepts/repeat-questions.md) | Measurement and feedback | core | 3h |
-| 96 | [Prioritizing documentation work](concepts/docs-prioritization.md) | Ways of working | supporting | 3h |
-| 97 | [Publishing in public](concepts/publishing-in-public.md) | Developer education and curriculum | supporting | 4h |
-| 98 | [Quickstarts that survive contact](concepts/quickstarts.md) | Golden paths and developer onboarding | core | 3h |
-| 99 | [Reading an AI software stack](concepts/ai-stack.md) | Domain context | context | 4h |
-| 100 | [Reading code to verify accuracy](concepts/reading-code-to-verify.md) | Ways of working | core | 5h |
-| 101 | [Real-time and graphics systems](concepts/realtime-systems.md) | Domain context | context | 4h |
-| 102 | [Release readiness for documentation](concepts/release-readiness.md) | Ways of working | core | 4h |
-| 103 | [Technical writing as a craft](concepts/technical-writing.md) | Ways of working | core | 8h |
-| 104 | [Release notes and changelogs](concepts/release-notes.md) | Ways of working | supporting | 3h |
-| 105 | [Reviewing documentation](concepts/docs-review.md) | Quality automation and documentation CI | supporting | 3h |
-| 106 | [Robotics simulation, Isaac Sim and ROS](concepts/robotics-sim.md) | Domain context | context | 4h |
-| 107 | [Screencasts and video](concepts/screencasts.md) | Developer education and curriculum | context | 4h |
-| 108 | [Search and query log analysis](concepts/search-log-analysis.md) | Measurement and feedback | supporting | 3h |
-| 109 | [reStructuredText](concepts/restructuredtext.md) | Docs-as-code toolchain | supporting | 3h |
-| 110 | [Sphinx](concepts/sphinx.md) | Docs-as-code toolchain | core | 6h |
-| 111 | [Structured data and JSON-LD](concepts/structured-data.md) | AI-ready content and agents | supporting | 3h |
-| 112 | [Time to first success](concepts/time-to-first-success.md) | Measurement and feedback | core | 3h |
-| 113 | [Transforming content as data](concepts/content-data-transformation.md) | Automation with Python | core | 4h |
-| 114 | [Treating docs, setup and samples as one product](concepts/docs-as-product.md) | Ways of working | core | 3h |
-| 115 | [Turning developer feedback into changes](concepts/developer-feedback-loops.md) | Measurement and feedback | supporting | 3h |
-| 116 | [User stories as a documentation standard](concepts/user-stories.md) | Ways of working | supporting | 2h |
-| 117 | [Versioned documentation](concepts/versioning.md) | Docs-as-code toolchain | supporting | 3h |
-| 118 | [Working with engineers as sources](concepts/working-with-engineers.md) | Ways of working | supporting | 3h |
-| 119 | [Writing custom linters](concepts/custom-linters.md) | Quality automation and documentation CI | supporting | 5h |
-| 120 | [Writing explanation](concepts/explanation-docs.md) | Information and knowledge architecture | supporting | 3h |
-| 121 | [Writing how-to guides](concepts/how-to-guides.md) | Information and knowledge architecture | supporting | 3h |
-| 122 | [Writing reference documentation](concepts/reference-docs.md) | Information and knowledge architecture | supporting | 3h |
-| 123 | [llms.txt and llms-full.txt](concepts/llms-txt.md) | AI-ready content and agents | core | 2h |
+| 83 | [Landing pages](concepts/landing-pages.md) | Information and knowledge architecture | supporting | 3h |
+| 84 | [Security guidance as encoded standard](concepts/security-documentation.md) | Information and knowledge architecture | supporting | 3h |
+| 85 | [Learner sandbox guardrails](concepts/learner-sandbox-guardrails.md) | Quality automation and documentation CI | supporting | 5h |
+| 86 | [Learning content standards](concepts/learning-content-standards.md) | Developer education and curriculum | supporting | 5h |
+| 87 | [Link checking](concepts/link-checking.md) | Quality automation and documentation CI | core | 2h |
+| 88 | [Localization and translation pipelines](concepts/localization.md) | Docs-as-code toolchain | supporting | 4h |
+| 89 | [Measuring AI answer quality](concepts/ai-answer-quality.md) | Measurement and feedback | core | 5h |
+| 90 | [MkDocs and Material](concepts/mkdocs.md) | Docs-as-code toolchain | core | 4h |
+| 91 | [Onboarding contributors](concepts/contributor-onboarding.md) | Golden paths and developer onboarding | supporting | 3h |
+| 92 | [OpenAPI and REST reference](concepts/openapi.md) | Docs-as-code toolchain | supporting | 4h |
+| 93 | [OpenUSD and Omniverse](concepts/usd-omniverse.md) | Domain context | context | 4h |
+| 94 | [Playbooks and decision guides](concepts/playbooks.md) | Information and knowledge architecture | core | 4h |
+| 95 | [Preview deployments and publishing](concepts/preview-deployments.md) | Quality automation and documentation CI | supporting | 3h |
+| 96 | [Support deflection](concepts/support-deflection.md) | Measurement and feedback | core | 3h |
+| 97 | [Repeat-question analysis](concepts/repeat-questions.md) | Measurement and feedback | core | 3h |
+| 98 | [Prioritizing documentation work](concepts/docs-prioritization.md) | Ways of working | supporting | 3h |
+| 99 | [Publishing in public](concepts/publishing-in-public.md) | Developer education and curriculum | supporting | 4h |
+| 100 | [Quickstarts that survive contact](concepts/quickstarts.md) | Golden paths and developer onboarding | core | 3h |
+| 101 | [Reading an AI software stack](concepts/ai-stack.md) | Domain context | context | 4h |
+| 102 | [Reading code to verify accuracy](concepts/reading-code-to-verify.md) | Ways of working | core | 5h |
+| 103 | [Real-time and graphics systems](concepts/realtime-systems.md) | Domain context | context | 4h |
+| 104 | [Release readiness for documentation](concepts/release-readiness.md) | Ways of working | core | 4h |
+| 105 | [Technical writing as a craft](concepts/technical-writing.md) | Ways of working | core | 8h |
+| 106 | [Release notes and changelogs](concepts/release-notes.md) | Ways of working | supporting | 3h |
+| 107 | [Reviewing documentation](concepts/docs-review.md) | Quality automation and documentation CI | supporting | 3h |
+| 108 | [Robotics simulation, Isaac Sim and ROS](concepts/robotics-sim.md) | Domain context | context | 4h |
+| 109 | [Screencasts and video](concepts/screencasts.md) | Developer education and curriculum | context | 4h |
+| 110 | [Search and query log analysis](concepts/search-log-analysis.md) | Measurement and feedback | supporting | 3h |
+| 111 | [reStructuredText](concepts/restructuredtext.md) | Docs-as-code toolchain | supporting | 3h |
+| 112 | [Sphinx](concepts/sphinx.md) | Docs-as-code toolchain | core | 6h |
+| 113 | [Structured data and JSON-LD](concepts/structured-data.md) | AI-ready content and agents | supporting | 3h |
+| 114 | [Time to first success](concepts/time-to-first-success.md) | Measurement and feedback | core | 3h |
+| 115 | [Transforming content as data](concepts/content-data-transformation.md) | Automation with Python | core | 4h |
+| 116 | [Treating docs, setup and samples as one product](concepts/docs-as-product.md) | Ways of working | core | 3h |
+| 117 | [Turning developer feedback into changes](concepts/developer-feedback-loops.md) | Measurement and feedback | supporting | 3h |
+| 118 | [User stories as a documentation standard](concepts/user-stories.md) | Ways of working | supporting | 2h |
+| 119 | [Versioned documentation](concepts/versioning.md) | Docs-as-code toolchain | supporting | 3h |
+| 120 | [Working with engineers as sources](concepts/working-with-engineers.md) | Ways of working | supporting | 3h |
+| 121 | [Writing custom linters](concepts/custom-linters.md) | Quality automation and documentation CI | supporting | 5h |
+| 122 | [Writing explanation](concepts/explanation-docs.md) | Information and knowledge architecture | supporting | 3h |
+| 123 | [Writing how-to guides](concepts/how-to-guides.md) | Information and knowledge architecture | supporting | 3h |
+| 124 | [Writing reference documentation](concepts/reference-docs.md) | Information and knowledge architecture | supporting | 3h |
+| 125 | [llms.txt and llms-full.txt](concepts/llms-txt.md) | AI-ready content and agents | core | 2h |

@@ -14,7 +14,7 @@ generated: true
 
 From a folder of Markdown to a modeled, governed, machine-readable corpus.
 
-**17 concepts, roughly 60 hours.** The order matters:
+**18 concepts, roughly 63 hours.** The order matters:
 where a step builds on an earlier one, it says so.
 
 **Assumed before step 1.** This path does not teach [Prose linting with Vale](../concepts/prose-linting.md), [Code-sample validation](../concepts/code-sample-validation.md), [Docs-as-code](../concepts/docs-as-code.md) and [Extracting tribal knowledge](../concepts/sme-interviews.md). Each step below repeats what it assumes.
@@ -155,7 +155,15 @@ Builds on, earlier in this path: Metadata for navigation and retrieval.
 
 Also in: [The discoverability lead](answer-engines.md).
 
-## 16. [Playbooks and decision guides](../concepts/playbooks.md)
+## 16. [Landing pages](../concepts/landing-pages.md)
+
+`supporting` · practice it · 3h
+
+Writing the home and section pages that send each reader to the page for the job they came to do.
+
+Builds on, earlier in this path: Information architecture and Diátaxis.
+
+## 17. [Playbooks and decision guides](../concepts/playbooks.md)
 
 `core` · practice it · 4h
 
@@ -163,7 +171,7 @@ Turning tribal knowledge from engineering, product and operations into playbooks
 
 Assumes, from outside this path: [Extracting tribal knowledge](../concepts/sme-interviews.md).
 
-## 17. [Knowledge architecture](../concepts/knowledge-architecture.md)
+## 18. [Knowledge architecture](../concepts/knowledge-architecture.md)
 
 `core` · build something · 6h
 

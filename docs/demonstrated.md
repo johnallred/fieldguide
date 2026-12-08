@@ -16,7 +16,7 @@ This guide is prose about how to do the work, and prose is cheap. This page
 records which concepts are also *implemented* somewhere you can open, down to
 the file that does the work.
 
-**94 of 123 concepts have a demonstration**, 46 of them in full.
+**95 of 125 concepts have a demonstration**, 46 of them in full.
 The rest of this page is the other side of that number, which is the half worth
 reading.
 
@@ -34,7 +34,7 @@ A Python library and the documentation site that documents it, where the site is
 
 The repository you are reading. It earns entries here only where it does the work rather than describing it: a two-part fence gate that compares fenced source against the rendered code blocks of the built HTML, and an accessibility property test over generated pages. The fence gate found 127 defects across seven pages that every other check had passed.
 
-[https://johnallred.github.io/fieldguide/](https://johnallred.github.io/fieldguide/) · demonstrates 51 concepts
+[https://johnallred.github.io/fieldguide/](https://johnallred.github.io/fieldguide/) · demonstrates 52 concepts
 
 ## coldlab
 
@@ -53,7 +53,7 @@ embeds them.
 
 ### Information and knowledge architecture
 
-15 of 17.
+16 of 18.
 
 | Concept | Extent | Repository | Artifact | What it does |
 |---|---|---|---|---|
@@ -68,6 +68,7 @@ embeds them.
 | [Content migration](concepts/content-migration.md) | :material-circle-half-full: partial | [fieldguide](https://johnallred.github.io/fieldguide/) | `drills/migration_audit.py` | A migration inventory and its converted pages audited before switch-off: a retired page with 455 readers and no redirect, and six pieces of wiki residue, fixed in a second pass that lands 99.7 percent of last quarter's traffic on a new page, plus the redirect map. The corpus is invented and no converter is run. |
 | [Findability and search design](concepts/findability.md) | :material-circle-half-full: partial | [docpack](https://johnallred.github.io/docpack/) | `mcp_server/server.py` | `list_pages` and `search_docs` filterable by type and audience. No faceted human navigation. |
 | [Findability and search design](concepts/findability.md) | :material-check-circle: full | [fieldguide](https://johnallred.github.io/fieldguide/) | `src/fieldguide/standfirst.py` | An audit of the search index found 72 of 73 page summaries absent from it. The summary now has three readers (page body, search index, meta description): first through a MkDocs hook, now written into each page by `fieldguide build` and held there by `build --check`, so it survives a generator that does not run hooks. |
+| [Landing pages](concepts/landing-pages.md) | :material-circle-half-full: partial | [fieldguide](https://johnallred.github.io/fieldguide/) | `docs/index.md` | The home page routes by what the reader came to do (follow a route, look something up, do all of it), with a description beside every link, and the paths index is generated so no path can be missing from it. There is no task list and no check against readers' searches, because the site has no search logs to draw one from. |
 | [Security guidance as encoded standard](concepts/security-documentation.md) | :material-circle-half-full: partial | [fieldguide](https://johnallred.github.io/fieldguide/) | `drills/security_lint.py` | A five-rule linter over a quickstart with six planted problems, which finds five. The miss is the demonstration: the credential rule was case-sensitive and environment variables are uppercase, so it missed the commonest shape a secret takes in a shell sample. Tests pin both the findings and the samples to the page. No threat model, no review process, no real product. |
 | [Single-sourcing and content reuse](concepts/single-sourcing.md) | :material-check-circle: full | [docpack](https://johnallred.github.io/docpack/) | `snippets/vocabularies.md` | Field-level and topic-level reuse: one summary field feeds the meta description, Open Graph, JSON-LD, llms.txt and the retrieval snippet; the allowed diataxis and audience values are one snippet included in two pages, with check_paths making a missing include fail the build; and the packer and the published Markdown sources expand includes the same way, so no retrieval artifact carries the directive instead of the fact. Tests hold the snippet to the code's vocabularies. Moving the values into the explanation page lifted hit@1 from 65% to 70%. |
 | [Style guides and terminology management](concepts/style-guide.md) | :material-check-circle: full | [docpack](https://johnallred.github.io/docpack/) | `STYLE.md` | Both halves: STYLE.md is the written guide, listing what Vale enforces and the editorial rules no linter can check, and the Vale rules enforce the mechanical half in CI. A test keeps the two in step, and writing it found the terminology rule had swapped Diataxis for itself since a bulk spelling change, so it could never fire; it now flags the accented form. One rule caught the author's own hedge word in the README. |
@@ -122,7 +123,7 @@ embeds them.
 
 ### Golden paths and developer onboarding
 
-9 of 9.
+9 of 10.
 
 | Concept | Extent | Repository | Artifact | What it does |
 |---|---|---|---|---|
@@ -233,10 +234,10 @@ Coverage by category, including the categories at zero.
 
 | Category | Demonstrated | Core concepts with nothing behind them |
 |---|---|---|
-| Information and knowledge architecture | 15/17 | 0 |
+| Information and knowledge architecture | 16/18 | 0 |
 | Docs-as-code toolchain | 8/15 | 0 |
 | Quality automation and documentation CI | 16/17 | 0 |
-| Golden paths and developer onboarding | 9/9 | 0 |
+| Golden paths and developer onboarding | 9/10 | 0 |
 | AI-ready content and agents | 13/21 | 8 |
 | Measurement and feedback | 7/7 | 0 |
 | Developer education and curriculum | 14/14 | 0 |
@@ -252,6 +253,7 @@ than a list of things nobody got to.
 
 | Reason | Concepts | What it means |
 |---|---|---|
+| `planned` | 1 | demonstrable, and on the backlog to build |
 | `declined` | 7 | demonstrating it would mean adopting a tool or process this project does not need |
 | `needs-organization` | 13 | the evidence is a process, a conversation or a decision in someone else's repository |
 | `blocked` | 9 | needs a model, weights or hardware this environment does not have |

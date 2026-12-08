@@ -16,7 +16,7 @@ tags: [ia, core]
 
 > Deciding how content is modeled, classified and tagged so people can navigate it and machines can retrieve it.
 
-**Leads to:** [Content models](content-model.md), [Diátaxis](diataxis.md), [Knowledge architecture](knowledge-architecture.md)
+**Leads to:** [Content models](content-model.md), [Diátaxis](diataxis.md), [Knowledge architecture](knowledge-architecture.md), [Landing pages](landing-pages.md)
 
 ## What it is
 

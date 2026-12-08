@@ -356,7 +356,7 @@ of your own that every referenced region exists.
 **Ownership: who may change a marked region?** The sample's owners, with a
 code-owner rule that adds the documentation team as reviewer on any change
 inside a marked region. The marker comments tell an engineer that prose depends
-on these lines. A short note in the sample repository's contributing guide
+on these lines. A short note in the sample repository's [contributing guide](contributor-onboarding.md)
 explaining the markers prevents the most common deletion: a cleanup that removes
 "stray" comments.
 

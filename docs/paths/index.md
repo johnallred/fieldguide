@@ -45,7 +45,7 @@ The shortest path through the concepts that produce something reviewable.
 
 From a folder of Markdown to a modeled, governed, machine-readable corpus.
 
-17 concepts, roughly 60 hours.
+18 concepts, roughly 63 hours.
 
 ### [The documentation engineer](docs-engineer.md)
 
@@ -53,7 +53,7 @@ From a folder of Markdown to a modeled, governed, machine-readable corpus.
 
 Every automated gate that stops documentation rotting, in the order worth adding them.
 
-18 concepts, roughly 69 hours.
+19 concepts, roughly 72 hours.
 
 ### [The API writer](reference-and-releases.md)
 

@@ -12,13 +12,13 @@ generated: true
 
 # Coverage
 
-**123 of 123 concepts written.** 0 drafted, 0 planned.
+**125 of 125 concepts written.** 0 drafted, 0 planned.
 
 Each row names the concept and the day-to-day work that needs it.
 
 ## Where this list comes from
 
-- **123 of 123** concepts name the work that needs them.
+- **125 of 125** concepts name the work that needs them.
 
 Each concept's work line is printed next to it, so a reader can judge whether it
 earns their time rather than taking the list on trust.
@@ -37,6 +37,7 @@ earns their time rather than taking the list on trust.
 | [Content lifecycle and governance](concepts/content-lifecycle.md) | supporting | practice it | 3h | :material-check: complete | Running content from draft to update to audit to retirement, increasingly with LLM help at each stage. |
 | [Content migration](concepts/content-migration.md) | supporting | build something | 6h | :material-check: complete | Moving a documentation corpus from a wiki or CMS into docs-as-code, deciding page by page what moves, merges or goes, and keeping every old link working. |
 | [Findability and search design](concepts/findability.md) | supporting | practice it | 3h | :material-check: complete | Making sure developers and AI assistants can both find and use the page they need. |
+| [Landing pages](concepts/landing-pages.md) | supporting | practice it | 3h | :material-check: complete | Writing the home and section pages that send each reader to the page for the job they came to do. |
 | [Retiring content](concepts/content-retirement.md) | supporting | practice it | 3h | :material-check: complete | Deciding what to retire, and removing it without breaking what links to it. |
 | [Security guidance as encoded standard](concepts/security-documentation.md) | supporting | practice it | 3h | :material-check: complete | Encoding security guidance into templates, validators and workflows rather than static pages. |
 | [Single-sourcing and content reuse](concepts/single-sourcing.md) | supporting | practice it | 3h | :material-check: complete | Writing a fact once and reusing it wherever it appears, so documentation scales across products. |
@@ -98,6 +99,7 @@ earns their time rather than taking the list on trust.
 | [Sample walkthroughs](concepts/sample-walkthroughs.md) | core | practice it | 3h | :material-check: complete | Writing walkthroughs that explain a sample line by line, without drifting from the sample. |
 | [Templates and scaffolding](concepts/templates-scaffolding.md) | core | practice it | 3h | :material-check: complete | Encoding team standards into templates and scaffolds, so the right shape is the default. |
 | [Ephemeral lab environments](concepts/ephemeral-environments.md) | supporting | build something | 6h | :material-check: complete | Standing up a real cloud environment for every lab run, checking the lab against it, and proving the teardown left nothing running. |
+| [Onboarding contributors](concepts/contributor-onboarding.md) | supporting | practice it | 3h | :material-check: complete | Making a docs repository one a newcomer can contribute to on the first try, without asking a maintainer how. |
 | [Reproducible environments](concepts/reproducible-environments.md) | supporting | build something | 4h | :material-check: complete | Making sure every exercise starts from an environment a reader can recreate exactly. |
 | [Sample applications and galleries](concepts/sample-apps.md) | supporting | build something | 6h | :material-check: complete | Building and maintaining the sample applications, and the gallery developers browse them from. |
 

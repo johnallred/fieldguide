@@ -16,7 +16,7 @@ generated: true
 
 Every automated gate that stops documentation rotting, in the order worth adding them.
 
-**18 concepts, roughly 69 hours.** The order matters:
+**19 concepts, roughly 72 hours.** The order matters:
 where a step builds on an earlier one, it says so.
 
 **Assumed before step 1.** This path does not teach [Style guides and terminology management](../concepts/style-guide.md), [Diátaxis](../concepts/diataxis.md), [Reproducible environments](../concepts/reproducible-environments.md), [Content lifecycle and governance](../concepts/content-lifecycle.md) and [Content models](../concepts/content-model.md). Each step below repeats what it assumes.
@@ -190,3 +190,11 @@ Assumes, from outside this path: [Content models](../concepts/content-model.md).
 Replacing static instructions with workflows that guide a person through a standard.
 
 Builds on, earlier in this path: Templates and scaffolding.
+
+## 19. [Onboarding contributors](../concepts/contributor-onboarding.md)
+
+`supporting` · practice it · 3h
+
+Making a docs repository one a newcomer can contribute to on the first try, without asking a maintainer how.
+
+Builds on, earlier in this path: Docs-as-code and Git authoring workflows for writers.

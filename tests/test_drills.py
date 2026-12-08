@@ -390,7 +390,7 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
         (
             "two hours against the 34-hour first-week path: 6%",
             "shortest path in the guide: answer-engines, 8 concepts, 24h (8%)",
-            "concepts in this corpus of 3h or less: 54/123",
+            "concepts in this corpus of 3h or less: 56/125",
             "  Technical writing as a craft                     8h",
             "                                            total 34h",
         ),

@@ -202,7 +202,7 @@ hands-on time.
 ```
 two hours against the 34-hour first-week path: 6%
 shortest path in the guide: answer-engines, 8 concepts, 24h (8%)
-concepts in this corpus of 3h or less: 54/123
+concepts in this corpus of 3h or less: 56/125
 ```
 
 That second line is here because of a mistake. This page used to call

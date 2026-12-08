@@ -44,7 +44,7 @@ drawn from the code around it. Context kits and agent skills are the written
 answer to that gap: instructions placed where an agent will read them before it
 acts.
 
-**The idea is old; the consumer is new.** Contributing guides, style guides and
+**The idea is old; the consumer is new.** [Contributing guides](contributor-onboarding.md), style guides and
 onboarding checklists already did this job for people. What changed is that the
 reader now acts immediately, reads every word every time, and follows an
 ambiguous rule in whichever direction is easiest. That shifts the writing toward

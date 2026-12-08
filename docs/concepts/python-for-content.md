@@ -438,7 +438,7 @@ and 153 tests operating on a documentation tree as data, and this guide's own
 `src/fieldguide/fences.py` exists because three successive naive versions
 returned plausible wrong answers; every figure above is reproducible from the
 two repositories. What is not demonstrated is scale: the largest corpus here is
-123 pages, and nothing on this page has been tested against the tens of
+125 pages, and nothing on this page has been tested against the tens of
 thousands where streaming, incremental parsing and caching would start to
 matter.
 

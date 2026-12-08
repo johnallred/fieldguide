@@ -27,7 +27,7 @@ criterion, even when three different teams maintain them.
 ## Overview
 
 A developer trying a platform for the first time does not experience pages. They
-experience a route: a landing page, an install command, a package, a runtime
+experience a route: a [landing page](landing-pages.md), an install command, a package, a runtime
 prerequisite, a sample repository, a downloaded artifact and, if all of it lines
 up, a result on screen. Each of those pieces usually has a different owner with
 a different test suite. Treating docs as a product means taking responsibility
