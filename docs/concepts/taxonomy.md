@@ -182,7 +182,7 @@ hand-written by diataxis:    {'how-to': 22, 'explanation': 46}
 
 Every generated page is `reference`. **No hand-written page is.**
 
-So in this corpus `diataxis: reference` did not mean reference documentation.
+So in this corpus `diataxis: reference` did not mean [reference documentation](reference-docs.md).
 It meant "generated stub", because the placeholder generator hardcoded the
 value. The vocabulary was closed, every value was legal, and the field was
 lying on 44 percent of the pages.

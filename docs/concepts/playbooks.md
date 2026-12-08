@@ -24,7 +24,7 @@ A page that branches. A [tutorial](tutorial-design.md) takes one reader down one
 asks what situation you are in and routes you accordingly. It is the right
 shape for troubleshooting, for incident response, and for any question whose
 honest answer is "it depends", because it makes the *depends* explicit.
-In [Diátaxis](diataxis.md) terms it is a how-to guide with branches.
+In [Diátaxis](diataxis.md) terms it is a [how-to guide](how-to-guides.md) with branches.
 
 The move that turns it from a document into infrastructure is writing the
 branches as **data** rather than as prose. Then you can render the page and
@@ -75,7 +75,7 @@ content](agent-ready-content.md).
 **Playbooks are one shape among several, and the wrong shape is a common
 defect.** A linear task belongs in a how-to guide. A single recommended route is
 a [golden path](golden-paths.md). An explanation of why a system behaves as it
-does belongs in an explanation page. A playbook earns its place only when an
+does belongs in an [explanation page](explanation-docs.md). A playbook earns its place only when an
 expert routes before acting, and its branches are the knowledge.
 
 **The limits are in the content, not the structure.** A validator can show that

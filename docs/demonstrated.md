@@ -16,7 +16,7 @@ This guide is prose about how to do the work, and prose is cheap. This page
 records which concepts are also *implemented* somewhere you can open, down to
 the file that does the work.
 
-**91 of 120 concepts have a demonstration**, 46 of them in full.
+**94 of 123 concepts have a demonstration**, 46 of them in full.
 The rest of this page is the other side of that number, which is the half worth
 reading.
 
@@ -26,7 +26,7 @@ reading.
 
 A Python library and the documentation site that documents it, where the site is also the test corpus. Ten CI gates, 153 tests, a 20-case retrieval evaluation, an MCP server, and a cold-start harness that follows the quickstart from an empty virtual environment.
 
-[https://johnallred.github.io/docpack/](https://johnallred.github.io/docpack/) · demonstrates 49 concepts
+[https://johnallred.github.io/docpack/](https://johnallred.github.io/docpack/) · demonstrates 52 concepts
 
 ## fieldguide
 
@@ -53,7 +53,7 @@ embeds them.
 
 ### Information and knowledge architecture
 
-12 of 14.
+15 of 17.
 
 | Concept | Extent | Repository | Artifact | What it does |
 |---|---|---|---|---|
@@ -71,6 +71,9 @@ embeds them.
 | [Security guidance as encoded standard](concepts/security-documentation.md) | :material-circle-half-full: partial | [fieldguide](https://johnallred.github.io/fieldguide/) | `drills/security_lint.py` | A five-rule linter over a quickstart with six planted problems, which finds five. The miss is the demonstration: the credential rule was case-sensitive and environment variables are uppercase, so it missed the commonest shape a secret takes in a shell sample. Tests pin both the findings and the samples to the page. No threat model, no review process, no real product. |
 | [Single-sourcing and content reuse](concepts/single-sourcing.md) | :material-check-circle: full | [docpack](https://johnallred.github.io/docpack/) | `snippets/vocabularies.md` | Field-level and topic-level reuse: one summary field feeds the meta description, Open Graph, JSON-LD, llms.txt and the retrieval snippet; the allowed diataxis and audience values are one snippet included in two pages, with check_paths making a missing include fail the build; and the packer and the published Markdown sources expand includes the same way, so no retrieval artifact carries the directive instead of the fact. Tests hold the snippet to the code's vocabularies. Moving the values into the explanation page lifted hit@1 from 65% to 70%. |
 | [Style guides and terminology management](concepts/style-guide.md) | :material-check-circle: full | [docpack](https://johnallred.github.io/docpack/) | `STYLE.md` | Both halves: STYLE.md is the written guide, listing what Vale enforces and the editorial rules no linter can check, and the Vale rules enforce the mechanical half in CI. A test keeps the two in step, and writing it found the terminology rule had swapped Diataxis for itself since a bulk spelling change, so it could never fire; it now flags the accented form. One rule caught the author's own hedge word in the README. |
+| [Writing explanation](concepts/explanation-docs.md) | :material-circle-half-full: partial | [docpack](https://johnallred.github.io/docpack/) | `docs/explanation/` | Five pages framed as subjects or why-questions. content-model.md, why-heading-aware-chunking.md and evaluating-retrieval.md each have a section on what a choice costs, and how-this-repo-works.md names one tradeoff in a sentence; ai-readiness.md names what it leaves out but not what that costs. |
+| [Writing how-to guides](concepts/how-to-guides.md) | :material-circle-half-full: partial | [docpack](https://johnallred.github.io/docpack/) | `docs/how-to/` | Three guides titled by goal, each with a declared type, and their Python samples run in the doc tests. None states a starting state under Before you begin or is run from one, and add-a-page.md opens by teaching the four types, which is explanation inside a how-to. |
+| [Writing reference documentation](concepts/reference-docs.md) | :material-circle-half-full: partial | [docpack](https://johnallred.github.io/docpack/) | `docs/reference/` | api.md is generated from docstrings by mkdocstrings. cli.md is written by hand and mirrors the parser's commands and flags, but nothing checks it against src/docpack/cli.py, which is the check the concept page builds. |
 
 ### Docs-as-code toolchain
 
@@ -230,7 +233,7 @@ Coverage by category, including the categories at zero.
 
 | Category | Demonstrated | Core concepts with nothing behind them |
 |---|---|---|
-| Information and knowledge architecture | 12/14 | 0 |
+| Information and knowledge architecture | 15/17 | 0 |
 | Docs-as-code toolchain | 8/15 | 0 |
 | Quality automation and documentation CI | 16/17 | 0 |
 | Golden paths and developer onboarding | 9/9 | 0 |

@@ -1,6 +1,6 @@
 # Which concepts have a working demonstration, and in which file.
 #
-# This guide is 120 concepts of prose about how to do a job. Prose is cheap.
+# This guide is 123 concepts of prose about how to do a job. Prose is cheap.
 # `docpack` and `coldlab` are companion repositories that actually do a chunk of
 # the work, and this file records exactly which chunk, down to the file that does it.
 #
@@ -118,6 +118,27 @@ demonstrates:
     extent: full
     note: Four directories, one declared type per page, enforced rather than conventional.
     reviewed: 2026-11-24
+
+  - concept: how-to-guides
+    project: docpack
+    artifact: docs/how-to/
+    extent: partial
+    note: "Three guides titled by goal, each with a declared type, and their Python samples run in the doc tests. None states a starting state under Before you begin or is run from one, and add-a-page.md opens by teaching the four types, which is explanation inside a how-to."
+    reviewed: 2026-12-07
+
+  - concept: reference-docs
+    project: docpack
+    artifact: docs/reference/
+    extent: partial
+    note: "api.md is generated from docstrings by mkdocstrings. cli.md is written by hand and mirrors the parser's commands and flags, but nothing checks it against src/docpack/cli.py, which is the check the concept page builds."
+    reviewed: 2026-12-07
+
+  - concept: explanation-docs
+    project: docpack
+    artifact: docs/explanation/
+    extent: partial
+    note: "Five pages framed as subjects or why-questions. content-model.md, why-heading-aware-chunking.md and evaluating-retrieval.md each have a section on what a choice costs, and how-this-repo-works.md names one tradeoff in a sentence; ai-readiness.md names what it leaves out but not what that costs."
+    reviewed: 2026-12-07
 
   - concept: single-sourcing
     project: docpack

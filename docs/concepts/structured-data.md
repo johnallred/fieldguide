@@ -102,7 +102,7 @@ On a Tuesday the reason it matters is narrower than SEO people claim. Your
 [MCP server](mcp.md) exposes it because you wrote the schema. **A crawler that
 fetches the rendered page sees none of that**, because `diataxis: how-to` lives
 in front matter that never reaches the HTML. So an external assistant reading
-your site cannot tell a reference page from an explanation page, and that is the
+your site cannot tell a reference page from an [explanation page](explanation-docs.md), and that is the
 single most useful distinction you have.
 
 ## The golden path
@@ -375,7 +375,7 @@ same reason nobody hand-writes an [API reference](api-reference-generation.md).
 
 ### Why `about` carries the Diátaxis type
 
-Schema.org has no field for "this is a how-to guide rather than an explanation
+Schema.org has no field for "this is a [how-to guide](how-to-guides.md) rather than an explanation
 of the same subject". `TechArticle` has `proficiencyLevel` and
 `dependencies`, and nothing for genre.
 

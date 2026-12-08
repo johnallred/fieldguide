@@ -64,7 +64,7 @@ whether a sentence applies to them before reading it.
 **It is easy to mistake for neighboring skills.** It is not literary writing,
 where voice and variety are virtues; in documentation, a synonym introduced for
 variety is a defect. It is not marketing, where adjectives do the work; in a
-how-to guide they hide missing facts. It is not simplification, which makes text
+[how-to guide](how-to-guides.md) they hide missing facts. It is not simplification, which makes text
 shorter by making it less true. And it is not brevity for its own sake: a
 reference page should be exhaustive, and a tutorial is as long as the learner
 needs.
@@ -347,7 +347,7 @@ scores mostly measure sentence length, which the linter already handles.
 **How to explain it.** Do not call your writing clear and
 concise; everyone does. Describe a specific edit and its cost. "The page
 documented a flag accurately in 140 words of history. I moved the history to an
-explanation page, put the default in the first sentence, added a table for
+[explanation page](explanation-docs.md), put the default in the first sentence, added a table for
 choosing a value and a line on what happens if you set it too high. The reader
 reaches the answer in one sentence instead of five, and nothing true was lost."
 

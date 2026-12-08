@@ -47,7 +47,7 @@ that doubles as a sanity check, followed by links to what to explore next.
 
 **The quickstart sits between two other page types and is often confused with
 both.** Diátaxis separates the [tutorial](tutorial-design.md), which serves a
-learner at study, from the how-to guide, which serves a competent user at work
+learner at study, from the [how-to guide](how-to-guides.md), which serves a competent user at work
 and may offer alternatives. A quickstart borrows the tutorial's managed,
 single-route shape and the how-to guide's indifference to teaching. It is not
 trying to build understanding, only to prove the product works and that the

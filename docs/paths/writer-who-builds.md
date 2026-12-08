@@ -15,10 +15,10 @@ generated: true
 
 The craft and the working relationships, which no pipeline substitutes for.
 
-**15 concepts, roughly 55 hours.** The order matters:
+**17 concepts, roughly 61 hours.** The order matters:
 where a step builds on an earlier one, it says so.
 
-**Assumed before step 1.** This path does not teach [Git authoring workflows for writers](../concepts/git-authoring.md), [Style guides and terminology management](../concepts/style-guide.md), [Documentation CI](../concepts/documentation-ci.md), [Content lifecycle and governance](../concepts/content-lifecycle.md) and [Metadata for navigation and retrieval](../concepts/metadata.md). Each step below repeats what it assumes.
+**Assumed before step 1.** This path does not teach [Diátaxis](../concepts/diataxis.md), [Git authoring workflows for writers](../concepts/git-authoring.md), [Style guides and terminology management](../concepts/style-guide.md), [Documentation CI](../concepts/documentation-ci.md), [Content lifecycle and governance](../concepts/content-lifecycle.md) and [Metadata for navigation and retrieval](../concepts/metadata.md). Each step below repeats what it assumes.
 
 **Shared with other paths.** 4 of these steps, roughly 18 hours, also appear in another path. Each is marked below; if you have done it there, skip it here.
 
@@ -30,13 +30,29 @@ Writing developer documentation a reader can act on without asking you a questio
 
 Also in: [The first week](first-week.md).
 
-## 2. [Reading code to verify accuracy](../concepts/reading-code-to-verify.md)
+## 2. [Writing how-to guides](../concepts/how-to-guides.md)
+
+`supporting` · practice it · 3h
+
+Writing task pages that take a competent reader from a goal to done without stopping to teach.
+
+Assumes, from outside this path: [Diátaxis](../concepts/diataxis.md).
+
+## 3. [Writing explanation](../concepts/explanation-docs.md)
+
+`supporting` · practice it · 3h
+
+Writing the pages that say why a system is built the way it is, and what that design costs.
+
+Assumes, from outside this path: [Diátaxis](../concepts/diataxis.md).
+
+## 4. [Reading code to verify accuracy](../concepts/reading-code-to-verify.md)
 
 `core` · practice it · 5h
 
 Reading code and APIs to verify a page is accurate, and writing examples that work.
 
-## 3. [Treating docs, setup and samples as one product](../concepts/docs-as-product.md)
+## 5. [Treating docs, setup and samples as one product](../concepts/docs-as-product.md)
 
 `core` · practice it · 3h
 
@@ -44,13 +60,13 @@ Treating setup, runnable samples and documentation as one product the developer 
 
 Also in: [The first week](first-week.md) and [The developer educator](developer-educator.md).
 
-## 4. [A systems mindset](../concepts/systems-mindset.md)
+## 6. [A systems mindset](../concepts/systems-mindset.md)
 
 `core` · practice it · 2h
 
 Fixing the class of problem rather than the single instance in front of you.
 
-## 5. [Giving architecture owners implementation feedback](../concepts/implementation-feedback.md)
+## 7. [Giving architecture owners implementation feedback](../concepts/implementation-feedback.md)
 
 `core` · practice it · 3h
 
@@ -58,13 +74,13 @@ Telling architecture owners what works, breaks and scales, so content models and
 
 Builds on, earlier in this path: A systems mindset.
 
-## 6. [Extracting tribal knowledge](../concepts/sme-interviews.md)
+## 8. [Extracting tribal knowledge](../concepts/sme-interviews.md)
 
 `core` · practice it · 3h
 
 Getting tribal knowledge out of experts' heads and into tooling, templates and self-service paths.
 
-## 7. [Reviewing documentation](../concepts/docs-review.md)
+## 9. [Reviewing documentation](../concepts/docs-review.md)
 
 `supporting` · practice it · 3h
 
@@ -74,7 +90,7 @@ Assumes, from outside this path: [Git authoring workflows for writers](../concep
 
 Also in: [The documentation engineer](docs-engineer.md).
 
-## 8. [Working with engineers as sources](../concepts/working-with-engineers.md)
+## 10. [Working with engineers as sources](../concepts/working-with-engineers.md)
 
 `supporting` · practice it · 3h
 
@@ -82,19 +98,19 @@ Working with engineering, product, security and partner teams so every release s
 
 Builds on, earlier in this path: Extracting tribal knowledge and Reviewing documentation.
 
-## 9. [Developer advocacy](../concepts/developer-advocacy.md)
+## 11. [Developer advocacy](../concepts/developer-advocacy.md)
 
 `supporting` · practice it · 3h
 
 Working with engineering, product and advocates so each new capability ships with tested documentation.
 
-## 10. [User stories as a documentation standard](../concepts/user-stories.md)
+## 12. [User stories as a documentation standard](../concepts/user-stories.md)
 
 `supporting` · read it · 2h
 
 Turning user stories into a documentation standard that templates can enforce.
 
-## 11. [Release readiness for documentation](../concepts/release-readiness.md)
+## 13. [Release readiness for documentation](../concepts/release-readiness.md)
 
 `core` · practice it · 4h
 
@@ -104,13 +120,13 @@ Assumes, from outside this path: [Documentation CI](../concepts/documentation-ci
 
 Also in: [The API writer](reference-and-releases.md).
 
-## 12. [Prompting for content work](../concepts/prompting.md)
+## 14. [Prompting for content work](../concepts/prompting.md)
 
 `core` · practice it · 3h
 
 Writing prompts for drafting, rewriting and checking content, and knowing where they fail.
 
-## 13. [Judging where AI can be trusted](../concepts/ai-trust-judgment.md)
+## 15. [Judging where AI can be trusted](../concepts/ai-trust-judgment.md)
 
 `core` · practice it · 4h
 
@@ -118,7 +134,7 @@ Deciding where AI output can be trusted and where a human must check it.
 
 Builds on, earlier in this path: Prompting for content work.
 
-## 14. [LLMs in the content lifecycle](../concepts/llm-content-lifecycle.md)
+## 16. [LLMs in the content lifecycle](../concepts/llm-content-lifecycle.md)
 
 `core` · build something · 6h
 
@@ -128,7 +144,7 @@ Builds on, earlier in this path: Prompting for content work.
 
 Assumes, from outside this path: [Content lifecycle and governance](../concepts/content-lifecycle.md).
 
-## 15. [Documentation for partners and internal teams](../concepts/partner-documentation.md)
+## 17. [Documentation for partners and internal teams](../concepts/partner-documentation.md)
 
 `context` · practice it · 3h
 

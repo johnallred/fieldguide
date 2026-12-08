@@ -388,7 +388,7 @@ invites you to use. Every real bug I have had in this area came from that, and
 none of them raised an exception. They returned numbers."
 
 **The follow-up is a worked example, and this one is short.** Counting the prose
-in a 120-page corpus: the naive `split()` is 15 percent high. Front matter
+in this guide when it held 120 pages: the naive `split()` is 15 percent high. Front matter
 accounts for two points, HTML comments for five hundredths of one, and code
 fences for thirteen. So the single distinction worth making is that code is
 not prose, and it is exactly the one a line-oriented program cannot make
@@ -438,7 +438,7 @@ and 153 tests operating on a documentation tree as data, and this guide's own
 `src/fieldguide/fences.py` exists because three successive naive versions
 returned plausible wrong answers; every figure above is reproducible from the
 two repositories. What is not demonstrated is scale: the largest corpus here is
-120 pages, and nothing on this page has been tested against the tens of
+123 pages, and nothing on this page has been tested against the tens of
 thousands where streaming, incremental parsing and caching would start to
 matter.
 

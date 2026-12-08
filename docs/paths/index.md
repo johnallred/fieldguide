@@ -61,7 +61,7 @@ Every automated gate that stops documentation rotting, in the order worth adding
 
 Reference generated from the source, checked against it, and versioned with each release.
 
-8 concepts, roughly 29 hours.
+9 concepts, roughly 32 hours.
 
 ### [The knowledge engineer](knowledgeops.md)
 
@@ -101,7 +101,7 @@ Taking a lab from a working draft to one that is tested nightly, published on ev
 
 The craft and the working relationships, which no pipeline substitutes for.
 
-15 concepts, roughly 55 hours.
+17 concepts, roughly 61 hours.
 
 ## Once the work is real
 

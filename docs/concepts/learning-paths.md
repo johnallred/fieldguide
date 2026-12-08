@@ -103,7 +103,7 @@ the reader.
 This matters because [Diátaxis](diataxis.md) organizes content by its kind, and a reader
 does not arrive with a kind. They arrive with a job.
 
-A corpus sorted into tutorials, how-to guides, reference and explanation is
+A corpus sorted into [tutorials](tutorial-design.md), [how-to guides](how-to-guides.md), [reference](reference-docs.md) and [explanation](explanation-docs.md) is
 navigable and gives no answer to "I started on Monday, what do I read first".
 The four quadrants are an authoring discipline and a filing system; a path is
 the reading order that the filing system deliberately does not encode. Structured
@@ -117,7 +117,7 @@ prerequisites that anything verifies.
 
 ## The golden path
 
-Validate a real curriculum: twelve paths over 120 concepts. Find that the
+Validate a real curriculum: twelve paths over 123 concepts. Find that the
 ordering claim holds, that coverage did not hold until it was measured, and
 that the promise made at the top of every path page was false. About thirty-five minutes.
 
@@ -143,12 +143,12 @@ against the [prerequisite graph](knowledge-architecture.md).
   prove-it                15 steps  59h
   content-architect       17 steps  60h
   docs-engineer           18 steps  69h
-  reference-and-releases   8 steps  29h
+  reference-and-releases   9 steps  32h
   knowledgeops            18 steps  87h
   answer-engines           8 steps  24h
   developer-educator      19 steps  77h
   lab-engineer             9 steps  43h
-  writer-who-builds       15 steps  55h
+  writer-who-builds       17 steps  61h
   prove-the-outcomes      11 steps  40h
   domain-context           6 steps  24h
 ```
@@ -171,7 +171,7 @@ for learning_path in reg.paths:
 learning paths that teach a concept before its prerequisite: 0
 ```
 
-Zero across twelve paths and 154 steps, and not because the paths were written
+Zero across twelve paths and 157 steps, and not because the paths were written
 carefully. They were reordered twice to satisfy this check when it was first
 added. That is the check paying for itself: a curriculum nobody validates
 drifts out of order the first time a concept gains a prerequisite.
@@ -250,7 +250,7 @@ information is the one the reader sees while deciding.
 A path makes a claim about a subset. Ask what the subsets add up to:
 
 ```
-concepts reachable through some path: 117/120
+concepts reachable through some path: 120/123
 concepts in no path at all:             3
    of those, core tier:                 0
    of those, with a recorded reason:    3
@@ -272,13 +272,13 @@ a measurement of the thing it lives in.
 Then the mirror image:
 
 ```
-concepts in exactly one path: 92
+concepts in exactly one path: 95
 most reused: diataxis 4, documentation-ci 4, docs-as-product 3, docs-as-code 3
 ```
 
-Ninety-two concepts carry one path each. A path that is the sole route to
+Ninety-five concepts carry one path each. A path that is the sole route to
 three quarters of the corpus is doing navigation work, not curriculum work, and
-that is the honest reading of what twelve paths over 120 concepts produce.
+that is the honest reading of what twelve paths over 123 concepts produce.
 
 **Step 6: which of the two gaps to fix**
 
@@ -311,7 +311,7 @@ measured gaps that pull in opposite directions.
 | Covers | Everything, filed | A chosen subset | Everything |
 | Written by | The content model | Judgment | A topological sort |
 | Claims | This is a how-to | This subset, this order | No cycles |
-| Fails by | Miscategorising | Omitting, or over-including | Being 120 steps long |
+| Fails by | Miscategorising | Omitting, or over-including | Being 123 steps long |
 
 This guide generates all three from one registry, which is the argument for
 keeping a path as data. The study plan is the honest fallback for the three
@@ -440,7 +440,7 @@ not exist, and the order can be checked against the prerequisite graph."
 
 **The follow-up is what the check actually caught, and here the numbers are
 worth stating precisely.** Ordering came out at zero violations across twelve
-paths and 154 steps, and only because two paths were reordered when the check
+paths and 157 steps, and only because two paths were reordered when the check
 was added. The interesting number is the one the validator deliberately does
 not check: 53 step-prerequisite pairs point outside their path, and on
 `prove-it` ten of fifteen steps depend on something it never teaches.
@@ -459,7 +459,7 @@ them; closing the coverage gap means more or wider paths, which worsens the prer
 is a clean answer. What I would not defend is where this started, with both
 gaps unmeasured and a promise on every page that the data contradicted.
 
-**One sharper point.** Ninety-two of the 120 concepts sit in exactly one path.
+**One sharper point.** Ninety-five of the 123 concepts sit in exactly one path.
 A path that is the sole route to most of a corpus is doing navigation work
 rather than curriculum work, and calling it curriculum obscures that the real
 need was [findability](findability.md).
@@ -479,7 +479,7 @@ check and a coverage report in CI, and an entry state computed per path.
 3. Count how many paths each item appears in. Anything appearing once is
    navigation, not curriculum, and should probably be solved by search instead.
 
-**How to tell it is working.** This guide holds twelve paths over 120 concepts in `concepts.yaml`, generates every path page from them, and
+**How to tell it is working.** This guide holds twelve paths over 123 concepts in `concepts.yaml`, generates every path page from them, and
 fails CI on an ordering violation; the entry-state paragraph and its test were
 added by the exercise above. The honest limits: no reader has completed any of
 these paths, so there is no evidence the orders are *good*, only that they are

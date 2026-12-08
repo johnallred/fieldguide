@@ -137,7 +137,7 @@ longest sentence per page: mean 50   max 103 (tutorial-design)
 ```
 
 (Steps 1 to 3b record runs over 82 and then 106 pages, kept because each one
-exposed a defect. Step 4 onward is the corpus as it stands, at 120 pages.)
+exposed a defect. Step 4 onward is the corpus as it stood at 120 pages.)
 
 A 103-word sentence would be remarkable. Look at it:
 
@@ -459,7 +459,7 @@ numbers.** Mean sentence length on my corpus is 16.0 words, which is healthy
 and useless. A reader never meets an average, so the metric I act on is the
 per-page maximum: 59 of 106 pages once carried a sentence over 45 words and six
 carried one over 60. After an editing pass, 27 pages and none, and today 43 of
-120 with none over 55, after the overview and further-reading
+123 with none over 55, after the overview and further-reading
 sections roughly doubled the prose. The honest part
 of that story is that fixing the sentence splitter accounted for as much of the
 improvement as the editing did, because it had never treated a sentence ending

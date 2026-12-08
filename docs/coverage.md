@@ -12,13 +12,13 @@ generated: true
 
 # Coverage
 
-**120 of 120 concepts written.** 0 drafted, 0 planned.
+**123 of 123 concepts written.** 0 drafted, 0 planned.
 
 Each row names the concept and the day-to-day work that needs it.
 
 ## Where this list comes from
 
-- **120 of 120** concepts name the work that needs them.
+- **123 of 123** concepts name the work that needs them.
 
 Each concept's work line is printed next to it, so a reader can judge whether it
 earns their time rather than taking the list on trust.
@@ -41,6 +41,9 @@ earns their time rather than taking the list on trust.
 | [Security guidance as encoded standard](concepts/security-documentation.md) | supporting | practice it | 3h | :material-check: complete | Encoding security guidance into templates, validators and workflows rather than static pages. |
 | [Single-sourcing and content reuse](concepts/single-sourcing.md) | supporting | practice it | 3h | :material-check: complete | Writing a fact once and reusing it wherever it appears, so documentation scales across products. |
 | [Style guides and terminology management](concepts/style-guide.md) | supporting | read it | 2h | :material-check: complete | Keeping voice and terminology consistent across many authors, and enforcing it in the same tools as code. |
+| [Writing explanation](concepts/explanation-docs.md) | supporting | practice it | 3h | :material-check: complete | Writing the pages that say why a system is built the way it is, and what that design costs. |
+| [Writing how-to guides](concepts/how-to-guides.md) | supporting | practice it | 3h | :material-check: complete | Writing task pages that take a competent reader from a goal to done without stopping to teach. |
+| [Writing reference documentation](concepts/reference-docs.md) | supporting | practice it | 3h | :material-check: complete | Writing and maintaining reference a reader can scan for one fact and trust. |
 
 ## Docs-as-code toolchain
 

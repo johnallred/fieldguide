@@ -13,7 +13,7 @@ agents, measure whether any of it worked, and automate the publishing, testing
 and monitoring that keep it true.
 
 Different titles, the same discipline, and no settled curriculum for it
-anywhere. This is an attempt at one: **120 concepts, each with a golden path,
+anywhere. This is an attempt at one: **123 concepts, each with a golden path,
 each naming the day-to-day work that needs it.**
 
 ---
@@ -121,7 +121,7 @@ verifies generated pages are current without rewriting them; CI runs that check.
 ## How it is organized
 
 ```
-concepts.yaml            the curriculum: 120 concepts, 12 paths, the checklist
+concepts.yaml            the curriculum: 123 concepts, 12 paths, the checklist
 terms.yaml               wording that names a concept, and list items that have no page
 src/fieldguide/
   registry.py              the model and every validator
@@ -131,9 +131,9 @@ src/fieldguide/
 docs/
   index.md                 three ways in
   coverage.md              GENERATED: every concept and the line behind it
-  study-plan.md            GENERATED: topological sort of all 120
+  study-plan.md            GENERATED: topological sort of all 123
   paths/                   GENERATED: twelve learning paths
-  concepts/                120 pages, all written
+  concepts/                123 pages, all written
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
 tests/                   293 tests, including tests against the real registry
@@ -190,7 +190,7 @@ for how it was checked.
 
 ## Status
 
-**120 of 120 concepts written**, across all ten categories, in dependency order
+**123 of 123 concepts written**, across all ten categories, in dependency order
 so every page links backwards to something that exists. `fieldguide status`
 prints the breakdown by category and tier.
 

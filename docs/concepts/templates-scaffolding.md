@@ -190,11 +190,11 @@ for c in reg.concepts:
 ```
 
 ```
-concepts scaffolded: 120
+concepts scaffolded: 123
 scaffolded pages failing the section contract: 0
 ```
 
-All 120 pass. When this first ran it scaffolded only the 27 concepts still
+All 123 pass. When this first ran it scaffolded only the 27 concepts still
 planned; every concept is written now, so it scaffolds all of them, which is
 the stronger test. This check belongs in CI, not in a one-off
 script, because the two modules are edited independently.

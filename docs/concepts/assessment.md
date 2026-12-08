@@ -133,7 +133,7 @@ check had already reported 82 of 82. One of the two is wrong.
 
 (Steps 1 to 3 were run when the corpus was 82 pages, and are kept because they
 are what exposed the defect. Step 4 records the 106-page corpus where the
-classifier was corrected, then the corpus as it stands, at 120 pages.)
+classifier was corrected, then the corpus as it stood at 120 pages.)
 
 **Step 2: it is two labels again**
 
@@ -489,7 +489,7 @@ state a success criterion, and one task rewritten into predict-then-check.
    ten minutes. It does not scale, it is still the best instrument available,
    and it will contradict at least one thing you believe.
 
-**How to tell it is working.** The measurement above runs
+**How to tell it is working.** The measurement above ran
 against this guide's 120 pages and is reproducible from the repository;
 what it establishes is that 360 tasks are well formed and that 141 of them are
 assessable, against a classifier scored on sixty hand-labeled tasks rather

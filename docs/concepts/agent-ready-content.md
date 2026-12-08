@@ -382,8 +382,8 @@ PY
 **What you built.** Three artifacts and three distinct failure modes.
 
 Failure A is the one worth dwelling on. Both chunks are topically relevant to a
-question about batching cost. One is a how-to guide telling a developer to use
-1 or 2; the other is an explanation page saying every consumer must tolerate
+question about batching cost. One is a [how-to guide](how-to-guides.md) telling a developer to use
+1 or 2; the other is an [explanation page](explanation-docs.md) saying every consumer must tolerate
 duplicate delivery. **Only one of them can answer "what should I do", and
 nothing about better embeddings distinguishes them.** The `kind` field does.
 

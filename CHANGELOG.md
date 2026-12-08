@@ -17,6 +17,18 @@ an `Added` heading.
 
 ### Added
 
+- Three concept pages that give the remaining Diátaxis kinds a page each,
+  beside Designing tutorials:
+  [Writing how-to guides](docs/concepts/how-to-guides.md),
+  [Writing reference documentation](docs/concepts/reference-docs.md) and
+  [Writing explanation](docs/concepts/explanation-docs.md). Each golden path
+  builds a small checker: one that runs a guide from its stated starting
+  state, one that holds a reference table to the parser it describes, and one
+  that keeps commands out of an explanation and asks for its alternatives and
+  costs.
+- `terms.yaml`, the wording that names each concept and the list items that
+  have no page, and `tests/test_list_links.py`, which fails when an item in a
+  list names a concept and is not linked while others in the list are.
 - A weekly freshness monitor (`scripts/freshness.py`) comparing each
   demonstration note with the file it describes, keeping one GitHub issue
   current, and the GitHub API client it uses (`scripts/github_api.py`).

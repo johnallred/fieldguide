@@ -512,7 +512,7 @@ for. That is what an eval set is for.
 
 Topical relevance is not enough. "How do I raise throughput" and "why would I
 batch requests" are about the same subject, and only one of them can be
-answered by an explanation page. A retriever returning the right subject in the
+answered by an [explanation page](explanation-docs.md). A retriever returning the right subject in the
 wrong genre produces an assistant that confidently answers a different question
 than the one asked, and hit@1 cannot see it.
 

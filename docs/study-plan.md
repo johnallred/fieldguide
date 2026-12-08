@@ -98,7 +98,7 @@ because a core concept assumes them, and they are marked.
 70. [Treating docs, setup and samples as one product](concepts/docs-as-product.md) · 3h
 71. [llms.txt and llms-full.txt](concepts/llms-txt.md) · 2h
 
-## Everything (120 concepts)
+## Everything (123 concepts)
 
 | # | Concept | Category | Tier | Time |
 |---|---|---|---|---|
@@ -221,4 +221,7 @@ because a core concept assumes them, and they are marked.
 | 117 | [Versioned documentation](concepts/versioning.md) | Docs-as-code toolchain | supporting | 3h |
 | 118 | [Working with engineers as sources](concepts/working-with-engineers.md) | Ways of working | supporting | 3h |
 | 119 | [Writing custom linters](concepts/custom-linters.md) | Quality automation and documentation CI | supporting | 5h |
-| 120 | [llms.txt and llms-full.txt](concepts/llms-txt.md) | AI-ready content and agents | core | 2h |
+| 120 | [Writing explanation](concepts/explanation-docs.md) | Information and knowledge architecture | supporting | 3h |
+| 121 | [Writing how-to guides](concepts/how-to-guides.md) | Information and knowledge architecture | supporting | 3h |
+| 122 | [Writing reference documentation](concepts/reference-docs.md) | Information and knowledge architecture | supporting | 3h |
+| 123 | [llms.txt and llms-full.txt](concepts/llms-txt.md) | AI-ready content and agents | core | 2h |

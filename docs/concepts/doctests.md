@@ -31,7 +31,7 @@ edited separately.
 
 ## Overview
 
-Reference documentation earns trust by showing a function in use: call it with
+[Reference documentation](reference-docs.md) earns trust by showing a function in use: call it with
 these arguments and you get this back. That example is the part of a docstring a
 reader is most likely to copy, and it is the part least likely to be checked
 when the function changes. A doctest closes that gap by making the example

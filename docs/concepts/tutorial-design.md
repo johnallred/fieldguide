@@ -50,7 +50,7 @@ That idea runs through most current advice: get the reader doing something real
 at once, cut what does not serve the task, and support recovery from errors.
 
 **Diátaxis gives the current vocabulary.** Daniele Procida's framework defines a
-tutorial as a lesson for someone acquiring a skill, distinct from a how-to guide
+tutorial as a lesson for someone acquiring a skill, distinct from a [how-to guide](how-to-guides.md)
 for someone who already has it and needs a task done. Its tutorial principles
 include showing the learner where they are going, delivering visible results
 early and often, and keeping options and alternatives off the path. The
@@ -88,7 +88,7 @@ finishes.
 minimize explanation and link to it instead; this page lists explanation as
 essential. Both hold once the scope is clear. Each step needs enough explanation
 to say what it does and what the reader should notice. Why the system is
-designed that way belongs on an explanation page, as the "What to cut" table
+designed that way belongs on an [explanation page](explanation-docs.md), as the "What to cut" table
 says.
 
 **The limits of tutorial design are reliability and evidence.** A tutorial

@@ -109,6 +109,9 @@ aliases:
   - Docusaurus
   embeddings:
   - embeddings
+  explanation-docs:
+  - explanation
+  - explanation pages
   findability:
   - findability
   - findable
@@ -133,6 +136,11 @@ aliases:
   guided-workflows:
   - guided workflows
   - guided workflow
+  how-to-guides:
+  - how-to guides
+  - how-to guide
+  - how-tos
+  - how-to
   implementation-feedback:
   - implementation feedback
   information-architecture:
@@ -202,6 +210,10 @@ aliases:
   - code accuracy
   realtime-systems:
   - real-time systems
+  reference-docs:
+  - reference documentation
+  - reference
+  - reference pages
   release-notes:
   - release notes
   release-readiness:
@@ -261,6 +273,7 @@ aliases:
   - time-to-first-success
   tutorial-design:
   - tutorials
+  - tutorial
   usd-omniverse:
   - OpenUSD
   vector-stores:
@@ -289,14 +302,10 @@ no_page:
     Candidate only if 'designing defaults' grows into its own practice.
   drop-off: cognitive-load. A metric; covered by docs-analytics.
   extension mechanism: static-site-generators. A generator facet; covered there.
-  how-to guides: openapi ('guides'). Diataxis has pages for tutorials (tutorial-design) but not for how-to
-    guides or explanation. Candidate.
   issue trackers: docs-analytics. A feedback source; covered by developer-feedback-loops.
   landing pages: 'diataxis. No page on writing section or product landing pages. Candidate: it sits between
     information-architecture and findability.'
   pre-commit hooks: systems-mindset. Covered by documentation-ci and git-authoring.
-  reference documentation: diataxis. Hand-written reference has no page of its own (api-reference-generation
-    and openapi cover generated reference). Candidate, alongside how-to guides.
   retention data: time-to-first-success. A metric; covered by assessment.
   sidebar model: docusaurus. Covered by information-architecture.
   simulators: gpu-computing. Covered by robotics-sim.

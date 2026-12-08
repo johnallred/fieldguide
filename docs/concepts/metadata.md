@@ -154,7 +154,7 @@ hand-written by diataxis:    {'how-to': 22, 'explanation': 46}
 pages**. The placeholder generator hardcoded `reference`, so that value meant
 "not written yet" while no real page used it.
 
-A filter for reference documentation would have returned exclusively stubs.
+A filter for [reference documentation](reference-docs.md) would have returned exclusively stubs.
 
 **Step 3: count the readers**
 

@@ -49,7 +49,7 @@ all. Authors skip the third clause most often, and it catches the worst waste:
 pages that describe a capability because it exists, not because anyone needs it.
 
 **The story is a friendly front end to [Diátaxis](diataxis.md).** Diátaxis asks
-what kind of page this is; the story asks who wants what. A how-to guide in
+what kind of page this is; the story asks who wants what. A [how-to guide](how-to-guides.md) in
 Diátaxis is goal oriented and written from the reader's perspective, which is
 exactly what a story states. That is why the format fits how-to guides and
 tutorials and does not fit reference, explanation or troubleshooting pages,

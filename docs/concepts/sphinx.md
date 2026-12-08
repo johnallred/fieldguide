@@ -110,7 +110,7 @@ cross-project checking through `intersphinx`.
 
 ## The golden path
 
-Generate reference documentation from real source, then rename the function and
+Generate [reference documentation](reference-docs.md) from real source, then rename the function and
 watch the build fail. About forty minutes.
 
 Committed as `drills/sphinx_autodoc.py`, which runs both states in one go. It

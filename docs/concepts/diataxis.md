@@ -18,14 +18,16 @@ tags: [ia, core]
 
 **Prerequisites:** [Information architecture](information-architecture.md)
 
-**Leads to:** [Designing tutorials](tutorial-design.md), [Golden paths](golden-paths.md), [Learning paths and curriculum](learning-paths.md)
+**Leads to:** [Designing tutorials](tutorial-design.md), [Golden paths](golden-paths.md), [Learning paths and curriculum](learning-paths.md), [Writing explanation](explanation-docs.md), [Writing how-to guides](how-to-guides.md), [Writing reference documentation](reference-docs.md)
 
 ## What it is
 
 A claim that documentation serves four separate needs, and that a page trying
-to serve more than one serves none of them well. The four are **tutorials**
-(learning by doing), **how-to guides** (achieving a goal), **reference**
-(finding a fact), and **explanation** (understanding why).
+to serve more than one serves none of them well. The four are
+**[tutorials](tutorial-design.md)** (learning by doing), **[how-to
+guides](how-to-guides.md)** (achieving a goal), **[reference](reference-docs.md)**
+(finding a fact), and **[explanation](explanation-docs.md)** (understanding
+why).
 The type label is also useful to machines, which is part of what makes content [agent-ready](agent-ready-content.md).
 
 It is attributed to Daniele Procida and has been adopted as the organizing
@@ -59,10 +61,11 @@ expected the exercise to expose weak material before it improved anything.
 
 **The four types differ in who sets the goal and how the page is read.** A
 [tutorial](tutorial-design.md) is a lesson whose goal belongs to the author,
-read start to finish by someone who cannot yet choose. A how-to guide is a
-recipe for a goal the reader already has. Reference is consulted, not read, and
+read start to finish by someone who cannot yet choose. A [how-to
+guide](how-to-guides.md) is a recipe for a goal the reader already has.
+[Reference](reference-docs.md) is consulted, not read, and
 its structure mirrors the product it describes, which is why so much of it can
-be [generated](api-reference-generation.md). Explanation is the one type meant
+be [generated](api-reference-generation.md). [Explanation](explanation-docs.md) is the one type meant
 to be read away from the keyboard, and the one teams most often skip, because
 nothing breaks when it is missing.
 
@@ -289,10 +292,10 @@ them revealed a section that had been missing all along.
 
 | Type | Reader's state | Answers | Must not contain |
 |---|---|---|---|
-| **Tutorial** | Learning, no context | "Can I get something working?" | Options, alternatives, edge cases |
-| **How-to guide** | Working, competent | "How do I achieve X?" | Teaching, motivation, background |
-| **Reference** | Working, needs a fact | "What are the parameters?" | Narrative, opinion, tasks |
-| **Explanation** | Studying, wants to understand | "Why is it like this?" | Instructions |
+| **[Tutorial](tutorial-design.md)** | Learning, no context | "Can I get something working?" | Options, alternatives, edge cases |
+| **[How-to guide](how-to-guides.md)** | Working, competent | "How do I achieve X?" | Teaching, motivation, background |
+| **[Reference](reference-docs.md)** | Working, needs a fact | "What are the parameters?" | Narrative, opinion, tasks |
+| **[Explanation](explanation-docs.md)** | Studying, wants to understand | "Why is it like this?" | Instructions |
 
 ### The distinguishing tests
 
@@ -498,4 +501,7 @@ Each source was opened and checked on 30 November 2026.
 - [Information architecture](information-architecture.md), the layer this sits inside
 - [Content models](content-model.md), how to make the type a validated field
 - [Designing tutorials](tutorial-design.md), the hardest of the four to write well
+- [Writing how-to guides](how-to-guides.md), the type most pages already are, and the one that can be tested by running it
+- [Writing reference documentation](reference-docs.md), the type that has to mirror the product and be checked against it
+- [Writing explanation](explanation-docs.md), the type teams skip because nothing breaks without it
 - [Golden paths](golden-paths.md), the tutorial done properly

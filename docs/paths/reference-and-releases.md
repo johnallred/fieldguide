@@ -16,14 +16,22 @@ generated: true
 
 Reference generated from the source, checked against it, and versioned with each release.
 
-**8 concepts, roughly 29 hours.** The order matters:
+**9 concepts, roughly 32 hours.** The order matters:
 where a step builds on an earlier one, it says so.
 
-**Assumed before step 1.** This path does not teach [Markdown and its dialects](../concepts/markdown.md), [Choosing a static site generator](../concepts/static-site-generators.md), [Docs-as-code](../concepts/docs-as-code.md), [Code-sample validation](../concepts/code-sample-validation.md), [Documentation CI](../concepts/documentation-ci.md) and [Technical writing as a craft](../concepts/technical-writing.md). Each step below repeats what it assumes.
+**Assumed before step 1.** This path does not teach [Diátaxis](../concepts/diataxis.md), [Markdown and its dialects](../concepts/markdown.md), [Choosing a static site generator](../concepts/static-site-generators.md), [Docs-as-code](../concepts/docs-as-code.md), [Code-sample validation](../concepts/code-sample-validation.md), [Documentation CI](../concepts/documentation-ci.md) and [Technical writing as a craft](../concepts/technical-writing.md). Each step below repeats what it assumes.
 
 **Shared with other paths.** 1 of these steps, roughly 4 hours, also appears in another path. Each is marked below; if you have done it there, skip it here.
 
-## 1. [reStructuredText](../concepts/restructuredtext.md)
+## 1. [Writing reference documentation](../concepts/reference-docs.md)
+
+`supporting` · practice it · 3h
+
+Writing and maintaining reference a reader can scan for one fact and trust.
+
+Assumes, from outside this path: [Diátaxis](../concepts/diataxis.md).
+
+## 2. [reStructuredText](../concepts/restructuredtext.md)
 
 `supporting` · practice it · 3h
 
@@ -31,7 +39,7 @@ Maintaining docs written in reStructuredText, usually alongside a Sphinx build.
 
 Assumes, from outside this path: [Markdown and its dialects](../concepts/markdown.md).
 
-## 2. [Sphinx](../concepts/sphinx.md)
+## 3. [Sphinx](../concepts/sphinx.md)
 
 `core` · build something · 6h
 
@@ -41,7 +49,7 @@ Builds on, earlier in this path: reStructuredText.
 
 Assumes, from outside this path: [Choosing a static site generator](../concepts/static-site-generators.md).
 
-## 3. [Generated API reference](../concepts/api-reference-generation.md)
+## 4. [Generated API reference](../concepts/api-reference-generation.md)
 
 `core` · practice it · 4h
 
@@ -49,7 +57,7 @@ Producing reference documentation from the code itself, so it assumes no prior c
 
 Assumes, from outside this path: [Docs-as-code](../concepts/docs-as-code.md).
 
-## 4. [OpenAPI and REST reference](../concepts/openapi.md)
+## 5. [OpenAPI and REST reference](../concepts/openapi.md)
 
 `supporting` · practice it · 4h
 
@@ -57,7 +65,7 @@ Documenting any HTTP API from its contract, and keeping that contract and the re
 
 Builds on, earlier in this path: Generated API reference.
 
-## 5. [Doctests and executable docstrings](../concepts/doctests.md)
+## 6. [Doctests and executable docstrings](../concepts/doctests.md)
 
 `supporting` · practice it · 2h
 
@@ -65,7 +73,7 @@ Keeping examples in docstrings executable, so they fail when the code changes.
 
 Assumes, from outside this path: [Code-sample validation](../concepts/code-sample-validation.md).
 
-## 6. [Versioned documentation](../concepts/versioning.md)
+## 7. [Versioned documentation](../concepts/versioning.md)
 
 `supporting` · practice it · 3h
 
@@ -73,7 +81,7 @@ Publishing documentation for more than one release at once, and keeping readers 
 
 Assumes, from outside this path: [Choosing a static site generator](../concepts/static-site-generators.md).
 
-## 7. [Release readiness for documentation](../concepts/release-readiness.md)
+## 8. [Release readiness for documentation](../concepts/release-readiness.md)
 
 `core` · practice it · 4h
 
@@ -83,7 +91,7 @@ Assumes, from outside this path: [Documentation CI](../concepts/documentation-ci
 
 Also in: [The writer who builds](writer-who-builds.md).
 
-## 8. [Release notes and changelogs](../concepts/release-notes.md)
+## 9. [Release notes and changelogs](../concepts/release-notes.md)
 
 `supporting` · practice it · 3h
 

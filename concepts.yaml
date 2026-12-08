@@ -84,6 +84,39 @@ concepts:
       - "Deciding whether a page is a tutorial, a how-to, reference or explanation, and keeping it to one of them."
     status: complete
 
+  - id: how-to-guides
+    name: Writing how-to guides
+    category: ia
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [diataxis]
+    in_practice:
+      - "Writing task pages that take a competent reader from a goal to done without stopping to teach."
+    status: complete
+
+  - id: reference-docs
+    name: Writing reference documentation
+    category: ia
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [diataxis]
+    in_practice:
+      - "Writing and maintaining reference a reader can scan for one fact and trust."
+    status: complete
+
+  - id: explanation-docs
+    name: Writing explanation
+    category: ia
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [diataxis]
+    in_practice:
+      - "Writing the pages that say why a system is built the way it is, and what that design costs."
+    status: complete
+
   - id: content-model
     name: Content models
     category: ia
@@ -1519,6 +1552,7 @@ paths:
     audience: Someone who owns the API reference and the versioned docs for a product that ships releases.
     summary: Reference generated from the source, checked against it, and versioned with each release.
     concepts:
+      - reference-docs
       - restructuredtext
       - sphinx
       - api-reference-generation
@@ -1619,6 +1653,8 @@ paths:
     summary: The craft and the working relationships, which no pipeline substitutes for.
     concepts:
       - technical-writing
+      - how-to-guides
+      - explanation-docs
       - reading-code-to-verify
       - docs-as-product
       - systems-mindset

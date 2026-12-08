@@ -79,4 +79,4 @@ tells you.
 ## Related
 
 - [Why the curriculum is a data file](why-a-registry.md)
-- [Coverage](../coverage.md), where the line behind all 120 is printed
+- [Coverage](../coverage.md), where the line behind all 123 is printed
