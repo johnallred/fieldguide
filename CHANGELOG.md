@@ -62,6 +62,14 @@ an `Added` heading.
 
 ### Changed
 
+- Ephemeral lab environments: a failure classification (content bug,
+  environment change, account or policy, quota, flaky check, checker defect)
+  replaces the flake-rate table; monitoring is two tiers, paging only for a
+  gating failure on a scheduled lab or a teardown failure, with the rest in a
+  digest; retries only for checks marked timing-sensitive; new answers on
+  watching outside changes through a dependency inventory and on joining
+  learner data with run results.
+
 - Lab publishing is recorded as fully demonstrated: coldlab's nightly promoted
   its lab to learners on 27 November 2026 after three passing runs on one
   version.

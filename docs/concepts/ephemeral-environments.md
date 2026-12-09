@@ -322,14 +322,25 @@ carry the lab tags, because generated policies and the S3 auto-delete
 provider do not, so the tag check alone misses seven of them, and the stack check misses
 anything created outside it.
 
-### Flake rate as a signal
+### Classifying a failure
 
-| Pattern in the record | Means |
-|---|---|
-| A check that always fails | A broken lab or a broken check; easy to see |
-| A check that sometimes fails | An unexamined assumption: timing, consistency, an exit code |
-| A run that fails before any lab check | The account or its policies, not the lab |
-| An advisory check that disagrees with itself | The expectation was never a single value |
+Give every failed run one label, so the record shows patterns rather than a
+list of red runs. The owner column is who acts first.
+
+| Class | Typical sign in the record | Owner | Fix |
+|---|---|---|---|
+| Content bug | Fails at the same step on every run since a lab change | Lab author | Correct the lab; ship a new version |
+| Environment change | Fails with no lab change, often in several labs at once | Platform team | Fix the shared template or dependency; ship new versions in bulk |
+| Account or policy | Fails before any lab check runs | Platform team | Fix the account; the lab is not at fault |
+| Quota or capacity | Fails in some regions or at some times, passes later | Platform team, with the account owner | Raise the limit, spread runs, or add a fallback region |
+| Flaky check | Passes and fails on identical content | Lab author | Find the unexamined assumption: timing, consistency or an exit code |
+| Checker defect | Passes on a broken lab or fails on a working one | Lab author | Repair the check and add a case that would have caught it |
+
+Two patterns are worth reading before any pass rate. A check that sometimes
+fails is an assumption nobody examined, and an advisory check that disagrees
+with itself means the expectation was never a single value. A checker that
+passes on the untouched lab cannot fail at all, which is why [lab code
+review](lab-code-review.md) runs it there.
 
 ### Claims generated from the record
 
@@ -433,11 +444,42 @@ across several runs, then promote it to gating with a floor or a set rather than
 an exact number. Keep observations in the record and only asserted values in the
 expectations file.
 
-**Monitoring: who reads the record?** The lab's owner, weekly, starting with
-flaky checks rather than the pass rate. Generate the summary from the record on
-every run and alert on two things only: a gating failure on a lab scheduled for
-delivery, and any teardown failure. Everything else can wait for the weekly
-read; see [freshness monitoring](freshness-monitoring.md).
+**Monitoring: who reads the record, and what pages someone?** Two tiers. Page
+the owner for two things only: a gating failure on a lab scheduled for delivery,
+and any teardown failure, because one hurts learners soon and the other costs
+money now. Everything else goes to a digest the owner reads daily or weekly.
+It lists two failures in a row on any lab, a run that did not happen in its
+window, runs getting steadily slower and the same step failing across several
+labs. It also carries falling completion or rising help requests from learners. Generate the summary from the
+record on every run, and read flaky checks before the pass rate; see
+[freshness monitoring](freshness-monitoring.md). Group digest items by cause,
+so one retiring runtime is one item listing every lab it affects.
+
+**Retries: should a failed run be retried before anyone is told?** Only for a
+check marked as timing-sensitive, and then once, with the retry recorded beside
+the failure. Every other failure is evidence and stands. A harness that retries
+everything turns a flaky check into a hidden one, and a hidden flaky check is
+the one that fails during a class.
+
+**Outside changes: how do you hear about a break before a run finds it?** Keep
+an inventory of what each lab depends on (runtimes, images, roles, services and
+regions) in its [metadata](metadata.md) or a manifest, and compare it with
+deprecation notices on a schedule. AWS notifies accounts at least 180 days
+before a Lambda runtime is deprecated, through email, the Health Dashboard and
+Trusted Advisor, and AWS Health events can be delivered through EventBridge, so
+the comparison can run on the notice rather than on someone reading email. A
+notice then becomes a query that names every affected lab and its owner, and
+the fixes can ship together before the first run fails.
+
+**Learners: what does learner data add to the record?** The cases a passing run
+cannot see. Join each lab's run results with what learners do: completion by
+step, time per step against the lab's stated duration, repeated retries of one
+step and help requests by step. The two disagreements are the useful cases. A
+lab that passes its runs while learners stall is a content or clarity problem
+the harness cannot see; a lab that fails its runs while learners finish it is a
+harness, checker or environment problem. Each gets an owner, and
+[docs analytics](docs-analytics.md) covers collecting the learner side without
+keeping more than it needs.
 
 **Cost: how do you keep the bill from surprising anyone?** Measure cost per run
 from usage and published prices, set a budget alert on each lab account, and
@@ -509,7 +551,8 @@ a leak.
 
 ## Further reading
 
-Each source was opened and checked on 30 November 2026.
+Each source was opened and checked on 30 November 2026, except the last two,
+checked on 9 December 2026.
 
 - [Provision and manage accounts with Account
   Factory](https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html),
@@ -532,6 +575,15 @@ Each source was opened and checked on 30 November 2026.
   all resources from an AWS account. Useful as an orphan sweep in lab-only
   accounts, and a reminder of why such tools need guardrails.
 
+- [Runtime deprecation](https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html),
+  AWS Lambda Developer Guide. The notice period, what changes at deprecation and
+  when function creation and updates are blocked: the dates a dependency
+  inventory is compared against.
+- [What is AWS Health?](https://docs.aws.amazon.com/health/latest/ug/what-is-aws-health.html),
+  AWS Health User Guide. Account events for service changes and planned
+  activities, delivered through EventBridge, which is how a deprecation notice
+  can trigger the inventory check.
+
 ## Related
 
 - [Reproducible environments](reproducible-environments.md), the same idea for a local machine
@@ -539,3 +591,4 @@ Each source was opened and checked on 30 November 2026.
 - [Workshops and hands-on labs](workshops.md), where these environments are used
 - [Documentation CI](documentation-ci.md), where a scheduled run like this one lives
 - [Code-sample validation](code-sample-validation.md), the same assertion habit applied to samples
+- [Lab failures in a live class](lab-incidents.md), the response when a failure reaches a class before the record catches it
