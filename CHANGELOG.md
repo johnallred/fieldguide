@@ -62,6 +62,13 @@ an `Added` heading.
 
 ### Changed
 
+- Lab publishing pipelines: the version answer adds an optional semantic
+  version label, immutability for learners mid-lab and release notes from the
+  pull request; the fast route keeps its evidence with one approver, and
+  rollback is automatic only when failures begin with a new version; new
+  answers on what authors see, on the pipeline's own security, and on
+  measuring learners affected before detection.
+
 - Ephemeral lab environments: a failure classification (content bug,
   environment change, account or policy, quota, flaky check, checker defect)
   replaces the flake-rate table; monitoring is two tiers, paging only for a

@@ -351,7 +351,12 @@ would give.
 uses, recorded with every health run and shown on the published lab.
 Human-friendly version numbers can sit beside it, but decisions key on the hash.
 If you cannot say which hash a class used, you cannot decide between rollback
-and fix forward.
+and fix forward. A semantic version makes a useful label for instructors and
+support: a patch for wording, a minor version for added steps or hints, a major
+version when the objectives or the environment change. Either way a published
+version is never edited; a fix is a new version, and learners part way through
+a lab keep the version they started. Use the pull request description as the
+release note, so the author writes it once.
 
 **Promotion: how much evidence before prod?** A fixed number of consecutive
 passing runs on the same version in beta, chosen once and applied to every lab.
@@ -362,8 +367,15 @@ its own.
 **Emergencies: what may skip the wait?** Restoring a version that already passed
 in prod, and pulling a lab. Both should be one command with a recorded reason. A
 new fix does not skip the wait; if speed matters, run its beta passes back to
-back rather than nightly. GitHub environments can add a required reviewer to the
-prod step if your team wants a named approver.
+back rather than nightly, with one approver. The fast route shortens waiting and
+approval, never testing. GitHub environments can add a required reviewer to the
+prod step if your team wants a named approver. Rollback may happen
+automatically only when failures begin with a newly promoted version and the
+previous version still passes. Any other failure in prod goes to a person,
+because a version that passed and then failed with no content change will fail
+the same way after a rollback. [Lab failures in a live
+class](lab-incidents.md) covers the response when the failure is in front of
+learners.
 
 **Pulling a lab: what do learners and instructors see?** A clear unavailable
 notice in the catalog with the date and a contact, not a missing page. Notify
@@ -376,6 +388,37 @@ anyone, with error messages written for a writer, not an engineer. Each rule
 should say what to do instead, for example declaring what to wait for rather
 than sleeping. Publish the rules in the [style guide](style-guide.md) so they
 are learned before the gate rejects anything.
+
+**Author experience: what should a curriculum developer see?** Content changes
+without a terminal where possible, and one status per pull request with each
+stage green or red and a sentence a writer can act on, such as "the lab names a
+runtime Lambda no longer supports; pick a newer one". Add a [preview
+link](preview-deployments.md) to the lab as a learner will see it, the run's
+result per step, and a [scaffold](templates-scaffolding.md) that starts a new
+lab with its manifest, checker and solution script in place. Every failure
+should name who acts: the author for content, the platform team for the
+environment and the pipeline. Measure how long authors wait and how often they
+need an engineer to get a change live; those numbers are the pipeline's
+usability.
+
+**Security: what can the pipeline itself be trusted with?** As little as each
+stage needs. The test stage creates resources only in sandbox accounts and the
+release stage only publishes to the catalog; no stage holds administrator
+rights. Use short-lived credentials through OpenID Connect rather than stored
+keys, with the role's trust policy limited to the repository and branch or
+environment that may assume it. Keep build, test, pre-production and production
+in separate accounts under organization policies the pipeline cannot change.
+Require an engineer's review for changes to the pipeline, IAM policies and
+shared libraries through a code owners file and branch protection, so a content
+approval alone cannot merge them. Pin dependencies, take base images and
+runtimes from an approved list, and keep a record of who approved which version
+and where it went.
+
+**Measurement: how do you know the pipeline is working?** Count, for every
+failure that reached learners, how many learners met it before the team knew.
+That number should fall toward zero, and each incident that raises it names a
+check to add. Beside it, track the time from an author's change to prod and how
+often a published version is rolled back or pulled.
 
 **Delivery copies: what about labs copied into an LMS or a partner's catalog?**
 Publish them from the same versioned package and record which version each
@@ -438,7 +481,8 @@ answered with a version number and a decision, the same day.
 
 ## Further reading
 
-Each source was opened and checked on 30 November 2026.
+Each source was opened and checked on 30 November 2026, except the last two,
+checked on 9 December 2026.
 
 - [Canarying Releases](https://sre.google/workbook/canarying-releases/), Alec
   Warner and Štěpán Davidovič, The Site Reliability Workbook, Google and
@@ -453,6 +497,14 @@ Each source was opened and checked on 30 November 2026.
   GitHub Docs, GitHub, undated. Required reviewers, wait timers and branch
   restrictions on a deployment environment: the GitHub features for putting a
   human or a delay in front of prod.
+- [Configuring OpenID Connect in Amazon Web
+  Services](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws),
+  GitHub Docs. Short-lived AWS credentials for a workflow without stored keys,
+  and the trust policy condition that limits which repository, branch or
+  environment can assume the role.
+- [About code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners),
+  GitHub Docs. Automatic review requests for the files a team owns, and branch
+  protection that makes the owner's approval required before merging.
 
 ## Related
 
