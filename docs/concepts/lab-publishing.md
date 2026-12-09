@@ -18,7 +18,7 @@ tags: [qa, supporting]
 
 **Prerequisites:** [Ephemeral lab environments](ephemeral-environments.md), [Documentation CI](documentation-ci.md)
 
-**Leads to:** [Labs for isolated regions](isolated-region-labs.md)
+**Leads to:** [Lab failures in a live class](lab-incidents.md), [Labs for isolated regions](isolated-region-labs.md)
 
 ## What it is
 

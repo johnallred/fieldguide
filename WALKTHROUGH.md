@@ -350,7 +350,7 @@ Many concept pages quote measurements. The scripts that produce them are in
 `drills/`, and `tests/test_drills.py` runs each drill and checks that it still
 prints the lines its page quotes:
 
-[`tests/test_drills.py`, line 570](tests/test_drills.py#L570)
+[`tests/test_drills.py`, line 588](tests/test_drills.py#L588)
 
 ```python
     for line in lines:

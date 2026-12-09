@@ -17,6 +17,11 @@ an `Added` heading.
 
 ### Added
 
+- [Lab failures in a live class](docs/concepts/lab-incidents.md), on the lab
+  engineer path after lab publishing, with a tabletop drill
+  (`drills/live_incident.py`) that triages three failing classes from the
+  instructor's report, the health record, a dependency inventory and outside
+  notices.
 - Three concept pages that give the remaining Diátaxis kinds a page each,
   beside Designing tutorials:
   [Writing how-to guides](docs/concepts/how-to-guides.md),

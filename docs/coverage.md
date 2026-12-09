@@ -12,13 +12,13 @@ generated: true
 
 # Coverage
 
-**125 of 125 concepts written.** 0 drafted, 0 planned.
+**126 of 126 concepts written.** 0 drafted, 0 planned.
 
 Each row names the concept and the day-to-day work that needs it.
 
 ## Where this list comes from
 
-- **125 of 125** concepts name the work that needs them.
+- **126 of 126** concepts name the work that needs them.
 
 Each concept's work line is printed next to it, so a reader can judge whether it
 earns their time rather than taking the list on trust.
@@ -81,6 +81,7 @@ earns their time rather than taking the list on trust.
 | [Accessibility checks](concepts/accessibility.md) | supporting | practice it | 3h | :material-check: complete | Making sure published content is usable by everyone, which applies to every page you ship. |
 | [Detecting terminology drift](concepts/terminology-drift.md) | supporting | practice it | 3h | :material-check: complete | Detecting when the words in your docs drift away from the words in the product. |
 | [Doctests and executable docstrings](concepts/doctests.md) | supporting | practice it | 2h | :material-check: complete | Keeping examples in docstrings executable, so they fail when the code changes. |
+| [Lab failures in a live class](concepts/lab-incidents.md) | supporting | practice it | 3h | :material-check: complete | Getting a class moving again when a lab fails during a live session, then making sure the same failure cannot reach a class unnoticed again. |
 | [Lab publishing pipelines](concepts/lab-publishing.md) | supporting | build something | 5h | :material-check: complete | Shipping hands-on labs through gates, versions and channels, so a broken lab is stopped before learners meet it and a published one can be pulled or rolled back. |
 | [Labs for isolated regions](concepts/isolated-region-labs.md) | supporting | build something | 5h | :material-check: complete | Making a lab that runs in one AWS partition run in another, including isolated regions with no route to the public internet. |
 | [Learner sandbox guardrails](concepts/learner-sandbox-guardrails.md) | supporting | build something | 5h | :material-check: complete | Letting a learner do everything the lab needs in a real cloud account, and nothing that breaks the account, the bill or the lab. |

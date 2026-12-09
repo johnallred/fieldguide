@@ -10,7 +10,7 @@ audience: contributor
 
 *A checklist nobody can verify reports completion it has not earned, so this one is validated in CI.*
 
-The obvious way to build this guide is a Markdown page with 125
+The obvious way to build this guide is a Markdown page with 126
 checkboxes on it. Someone ticks one when they write a page.
 
 That version is worse than having no checklist, and it is worth being precise
@@ -35,7 +35,7 @@ the index, and after that the index is decoration.
 
 ## What the registry does instead
 
-`concepts.yaml` holds the curriculum as structured data: 125 concepts
+`concepts.yaml` holds the curriculum as structured data: 126 concepts
 with a category, a tier, a difficulty, a time estimate, prerequisites, a line naming the work that needs the concept, and a
 status.
 
@@ -99,7 +99,7 @@ to become a directory, and the generator would need to grow a notion of
 hierarchy it currently does not have.
 
 **And a validated curriculum is still only one person's curriculum.** Nothing
-here checks whether these are the right 125 concepts. The registry
+here checks whether these are the right 126 concepts. The registry
 makes the list *consistent and honest about its sources*. It cannot make it
 *correct*, and no amount of schema will.
 

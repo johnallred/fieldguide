@@ -16,7 +16,7 @@ This guide is prose about how to do the work, and prose is cheap. This page
 records which concepts are also *implemented* somewhere you can open, down to
 the file that does the work.
 
-**95 of 125 concepts have a demonstration**, 47 of them in full.
+**95 of 126 concepts have a demonstration**, 47 of them in full.
 The rest of this page is the other side of that number, which is the half worth
 reading.
 
@@ -95,7 +95,7 @@ embeds them.
 
 ### Quality automation and documentation CI
 
-16 of 17.
+16 of 18.
 
 | Concept | Extent | Repository | Artifact | What it does |
 |---|---|---|---|---|
@@ -236,7 +236,7 @@ Coverage by category, including the categories at zero.
 |---|---|---|
 | Information and knowledge architecture | 16/18 | 0 |
 | Docs-as-code toolchain | 8/15 | 0 |
-| Quality automation and documentation CI | 16/17 | 0 |
+| Quality automation and documentation CI | 16/18 | 0 |
 | Golden paths and developer onboarding | 9/10 | 0 |
 | AI-ready content and agents | 13/21 | 8 |
 | Measurement and feedback | 7/7 | 0 |
@@ -255,7 +255,7 @@ than a list of things nobody got to.
 |---|---|---|
 | `planned` | 1 | demonstrable, and on the backlog to build |
 | `declined` | 7 | demonstrating it would mean adopting a tool or process this project does not need |
-| `needs-organization` | 13 | the evidence is a process, a conversation or a decision in someone else's repository |
+| `needs-organization` | 14 | the evidence is a process, a conversation or a decision in someone else's repository |
 | `blocked` | 9 | needs a model, weights or hardware this environment does not have |
 
 ### What is demonstrated as far as it can be

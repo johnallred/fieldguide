@@ -16,7 +16,7 @@ generated: true
 
 Taking a lab from a working draft to one that is tested nightly, published on evidence, safe for learners and portable.
 
-**9 concepts, roughly 43 hours.** The order matters:
+**10 concepts, roughly 46 hours.** The order matters:
 where a step builds on an earlier one, it says so.
 
 **Assumed before step 1.** This path does not teach [Docs-as-code](../concepts/docs-as-code.md), [Git authoring workflows for writers](../concepts/git-authoring.md), [Golden paths](../concepts/golden-paths.md), [Security guidance as encoded standard](../concepts/security-documentation.md) and [Single-sourcing and content reuse](../concepts/single-sourcing.md). Each step below repeats what it assumes.
@@ -77,7 +77,15 @@ Shipping hands-on labs through gates, versions and channels, so a broken lab is 
 
 Builds on, earlier in this path: Ephemeral lab environments and Documentation CI.
 
-## 7. [Learner sandbox guardrails](../concepts/learner-sandbox-guardrails.md)
+## 7. [Lab failures in a live class](../concepts/lab-incidents.md)
+
+`supporting` · practice it · 3h
+
+Getting a class moving again when a lab fails during a live session, then making sure the same failure cannot reach a class unnoticed again.
+
+Builds on, earlier in this path: Lab publishing pipelines.
+
+## 8. [Learner sandbox guardrails](../concepts/learner-sandbox-guardrails.md)
 
 `supporting` · build something · 5h
 
@@ -87,7 +95,7 @@ Builds on, earlier in this path: Ephemeral lab environments.
 
 Assumes, from outside this path: [Security guidance as encoded standard](../concepts/security-documentation.md).
 
-## 8. [Multi-platform parity](../concepts/multi-platform-parity.md)
+## 9. [Multi-platform parity](../concepts/multi-platform-parity.md)
 
 `supporting` · build something · 4h
 
@@ -99,7 +107,7 @@ Assumes, from outside this path: [Single-sourcing and content reuse](../concepts
 
 Also in: [The content architect](content-architect.md).
 
-## 9. [Labs for isolated regions](../concepts/isolated-region-labs.md)
+## 10. [Labs for isolated regions](../concepts/isolated-region-labs.md)
 
 `supporting` · build something · 5h
 

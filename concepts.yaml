@@ -503,6 +503,17 @@ concepts:
       - "Shipping hands-on labs through gates, versions and channels, so a broken lab is stopped before learners meet it and a published one can be pulled or rolled back."
     status: complete
 
+  - id: lab-incidents
+    name: Lab failures in a live class
+    category: qa
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [lab-publishing]
+    in_practice:
+      - "Getting a class moving again when a lab fails during a live session, then making sure the same failure cannot reach a class unnoticed again."
+    status: complete
+
   - id: isolated-region-labs
     name: Labs for isolated regions
     category: qa
@@ -1664,6 +1675,7 @@ paths:
       - coldstart-testing
       - ephemeral-environments
       - lab-publishing
+      - lab-incidents
       - learner-sandbox-guardrails
       - multi-platform-parity
       - isolated-region-labs

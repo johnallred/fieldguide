@@ -459,7 +459,7 @@ numbers.** Mean sentence length on my corpus is 16.0 words, which is healthy
 and useless. A reader never meets an average, so the metric I act on is the
 per-page maximum: 59 of 106 pages once carried a sentence over 45 words and six
 carried one over 60. After an editing pass, 27 pages and none, and today 43 of
-125 with none over 55, after the overview and further-reading
+126 with none over 55, after the overview and further-reading
 sections roughly doubled the prose. The honest part
 of that story is that fixing the sentence splitter accounted for as much of the
 improvement as the editing did, because it had never treated a sentence ending

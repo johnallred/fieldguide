@@ -59,6 +59,7 @@ one machine. A test pins the constant columns.
 | `field_enablement.py` | nothing | Field enablement |
 | `lab_lifecycle.py` | nothing | Ephemeral lab environments |
 | `lab_publish.py` | nothing | Lab publishing pipelines |
+| `live_incident.py` | nothing | Lab failures in a live class |
 | `partition_audit.py` | nothing | Labs for isolated regions |
 | `sandbox_guardrails.py` | nothing | Learner sandbox guardrails |
 | `sphinx_autodoc.py` | `pip install sphinx myst-parser` | Sphinx |

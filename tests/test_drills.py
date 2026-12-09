@@ -100,6 +100,11 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
         "<<'DATA'\n",
         ("CANDIDATE", "VERSIONS", "RUNS"),
     ),
+    "live_incident.py": (
+        "docs/concepts/lab-incidents.md",
+        "<<'DATA'\n",
+        ("REPORTS", "RUNS", "INVENTORY", "NOTICES"),
+    ),
     "partition_audit.py": (
         "docs/concepts/isolated-region-labs.md",
         "<<'DATA'\n",
@@ -240,6 +245,19 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
             "  tag query alone would report: 4 leftover resource(s)",
             "  FAIL  teardown.no_leaks  (log-group:/aws/lambda/ColdlabWorker)",
             "  FAIL  teardown.all_tagged_resolved  (stateMachine:ColdlabRetry)",
+        ),
+    ),
+    "live_incident.py": (
+        "docs/concepts/lab-incidents.md",
+        0,
+        (
+            "  cause     a lab change: failures began with version b2f9",
+            "  fix       roll back to a1c3, which still passes; then fix b2f9 as a new version",
+            "  blind     the health run deploys from the template, so it cannot see this",
+            "  fix       fix forward: a new version on a supported runtime, three runs back to back",
+            "  elsewhere labs sharing runtime:python3.9: api-intro",
+            "  cause     a quota reached at class size: one run passes, 11 of 30 fail",
+            "  fix       fix the environment: request the increase for this account and region",
         ),
     ),
     "lab_publish.py": (
@@ -390,7 +408,7 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
         (
             "two hours against the 34-hour first-week path: 6%",
             "shortest path in the guide: answer-engines, 8 concepts, 24h (8%)",
-            "concepts in this corpus of 3h or less: 56/125",
+            "concepts in this corpus of 3h or less: 57/126",
             "  Technical writing as a craft                     8h",
             "                                            total 34h",
         ),
