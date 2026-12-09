@@ -1,6 +1,6 @@
 # Which concepts have a working demonstration, and in which file.
 #
-# This guide is 126 concepts of prose about how to do a job. Prose is cheap.
+# This guide is 127 concepts of prose about how to do a job. Prose is cheap.
 # `docpack` and `coldlab` are companion repositories that actually do a chunk of
 # the work, and this file records exactly which chunk, down to the file that does it.
 #
@@ -857,6 +857,7 @@ triage:
   user-stories: needs-organization
   partner-documentation: needs-organization
   lab-incidents: needs-organization
+  lab-code-review: needs-organization
 
   # Needs a model, weights or hardware this environment does not have. Each of
   # these pages carries "How this would be demonstrated elsewhere".

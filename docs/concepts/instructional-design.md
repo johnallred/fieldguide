@@ -432,7 +432,7 @@ plus the audit and the fixtures that make the audit trustworthy.
 **How to tell it is working.** `fieldguide audit` prints
 the four commitments on demand, which is the whole of the claim: a
 seven-section page contract enforced in CI, a prerequisite graph with no
-cycles, 109 of 109 prerequisite lines, and 126 of 126 golden paths stating a
+cycles, 110 of 110 prerequisite lines, and 127 of 127 golden paths stating a
 duration and naming a result. Every figure in this page's golden path comes
 from that command rather than from a transcript, and its test fixtures pin the
 three measurement bugs described above so they cannot come back.

@@ -16,10 +16,10 @@ generated: true
 
 Taking a lab from a working draft to one that is tested nightly, published on evidence, safe for learners and portable.
 
-**10 concepts, roughly 46 hours.** The order matters:
+**11 concepts, roughly 49 hours.** The order matters:
 where a step builds on an earlier one, it says so.
 
-**Assumed before step 1.** This path does not teach [Docs-as-code](../concepts/docs-as-code.md), [Git authoring workflows for writers](../concepts/git-authoring.md), [Golden paths](../concepts/golden-paths.md), [Security guidance as encoded standard](../concepts/security-documentation.md) and [Single-sourcing and content reuse](../concepts/single-sourcing.md). Each step below repeats what it assumes.
+**Assumed before step 1.** This path does not teach [Docs-as-code](../concepts/docs-as-code.md), [Git authoring workflows for writers](../concepts/git-authoring.md), [Golden paths](../concepts/golden-paths.md), [Security guidance as encoded standard](../concepts/security-documentation.md), [Reviewing documentation](../concepts/docs-review.md) and [Single-sourcing and content reuse](../concepts/single-sourcing.md). Each step below repeats what it assumes.
 
 **Shared with other paths.** 4 of these steps, roughly 18 hours, also appear in another path. Each is marked below; if you have done it there, skip it here.
 
@@ -95,7 +95,17 @@ Builds on, earlier in this path: Ephemeral lab environments.
 
 Assumes, from outside this path: [Security guidance as encoded standard](../concepts/security-documentation.md).
 
-## 9. [Multi-platform parity](../concepts/multi-platform-parity.md)
+## 9. [Reviewing lab code](../concepts/lab-code-review.md)
+
+`supporting` · practice it · 3h
+
+Reviewing a lab's code, templates, policies and checker before learners run them in real accounts.
+
+Builds on, earlier in this path: Learner sandbox guardrails.
+
+Assumes, from outside this path: [Reviewing documentation](../concepts/docs-review.md).
+
+## 10. [Multi-platform parity](../concepts/multi-platform-parity.md)
 
 `supporting` · build something · 4h
 
@@ -107,7 +117,7 @@ Assumes, from outside this path: [Single-sourcing and content reuse](../concepts
 
 Also in: [The content architect](content-architect.md).
 
-## 10. [Labs for isolated regions](../concepts/isolated-region-labs.md)
+## 11. [Labs for isolated regions](../concepts/isolated-region-labs.md)
 
 `supporting` · build something · 5h
 

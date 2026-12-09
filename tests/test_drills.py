@@ -100,6 +100,11 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
         "<<'DATA'\n",
         ("CANDIDATE", "VERSIONS", "RUNS"),
     ),
+    "lab_review.py": (
+        "docs/concepts/lab-code-review.md",
+        "<<'DATA'\n",
+        ("HANDLER", "POLICY", "FIXED", "FIXED_POLICY"),
+    ),
     "live_incident.py": (
         "docs/concepts/lab-incidents.md",
         "<<'DATA'\n",
@@ -245,6 +250,18 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
             "  tag query alone would report: 4 leftover resource(s)",
             "  FAIL  teardown.no_leaks  (log-group:/aws/lambda/ColdlabWorker)",
             "  FAIL  teardown.all_tagged_resolved  (stateMachine:ColdlabRetry)",
+        ),
+    ),
+    "lab_review.py": (
+        "docs/concepts/lab-code-review.md",
+        0,
+        (
+            "  MUST FIX    handler.py:5  writes the whole event as the item; build the item from the fields the lab teaches",
+            "  MUST FIX    policy.json  action 'dynamodb:*' allows every operation; allow only the one the function calls",
+            "  6 must fix, 2 should fix, 1 optional",
+            "  the table took 2 writes and holds 1 item, titled 'attempt 2': the retry replaced the first write silently",
+            "  no automated findings",
+            "  call 2:        {'status': 'duplicate', 'taskId': 't-1'}",
         ),
     ),
     "live_incident.py": (
@@ -408,7 +425,7 @@ EXPECTED: dict[str, tuple[str, int, tuple[str, ...]]] = {
         (
             "two hours against the 34-hour first-week path: 6%",
             "shortest path in the guide: answer-engines, 8 concepts, 24h (8%)",
-            "concepts in this corpus of 3h or less: 57/126",
+            "concepts in this corpus of 3h or less: 58/127",
             "  Technical writing as a craft                     8h",
             "                                            total 34h",
         ),

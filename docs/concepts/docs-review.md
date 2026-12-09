@@ -18,7 +18,7 @@ tags: [qa, supporting]
 
 **Prerequisites:** [Git authoring workflows for writers](git-authoring.md), [Style guides and terminology management](style-guide.md)
 
-**Leads to:** [Working with engineers as sources](working-with-engineers.md)
+**Leads to:** [Reviewing lab code](lab-code-review.md), [Working with engineers as sources](working-with-engineers.md)
 
 ## What it is
 

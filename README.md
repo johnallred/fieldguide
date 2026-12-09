@@ -13,7 +13,7 @@ agents, measure whether any of it worked, and automate the publishing, testing
 and monitoring that keep it true.
 
 Different titles, the same discipline, and no settled curriculum for it
-anywhere. This is an attempt at one: **126 concepts, each with a golden path,
+anywhere. This is an attempt at one: **127 concepts, each with a golden path,
 each naming the day-to-day work that needs it.**
 
 ---
@@ -63,7 +63,7 @@ fieldguide llms site               # write llms.txt into the built site
 fieldguide render site             # every fenced sample reaches the built HTML as code
 fieldguide audit                   # every figure the pages quote about the corpus
 fieldguide release-check           # the release workflow, one named step at a time
-python3 -m pytest -q                # 306 tests
+python3 -m pytest -q                # 308 tests
 mkdocs serve                       # read it; not run by the cold start, it never exits
 
 python3 scripts/prepublication.py .   # before publishing, not in CI; see below
@@ -122,7 +122,7 @@ verifies generated pages are current without rewriting them; CI runs that check.
 
 ```
 WALKTHROUGH.md           a guided tour of the code, checked against it by a test
-concepts.yaml            the curriculum: 126 concepts, 12 paths, the checklist
+concepts.yaml            the curriculum: 127 concepts, 12 paths, the checklist
 terms.yaml               wording that names a concept, and list items that have no page
 src/fieldguide/
   registry.py              the model and every validator
@@ -132,13 +132,13 @@ src/fieldguide/
 docs/
   index.md                 three ways in
   coverage.md              GENERATED: every concept and the line behind it
-  study-plan.md            GENERATED: topological sort of all 126
+  study-plan.md            GENERATED: topological sort of all 127
   paths/                   GENERATED: twelve learning paths
-  concepts/                126 pages, all written
+  concepts/                127 pages, all written
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
-tests/                   298 tests, including tests against the real registry
-                         (306 with the src/ doctests pytest also collects)
+tests/                   300 tests, including tests against the real registry
+                         (308 with the src/ doctests pytest also collects)
 .github/workflows/       eleven gates on every pull request, plus the deploy
                          and a non-blocking Zensical preview build
 CHANGELOG.md             what changed in each version, held to its rules by a test
@@ -191,7 +191,7 @@ for how it was checked.
 
 ## Status
 
-**126 of 126 concepts written**, across all ten categories, in dependency order
+**127 of 127 concepts written**, across all ten categories, in dependency order
 so every page links backwards to something that exists. `fieldguide status`
 prints the breakdown by category and tier.
 

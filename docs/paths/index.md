@@ -93,7 +93,7 @@ Taking a developer from a clean environment to a working result, repeatably.
 
 Taking a lab from a working draft to one that is tested nightly, published on evidence, safe for learners and portable.
 
-10 concepts, roughly 46 hours.
+11 concepts, roughly 49 hours.
 
 ### [The writer who builds](writer-who-builds.md)
 

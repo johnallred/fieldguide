@@ -536,6 +536,17 @@ concepts:
       - "Letting a learner do everything the lab needs in a real cloud account, and nothing that breaks the account, the bill or the lab."
     status: complete
 
+  - id: lab-code-review
+    name: Reviewing lab code
+    category: qa
+    tier: supporting
+    difficulty: 2
+    time: 3h
+    prerequisites: [docs-review, learner-sandbox-guardrails]
+    in_practice:
+      - "Reviewing a lab's code, templates, policies and checker before learners run them in real accounts."
+    status: complete
+
   # =========================================================================
   # Golden paths and developer onboarding
   # =========================================================================
@@ -1677,6 +1688,7 @@ paths:
       - lab-publishing
       - lab-incidents
       - learner-sandbox-guardrails
+      - lab-code-review
       - multi-platform-parity
       - isolated-region-labs
 

@@ -21,6 +21,8 @@ tags: [qa, supporting]
 
 **Prerequisites:** [Ephemeral lab environments](ephemeral-environments.md), [Security guidance as encoded standard](security-documentation.md)
 
+**Leads to:** [Reviewing lab code](lab-code-review.md)
+
 ## What it is
 
 A hands-on lab gives a learner credentials in a real account. The guardrails

@@ -17,6 +17,11 @@ an `Added` heading.
 
 ### Added
 
+- [Reviewing lab code](docs/concepts/lab-code-review.md), on the lab engineer
+  path after learner sandbox guardrails, with a drill (`drills/lab_review.py`)
+  that reviews a lab function and its policy by machine, runs the submitted and
+  fixed versions against an in-memory table, and lists what is left for a
+  person.
 - [Lab failures in a live class](docs/concepts/lab-incidents.md), on the lab
   engineer path after lab publishing, with a tabletop drill
   (`drills/live_incident.py`) that triages three failing classes from the

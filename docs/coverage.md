@@ -12,13 +12,13 @@ generated: true
 
 # Coverage
 
-**126 of 126 concepts written.** 0 drafted, 0 planned.
+**127 of 127 concepts written.** 0 drafted, 0 planned.
 
 Each row names the concept and the day-to-day work that needs it.
 
 ## Where this list comes from
 
-- **126 of 126** concepts name the work that needs them.
+- **127 of 127** concepts name the work that needs them.
 
 Each concept's work line is printed next to it, so a reader can judge whether it
 earns their time rather than taking the list on trust.
@@ -87,6 +87,7 @@ earns their time rather than taking the list on trust.
 | [Learner sandbox guardrails](concepts/learner-sandbox-guardrails.md) | supporting | build something | 5h | :material-check: complete | Letting a learner do everything the lab needs in a real cloud account, and nothing that breaks the account, the bill or the lab. |
 | [Preview deployments and publishing](concepts/preview-deployments.md) | supporting | practice it | 3h | :material-check: complete | Previewing every documentation change as a built site, and publishing it when it merges. |
 | [Reviewing documentation](concepts/docs-review.md) | supporting | practice it | 3h | :material-check: complete | Reviewing documentation pull requests for accuracy, structure and style. |
+| [Reviewing lab code](concepts/lab-code-review.md) | supporting | practice it | 3h | :material-check: complete | Reviewing a lab's code, templates, policies and checker before learners run them in real accounts. |
 | [Writing custom linters](concepts/custom-linters.md) | supporting | build something | 5h | :material-check: complete | Writing your own content checks when an off-the-shelf linter cannot express the rule. |
 
 ## Golden paths and developer onboarding
