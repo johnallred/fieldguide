@@ -372,6 +372,26 @@ that sound instructive and have no determinate result.
 Reporting the first while implying the second is the usual overreach in
 education claims, and stating both rows avoids it.
 
+### The evidence ladder
+
+For a lab or a tutorial, evidence that it teaches comes in five kinds, ordered
+by how hard each is to fake. Read them together: a lab with high completion and
+good ratings but weak transfer is teaching learners to follow, not to do.
+
+| Rung | Evidence | Looks the same when the lab teaches nothing, if | Costs |
+|---|---|---|---|
+| Reaction | Ratings and comments | The lab is pleasant and easy | Nothing |
+| Completion | The checker passes at the end | Learners copied and pasted their way through | A checker |
+| Performance | The learner produced the part each objective is about, with hints recorded | Hints gave the answer away | Step-level records |
+| Transfer | A new task, solved with fewer hints | The new task is the old one with a different name | One more task per lab |
+| Retention | The same skill, days or weeks later | Only the keenest learners answer | A way to reach learners again |
+
+This is not a second version of the Kirkpatrick levels on the [learning
+science](learning-science.md#evaluation-levels-and-the-documentation-version-of-each)
+page. Those four levels run from the learner's reaction out to results for the
+organization. The ladder looks only at evidence that learning happened, and
+ranks it by how much a lab that taught nothing could produce the same signal.
+
 ### When not to assess
 
 | Situation | Instead |
@@ -431,6 +451,37 @@ assess already recommends.
 and at who fails it. An item nearly everyone passes tells you little; an item
 that strong learners fail more often than weak ones is usually ambiguous or
 wrong. Rewrite or drop those before drawing conclusions from totals.
+
+**Transfer: how do you show the skill carries beyond the lab?** Put a small task
+near the end that uses the same skill on a different surface, such as another
+table, key or permission, with fewer hints, so it cannot be solved by pasting an
+earlier answer. Vary it between versions, because a single transfer task is a
+thin sample, and expect less on it than on the lab's own tasks: [learning
+science](learning-science.md) explains why near transfer holds up better than
+far.
+
+**Hints: what does a learner's hint use tell you?** How much of the objective was
+theirs. Reveal hints in steps and record which step each learner needed. A
+learner who needed the last hint showed less than one who needed none, and a lab
+where everyone reaches the end through its hints but nobody can repeat the task
+is over-hinted, however good its completion rate looks.
+
+**Confidence: should you ask learners how sure they are?** Yes, before and after,
+but read it beside performance, never instead of it. Bjork, Dunlosky and Kornell
+review the evidence that people often hold a faulty model of how they learn, so
+they misjudge their own learning, and that their sense of it follows how fluent
+the material feels in the moment. The gap between confidence and performance is
+the finding: a confident learner who failed the transfer task met a lab that
+felt clear and taught little.
+
+**Pilots: how do you find out before release whether a lab teaches?** In rounds.
+An expert checks that every task serves an objective. A newcomer then works
+through it alone, thinking aloud while you watch and say nothing, the
+observation method [learner and task analysis](learner-task-analysis.md)
+describes. Last, a small group takes it in a class setting with the same records
+the released lab will keep. After each
+round, fix the lab rather than adding explanation to cover a problem a better
+task would remove, and retest with new learners.
 
 **Scale: how do you assess a thousand readers without watching them?** Combine
 an automated check on the artifact with a small, regular sample of watched
@@ -501,7 +552,8 @@ readers.
 
 ## Further reading
 
-Each source was opened and checked on 30 November 2026.
+Each source was opened and checked on 30 November 2026, except the last,
+checked on 9 December 2026.
 
 - [Inside the Black Box: Raising Standards Through Classroom
   Assessment](https://www.michigan.gov/documents/mde/Inside_The_Black_Box_-_Black_and_William_601104_7.pdf),
@@ -519,6 +571,11 @@ Each source was opened and checked on 30 November 2026.
   Jay McTighe and Grant Wiggins, ASCD, 2014. A compact statement of backward
   design. Stage 2, deciding the evidence before planning the lessons, is the
   habit this page asks writers to adopt.
+- [Self-regulated learning: beliefs, techniques, and
+  illusions](https://pubmed.ncbi.nlm.nih.gov/23020639/), Robert A. Bjork, John
+  Dunlosky and Nate Kornell, Annual Review of Psychology, 2013. Why learners
+  misjudge their own learning, and why a confidence rating is evidence about the
+  learner's impression rather than their skill.
 
 ## Related
 

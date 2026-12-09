@@ -340,6 +340,10 @@ The testing effect is a warning about the first row: readers who reread feel
 more confident and remember less, so reaction is the level most likely to
 mislead you.
 
+For labs and tutorials, [assessment](assessment.md#the-evidence-ladder) ranks
+the evidence of learning itself (completion, performance, transfer and
+retention) by how hard each is to fake.
+
 ### Sources
 
 Opened and checked on 2026-11-23:

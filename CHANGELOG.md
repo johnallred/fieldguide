@@ -62,6 +62,12 @@ an `Added` heading.
 
 ### Changed
 
+- Assessment: an evidence ladder for labs and tutorials (reaction, completion,
+  performance, transfer, retention, ranked by how hard each is to fake),
+  distinguished from the Kirkpatrick levels on learning science, which now
+  links to it; new answers on transfer tasks, hint use, confidence against
+  performance, and piloting a lab in rounds.
+
 - Lab publishing pipelines: the version answer adds an optional semantic
   version label, immutability for learners mid-lab and release notes from the
   pull request; the fast route keeps its evidence with one approver, and
