@@ -116,6 +116,12 @@ an `Added` heading.
 
 ### Fixed
 
+- `site_description` in `mkdocs.yml` said 120 concepts while the registry had
+  127. It is the first line of `llms.txt`, so the file written to describe the
+  guide to language models had the count wrong. A test now checks every
+  "N concepts" in `mkdocs.yml`, the README and the home page against the
+  registry.
+
 - 11,102 empty, focusable links, one on every line of every code sample, put
   there by the `anchor_linenums` highlighting setting.
 - Seven demonstration notes the monitor found stale on its first run, including

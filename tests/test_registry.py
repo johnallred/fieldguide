@@ -1390,3 +1390,25 @@ def test_every_page_header_matches_the_registry():
         if stated != (concept.tier, concept.difficulty, concept.time):
             wrong.append((concept.id, stated))
     assert not wrong, f"page header disagrees with concepts.yaml: {wrong}"
+
+
+def test_the_concept_count_in_the_site_description_and_front_pages_is_current():
+    """Every "N concepts" in the hand-typed front matter matches the registry.
+
+    `site_description` in mkdocs.yml is typed by hand and is not prose under
+    docs/, so the page-count check above never read it. It said 120 for seven
+    concepts' worth of releases, and it is the first line of llms.txt and the
+    site's meta description: the two places written for machines got the count
+    wrong while the README and home page were right.
+    """
+    import re
+
+    root = REAL_DOCS.parent
+    concepts = len(load_registry(root / "concepts.yaml").concepts)
+    stated = []
+    for name in ("mkdocs.yml", "README.md", "docs/index.md"):
+        text = (root / name).read_text(encoding="utf-8")
+        stated += [(name, int(n)) for n in re.findall(r"(?<![\d,])(\d{2,3}) concepts\b", text)]
+    assert stated, "no concept count found, so this check is checking nothing"
+    wrong = [(name, n) for name, n in stated if n != concepts]
+    assert not wrong, f"concept counts that are not {concepts}: {wrong}"
