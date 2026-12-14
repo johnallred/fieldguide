@@ -30,6 +30,16 @@ guides](how-to-guides.md)** (achieving a goal), **[reference](reference-docs.md)
 why).
 The type label is also useful to machines, which is part of what makes content [agent-ready](agent-ready-content.md).
 
+Before you write anything, answer two questions: does the reader need **action
+or knowledge**, and are they **studying or working**?
+
+| | Studying | Working |
+|---|---|---|
+| **Action** | Tutorial | How-to guide |
+| **Knowledge** | Explanation | Reference |
+
+A page that is two of these serves neither. If you cannot pick one, the page is two pages.
+
 It is attributed to Daniele Procida and has been adopted as the organizing
 framework by Canonical, Django, Gatsby, Cloudflare and a long list of others.
 It is the closest thing this field has to a standard.
