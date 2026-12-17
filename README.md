@@ -67,7 +67,7 @@ fieldguide mcp                     # serve the guide to an agent; not run by the
 fieldguide render site             # every fenced sample reaches the built HTML as code
 fieldguide audit                   # every figure the pages quote about the corpus
 fieldguide release-check           # the release workflow, one named step at a time
-python3 -m pytest -q                # 338 tests
+python3 -m pytest -q                # 342 tests
 mkdocs serve                       # read it; not run by the cold start, it never exits
 
 python3 scripts/prepublication.py .   # before publishing, not in CI; see below
@@ -128,7 +128,10 @@ The guide publishes four files for machines, all generated: `llms.txt`, a map
 of every page; `llms-full.txt`, every page as one file; `chunks.jsonl`, one
 record per section; and the MkDocs search index the site's search box uses.
 `fieldguide mcp` serves the same sections to an agent over MCP, so Claude can
-search the guide and read its pages as tools.
+search the guide and read its pages as tools. It speaks the current MCP
+revision, 2026-07-28, in which every request carries its own protocol version
+and there is no handshake, and it still answers the `initialize` handshake of
+earlier revisions, so older clients work too.
 
 What a generic packer would lose is most of the point. The richest metadata in
 this guide is in `concepts.yaml`, not on the pages, so every chunk carries its
@@ -184,8 +187,8 @@ docs/
   concepts/                127 pages, all written
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
-tests/                   327 tests, including tests against the real registry
-                         (338 with the src/ doctests pytest also collects)
+tests/                   331 tests, including tests against the real registry
+                         (342 with the src/ doctests pytest also collects)
 .github/workflows/       twelve gates on every pull request, plus the deploy
                          and a non-blocking Zensical preview build
 CHANGELOG.md             what changed in each version, held to its rules by a test

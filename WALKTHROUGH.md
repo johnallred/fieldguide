@@ -392,7 +392,7 @@ extent:
 Sharing one retriever is what makes the evaluation honest, because the score
 it prints is the score of the code the agent queries:
 
-[`src/fieldguide/mcp_server.py`, line 137](src/fieldguide/mcp_server.py#L137)
+[`src/fieldguide/mcp_server.py`, line 166](src/fieldguide/mcp_server.py#L166)
 
 ```python
         hits = self.index.search(query, limit=limit, **filters)

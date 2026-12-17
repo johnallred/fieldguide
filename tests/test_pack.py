@@ -14,7 +14,13 @@ from pathlib import Path
 import pytest
 
 from fieldguide.evaluate import Case, below_floor, load, run
-from fieldguide.mcp_server import SUPPORTED_VERSIONS, GuideServer, serve
+from fieldguide.mcp_server import (
+    LEGACY_VERSIONS,
+    MODERN_VERSIONS,
+    SUPPORTED_VERSIONS,
+    GuideServer,
+    serve,
+)
 from fieldguide.pack import (
     MAX_TOKENS,
     SECTION_ROLES,
@@ -207,23 +213,68 @@ def test_the_scoring_is_right_on_a_known_index():
 # ----------------------------------------------------------------------- MCP
 
 
+MODERN = {"io.modelcontextprotocol/protocolVersion": "2026-07-28",
+          "io.modelcontextprotocol/clientInfo": {"name": "test", "version": "1"},
+          "io.modelcontextprotocol/clientCapabilities": {}}
+
+
+def modern(server, method, meta=MODERN, **params):
+    return server.handle({"jsonrpc": "2.0", "id": "m1", "method": method,
+                          "params": {**params, "_meta": meta}})
+
+
 def call(server, name, **arguments):
-    response = server.handle({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
-                              "params": {"name": name, "arguments": arguments}})
-    return response["result"]
+    """A tool call in the current revision: per-request _meta, no handshake."""
+    return modern(server, "tools/call", name=name, arguments=arguments)["result"]
 
 
-def test_initialize_negotiates_a_supported_version(server):
-    for asked, expected in (("2025-06-18", "2025-06-18"), ("1900-01-01", SUPPORTED_VERSIONS[-1])):
+def test_discover_names_the_versions_capabilities_and_server(server):
+    result = modern(server, "server/discover")["result"]
+    assert result["resultType"] == "complete"
+    assert result["supportedVersions"][0] == MODERN_VERSIONS[-1]
+    assert set(LEGACY_VERSIONS) <= set(result["supportedVersions"])
+    assert result["capabilities"] == {"tools": {}}
+    assert result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "fieldguide"
+    assert result["instructions"]
+
+
+def test_every_modern_result_says_it_is_complete_and_who_sent_it(server):
+    for method, params in (("tools/list", {}),
+                           ("tools/call", {"name": "list_concepts", "arguments": {}})):
+        result = modern(server, method, **params)["result"]
+        assert result["resultType"] == "complete"
+        assert "io.modelcontextprotocol/serverInfo" in result["_meta"]
+
+
+def test_an_unsupported_version_lists_the_supported_ones(server):
+    meta = {**MODERN, "io.modelcontextprotocol/protocolVersion": "1900-01-01"}
+    error = modern(server, "tools/list", meta=meta)["error"]
+    assert error["code"] == -32022
+    assert error["data"] == {"supported": list(SUPPORTED_VERSIONS), "requested": "1900-01-01"}
+
+
+def test_a_request_missing_required_meta_is_invalid_params(server):
+    no_caps = {k: v for k, v in MODERN.items() if not k.endswith("clientCapabilities")}
+    assert modern(server, "tools/list", meta=no_caps)["error"]["code"] == -32602
+    bare = server.handle({"jsonrpc": "2.0", "id": 5, "method": "server/discover"})
+    assert bare["error"]["code"] == -32602
+
+
+def test_an_unknown_tool_is_a_protocol_error_in_both_eras(server):
+    assert modern(server, "tools/call", name="nope", arguments={})["error"]["code"] == -32602
+    legacy = server.handle({"jsonrpc": "2.0", "id": 6, "method": "tools/call",
+                            "params": {"name": "nope", "arguments": {}}})
+    assert legacy["error"]["code"] == -32602
+
+
+def test_a_legacy_client_still_shakes_hands_and_is_served(server):
+    for asked, expected in (("2025-06-18", "2025-06-18"), ("1900-01-01", LEGACY_VERSIONS[-1])):
         result = server.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize",
                                 "params": {"protocolVersion": asked}})["result"]
         assert result["protocolVersion"] == expected
         assert result["capabilities"] == {"tools": {}}
-
-
-def test_a_modern_probe_gets_a_non_modern_error_so_clients_fall_back(server):
-    response = server.handle({"jsonrpc": "2.0", "id": 2, "method": "server/discover"})
-    assert response["error"]["code"] == -32601
+    listed = server.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})["result"]
+    assert "resultType" not in listed and len(listed["tools"]) == 4
 
 
 def test_notifications_get_no_reply(server):
@@ -231,8 +282,7 @@ def test_notifications_get_no_reply(server):
 
 
 def test_the_tools_listed_are_the_tools_served(server):
-    names = [t["name"] for t in server.handle(
-        {"jsonrpc": "2.0", "id": 3, "method": "tools/list"})["result"]["tools"]]
+    names = [t["name"] for t in modern(server, "tools/list")["result"]["tools"]]
     assert names == ["search_guide", "get_page", "list_concepts", "get_path"]
 
 
@@ -247,7 +297,7 @@ def test_get_page_by_concept_id_and_errors_are_flagged(server):
     assert call(server, "get_page", page="rag")["content"][0]["text"].startswith("# RAG pipelines")
     missing = call(server, "get_page", page="no-such-concept")
     assert missing["isError"] is True
-    assert call(server, "search_guide")["isError"] is True
+    assert call(server, "search_guide")["isError"] is True, "a missing argument is a tool error"
 
 
 def test_list_concepts_and_get_path_follow_the_registry(server):

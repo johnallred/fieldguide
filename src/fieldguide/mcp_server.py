@@ -6,8 +6,8 @@ Register it with an MCP client by command, for example
 `claude mcp add fieldguide -- fieldguide mcp` from the repository root.
 
 It speaks JSON-RPC 2.0 over stdio, newline-delimited, and implements the
-subset of MCP a read-only guide needs: `initialize`, `tools/list` and
-`tools/call`. Four tools:
+subset of MCP a read-only guide needs: `server/discover`, `tools/list` and
+`tools/call`, plus `initialize` for older clients. Four tools:
 
 - `search_guide`  the retriever `fieldguide eval` scores, with the registry's
   metadata as filters: section role, tier, category, learning path, and
@@ -16,14 +16,20 @@ subset of MCP a read-only guide needs: `initialize`, `tools/list` and
 - `list_concepts` the curriculum, filterable by category, tier and path
 - `get_path`      one learning path, in order, with each step's summary
 
-**Which protocol revisions.** This is a handshake-based ("legacy") server in
-the terms of the MCP versioning page: it answers `initialize` and negotiates
-one of the revisions up to 2025-11-25. The 2026-07-28 revision dropped the
-handshake for per-request metadata and a mandatory `server/discover`. This
-server answers `server/discover` with "method not found", which a dual-era
-client takes as the sign of a legacy server and falls back to `initialize`;
-a client that speaks only the 2026-07-28 revision cannot use it. Supporting
-that revision too is a change to make once the clients that matter need it.
+**Which protocol revisions.** A dual-era server, in the terms of the MCP
+versioning page. The current revision, 2026-07-28, has no handshake: every
+request carries its protocol version and the client's capabilities in
+`_meta`, and the server answers each request on its own, so nothing here
+depends on what an earlier request said. A request that names an unsupported
+version gets `UnsupportedProtocolVersionError` (-32022) listing the versions
+this server speaks, and one missing a required `_meta` field gets -32602, as
+the revision requires.
+
+A client of an earlier, handshake-based revision (up to 2025-11-25) opens
+with `initialize` instead, and is served under that revision for the life of
+the process. The spec allows a dual-era server to serve both on one stdio
+process, and the request itself says which era it belongs to: modern
+`_meta`, or not.
 
 Standard library only, beyond this package, so it runs wherever `fieldguide`
 is installed.
@@ -40,8 +46,27 @@ from .pack import chunk_guide, published_pages, split_front_matter
 from .registry import TIERS, load_registry
 from .retrieve import Index
 
-#: Handshake-based revisions this server can speak, oldest first.
-SUPPORTED_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
+#: The per-request ("modern") revisions this server speaks, newest last.
+MODERN_VERSIONS = ("2026-07-28",)
+#: Handshake-based ("legacy") revisions, served after an `initialize`.
+LEGACY_VERSIONS = ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25")
+#: Everything, newest first, as `server/discover` and the version error list them.
+SUPPORTED_VERSIONS = tuple(reversed(LEGACY_VERSIONS + MODERN_VERSIONS))
+
+PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
+CLIENT_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+SERVER_INFO = "io.modelcontextprotocol/serverInfo"
+
+#: Error codes. -32022 is defined by the 2026-07-28 revision.
+METHOD_NOT_FOUND, INVALID_PARAMS, UNSUPPORTED_VERSION = -32601, -32602, -32022
+
+INSTRUCTIONS = (
+    "A training manual for documentation engineering, developer education and "
+    "KnowledgeOps. Every concept page has the same ten sections; search_guide's "
+    "role filter picks one (the_golden_path for commands to run, further_reading "
+    "for sources). Use list_concepts or get_path to see what exists, then get_page "
+    "to read a whole page."
+)
 
 ROLES = ["introduction", "what_it_is", "overview", "how_this_applies_to_your_role",
          "the_golden_path", "reference", "building_it_for_real",
@@ -51,6 +76,10 @@ ROLES = ["introduction", "what_it_is", "overview", "how_this_applies_to_your_rol
 
 class ToolError(Exception):
     """A tool could not do what was asked; reported with `isError: true`."""
+
+
+class UnknownTool(Exception):
+    """A protocol error, not a tool error: the spec answers it with -32602."""
 
 
 def tools(categories: list[str], paths: list[str]) -> list[dict[str, Any]]:
@@ -196,37 +225,102 @@ class GuideServer:
             if not arguments.get("path"):
                 raise ToolError("get_path requires a 'path' argument")
             return self.get_path(arguments["path"])
-        raise ToolError(f"unknown tool {name!r}; expected one of "
-                        f"{', '.join(t['name'] for t in self.tools)}")
+        raise UnknownTool(f"Unknown tool: {name}; expected one of "
+                          f"{', '.join(t['name'] for t in self.tools)}")
+
+    # ------------------------------------------------------------ dispatch
 
     def handle(self, request: dict[str, Any]) -> dict[str, Any] | None:
-        """One JSON-RPC message in, one response out, or None for a notification."""
+        """One JSON-RPC message in, one response out, or None for a notification.
+
+        The request decides its own era. `initialize` is the legacy
+        handshake; a request whose `_meta` names a protocol version is
+        modern and is answered from that request alone; anything else is a
+        legacy request on a process that has (or has not yet) shaken hands.
+        """
         method, req_id = request.get("method"), request.get("id")
         if req_id is None:
             return None
+        params = request.get("params") or {}
+        meta = params.get("_meta") or {}
 
+        if method == "initialize":
+            return self._initialize(req_id, params)
+        if PROTOCOL_VERSION in meta or method == "server/discover":
+            return self._modern(req_id, method, params, meta)
+        return self._legacy(req_id, method, params)
+
+    @staticmethod
+    def _error(req_id: Any, code: int, message: str, data: Any = None) -> dict[str, Any]:
+        error = {"code": code, "message": message}
+        if data is not None:
+            error["data"] = data
+        return {"jsonrpc": "2.0", "id": req_id, "error": error}
+
+    def _initialize(self, req_id: Any, params: dict) -> dict[str, Any]:
+        asked = params.get("protocolVersion")
+        version = asked if asked in LEGACY_VERSIONS else LEGACY_VERSIONS[-1]
+        return {"jsonrpc": "2.0", "id": req_id, "result": {
+            "protocolVersion": version,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": "fieldguide", "version": _version()},
+            "instructions": INSTRUCTIONS,
+        }}
+
+    def _tools_call(self, params: dict) -> dict[str, Any]:
+        try:
+            text = self.call_tool(params.get("name", ""), params.get("arguments") or {})
+        except ToolError as exc:
+            return {"content": [{"type": "text", "text": str(exc)}], "isError": True}
+        return {"content": [{"type": "text", "text": text}], "isError": False}
+
+    def _legacy(self, req_id: Any, method: str, params: dict) -> dict[str, Any]:
         def ok(result: Any) -> dict[str, Any]:
             return {"jsonrpc": "2.0", "id": req_id, "result": result}
 
-        if method == "initialize":
-            asked = (request.get("params") or {}).get("protocolVersion")
-            version = asked if asked in SUPPORTED_VERSIONS else SUPPORTED_VERSIONS[-1]
-            return ok({"protocolVersion": version,
-                       "capabilities": {"tools": {}},
-                       "serverInfo": {"name": "fieldguide", "version": _version()}})
         if method == "ping":
             return ok({})
         if method == "tools/list":
             return ok({"tools": self.tools})
         if method == "tools/call":
-            params = request.get("params") or {}
             try:
-                text = self.call_tool(params.get("name", ""), params.get("arguments") or {})
-            except ToolError as exc:
-                return ok({"content": [{"type": "text", "text": str(exc)}], "isError": True})
-            return ok({"content": [{"type": "text", "text": text}], "isError": False})
-        return {"jsonrpc": "2.0", "id": req_id,
-                "error": {"code": -32601, "message": f"method not found: {method}"}}
+                return ok(self._tools_call(params))
+            except UnknownTool as exc:
+                return self._error(req_id, INVALID_PARAMS, str(exc))
+        return self._error(req_id, METHOD_NOT_FOUND, f"method not found: {method}")
+
+    def _modern(self, req_id: Any, method: str, params: dict, meta: dict) -> dict[str, Any]:
+        """A 2026-07-28 request: validate its `_meta`, then answer it alone."""
+        version = meta.get(PROTOCOL_VERSION)
+        if version is None:
+            return self._error(req_id, INVALID_PARAMS,
+                               f"missing required _meta field {PROTOCOL_VERSION}")
+        if version not in MODERN_VERSIONS:
+            # Includes a legacy version sent the modern way: those revisions
+            # are only served after `initialize`, which this request skipped.
+            return self._error(req_id, UNSUPPORTED_VERSION, "Unsupported protocol version",
+                               {"supported": list(SUPPORTED_VERSIONS), "requested": version})
+        if CLIENT_CAPABILITIES not in meta:
+            return self._error(req_id, INVALID_PARAMS,
+                               f"missing required _meta field {CLIENT_CAPABILITIES}")
+
+        def ok(result: dict[str, Any]) -> dict[str, Any]:
+            result = {"resultType": "complete", **result,
+                      "_meta": {SERVER_INFO: {"name": "fieldguide", "version": _version()}}}
+            return {"jsonrpc": "2.0", "id": req_id, "result": result}
+
+        if method == "server/discover":
+            return ok({"supportedVersions": list(SUPPORTED_VERSIONS),
+                       "capabilities": {"tools": {}},
+                       "instructions": INSTRUCTIONS})
+        if method == "tools/list":
+            return ok({"tools": self.tools})
+        if method == "tools/call":
+            try:
+                return ok(self._tools_call(params))
+            except UnknownTool as exc:
+                return self._error(req_id, INVALID_PARAMS, str(exc))
+        return self._error(req_id, METHOD_NOT_FOUND, f"method not found: {method}")
 
 
 def _version() -> str:

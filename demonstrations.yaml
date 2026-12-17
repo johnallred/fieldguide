@@ -428,8 +428,8 @@ demonstrates:
   - concept: mcp
     project: fieldguide
     artifact: src/fieldguide/mcp_server.py
-    extent: partial
-    note: Four tools over stdio (search with curriculum filters, a page, the concept list, a path), sharing the retriever the evaluation scores. Partial because it speaks only the handshake-based revisions up to 2025-11-25; a client that speaks only the 2026-07-28 revision cannot use it.
+    extent: full
+    note: Dual-era over stdio. It serves the current 2026-07-28 revision statelessly (per-request _meta, server/discover, -32022 for an unsupported version) and still answers the initialize handshake for older clients, with four tools sharing the retriever the evaluation scores.
     reviewed: 2026-12-16
 
   - concept: seo-for-docs

@@ -24,7 +24,9 @@ an `Added` heading.
   `llms.txt` links both.
 - `fieldguide search`, a keyword retriever with that metadata as filters, and
   `fieldguide mcp`, which serves the guide to an agent over MCP with the same
-  retriever.
+  retriever. It speaks the current 2026-07-28 revision, with per-request
+  metadata and `server/discover`, and still answers the `initialize`
+  handshake of earlier revisions.
 - `fieldguide eval` and `evals/golden.yaml`: 33 practitioner questions scored
   on hit@1, hit@5, MRR, section@1 and grounded@1. The first run scored hit@1
   0.52 and section@1 0.00; both are in the README, and CI holds the scores as
