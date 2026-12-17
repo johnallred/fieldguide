@@ -1,0 +1,112 @@
+# Questions a practitioner might bring to this guide, and where the answer is.
+#
+# Written before the retriever was first run against them, phrased the way a
+# person asks rather than copied from page headings, and checked against the
+# pages, not against the results. `fieldguide eval` scores them; see
+# src/fieldguide/evaluate.py for the metrics.
+#
+# answer: a concept id (its concept page) or a page path under docs/.
+# role:   optional; the section of the page contract that should answer, as
+#         the key fieldguide.pack gives it (the_golden_path, further_reading).
+# terms:  optional; words the top chunk must contain to support an answer.
+#
+# Do not edit a question because it fails. A failing question is a finding
+# about the guide, and a golden set tuned until it passes measures the tuning.
+
+cases:
+  - question: Our docs have broken links after every release. How do we catch them in CI?
+    answer: link-checking
+    terms: [link]
+  - question: How should I split long Markdown pages before putting them in a vector database?
+    answer: chunking
+    terms: [chunk]
+  - question: How do I measure whether our docs chatbot is retrieving the right passages?
+    answer: retrieval-evaluation
+    terms: [golden]
+  - question: What file should I publish so language models can find the important pages on my docs site?
+    answer: llms-txt
+    terms: [llms.txt]
+  - question: How do I let Claude query our documentation directly as a tool?
+    answer: mcp
+    terms: [tool]
+  - question: Which kind of documentation is a step-by-step lesson for a beginner, and how is it different from a how-to guide?
+    answer: diataxis
+    terms: [tutorial]
+  - question: How do I test that the code samples in our docs still run?
+    answer: code-sample-validation
+    terms: [sample]
+  - question: A new hire should get from a clean laptop to a working result on day one. How do I test that?
+    answer: coldstart-testing
+    terms: [clean]
+  - question: How do I write release notes people actually read?
+    answer: release-notes
+    terms: [release]
+  - question: How do we keep the API reference in sync with the OpenAPI spec?
+    answer: api-reference-generation
+    terms: [openapi]
+  - question: Should our docs search use keyword search, vectors, or both?
+    answer: vector-stores
+    terms: [hybrid]
+  - question: Our AI assistant makes up answers that are not in the docs. How do I stop that?
+    answer: hallucination-guardrails
+  - question: How do I make the assistant cite the page an answer came from?
+    answer: grounding
+    terms: [citation]
+  - question: How do I enforce our style guide automatically on pull requests?
+    answer: prose-linting
+    terms: [vale]
+  - question: How can I tell which docs pages have gone out of date?
+    answer: freshness-monitoring
+  - question: How do we spin up a temporary environment for each lab or pull request and tear it down afterwards?
+    answer: ephemeral-environments
+  - question: How do I stop learners in a hands-on AWS lab from creating admin users?
+    answer: learner-sandbox-guardrails
+    terms: [boundary]
+  - question: How should I version documentation across product releases?
+    answer: versioning
+  - question: What should a quickstart contain, and how long should it take a developer?
+    answer: quickstarts
+  - question: How do I interview a subject matter expert who has very little time?
+    answer: sme-interviews
+  - question: With a small team, how do we decide which docs to write first?
+    answer: docs-prioritization
+  - question: How do I find out what users search for on our docs site and fail to find?
+    answer: search-log-analysis
+  - question: How should I organize the navigation and hierarchy of a large docs site?
+    answer: information-architecture
+  - question: How do I get our documentation cited by AI answer engines?
+    answer: geo
+  - question: How do I preview a docs change at a temporary URL before merging it?
+    answer: preview-deployments
+  - question: How do I write alt text and make diagrams accessible to screen reader users?
+    answer: accessibility
+    terms: [alt]
+  - question: How do I generate diagrams from text so they live in the repository?
+    answer: diagrams-as-code
+  - question: The cloud service breaks halfway through a live hands-on class. What do I do?
+    answer: lab-incidents
+  - question: How do I reuse one paragraph across many pages without copying and pasting it?
+    answer: single-sourcing
+  - question: What should I learn in my first week doing documentation engineering?
+    answer: paths/first-week.md
+  - question: How do I explain to my manager why we should measure retrieval quality?
+    answer: retrieval-evaluation
+    role: explaining_it_to_your_team
+  - question: What should I read to go deeper on Diataxis?
+    answer: diataxis
+    role: further_reading
+  - question: Walk me through building a chunker step by step.
+    answer: chunking
+    role: the_golden_path
+
+# Set from the first run on 2026-12-16, rounded down to the nearest 0.05, so a
+# change that makes the guide harder to search fails CI. That run measured
+# hit@1 0.52, hit@3 0.61, hit@5 0.73, MRR 0.58, section@1 0.00 and
+# grounded@1 0.73. section@1 has no floor: none of the three section questions
+# reached its section by its wording alone, which is a finding, not a floor.
+floors:
+  hit@1: 0.50
+  hit@3: 0.60
+  hit@5: 0.70
+  mrr: 0.55
+  grounded@1: 0.70

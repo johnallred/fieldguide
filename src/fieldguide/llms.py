@@ -100,6 +100,14 @@ def build(config: dict, root: Path) -> str:
         _item(base, docs, "explanation/the-page-contract.md", "The page contract"),
         _item(base, docs, "explanation/provenance.md", "Provenance"),
         "",
+        "## The guide as data",
+        "",
+        f"- [The whole guide, one file]({base}llms-full.txt): every published page as "
+        "Markdown, in the order this file lists them. Written by `fieldguide pack`.",
+        f"- [One record per section]({base}chunks.jsonl): JSON Lines, each section with "
+        "its concept's category, tier, prerequisites, learning paths and demonstration "
+        "extent, and its role in the page contract. Written by `fieldguide pack`.",
+        "",
     ]
     return "\n".join(lines)
 

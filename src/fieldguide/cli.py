@@ -125,7 +125,94 @@ def build_parser() -> argparse.ArgumentParser:
         help="Built site directory (default: site)",
     )
 
+    pack = sub.add_parser(
+        "pack",
+        help="Write chunks.jsonl and llms-full.txt into the built site (run after the site generator)",
+    )
+    _common(pack)
+    pack.add_argument(
+        "site",
+        type=Path,
+        nargs="?",
+        default=Path("site"),
+        help="Built site directory (default: site)",
+    )
+
+    search = sub.add_parser("search", help="Search the guide with the retriever the MCP server uses")
+    _common(search)
+    search.add_argument("query", help="What to look for, in plain words")
+    search.add_argument("--limit", type=int, default=5)
+    for name in ("kind", "role", "tier", "category", "concept", "diataxis", "demonstrated", "path"):
+        search.add_argument(f"--{name}", help=f"Only chunks whose {name} is this")
+    search.add_argument(
+        "--no-generated",
+        action="store_true",
+        help="Leave out generated pages (path pages and coverage tables)",
+    )
+
+    evaluate = sub.add_parser(
+        "eval", help="Score the guide's retrievability against evals/golden.yaml"
+    )
+    _common(evaluate)
+    evaluate.add_argument("--golden", type=Path, default=Path("evals/golden.yaml"))
+
+    mcp = sub.add_parser("mcp", help="Serve the guide to an agent over MCP (stdio)")
+    _common(mcp)
+
     return parser
+
+
+def cmd_mcp(args: argparse.Namespace) -> int:
+    from .mcp_server import GuideServer, serve
+
+    serve(GuideServer(args.registry.parent))
+    return 0
+
+
+def _index(root: Path):
+    from .pack import chunk_guide
+    from .retrieve import Index
+
+    return Index([c.to_record() for c in chunk_guide(root)])
+
+
+def cmd_pack(args: argparse.Namespace) -> int:
+    from .pack import write
+
+    if not args.site.is_dir():
+        print(f"FAIL: {args.site} is not a built site; run the site build first", file=sys.stderr)
+        return 1
+    jsonl, full, count = write(args.registry.parent, args.site)
+    print(f"wrote {jsonl} ({count} chunks)")
+    print(f"wrote {full}")
+    return 0
+
+
+def cmd_search(args: argparse.Namespace) -> int:
+    filters = {name: getattr(args, name) for name in
+               ("kind", "role", "tier", "category", "concept", "diataxis", "demonstrated", "path")}
+    if args.no_generated:
+        filters["include_generated"] = False
+    hits = _index(args.registry.parent).search(args.query, limit=args.limit, **filters)
+    if not hits:
+        print("no matches")
+        return 1
+    for hit in hits:
+        r = hit.record
+        print(f"{hit.score:6.1f}  {r['breadcrumb']}\n        {r['url']}")
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    from .evaluate import below_floor, load, render, run
+
+    cases, floors = load(args.golden)
+    results, scores = run(_index(args.registry.parent), cases)
+    print(render(results, scores, floors))
+    failed = below_floor(scores, floors)
+    for line in failed:
+        print(f"FAIL: {line}", file=sys.stderr)
+    return 1 if failed else 0
 
 
 def cmd_llms(args: argparse.Namespace) -> int:
@@ -402,6 +489,10 @@ def main(argv: list[str] | None = None) -> int:
             "status": cmd_status,
             "render": cmd_render,
             "llms": cmd_llms,
+            "pack": cmd_pack,
+            "search": cmd_search,
+            "eval": cmd_eval,
+            "mcp": cmd_mcp,
             "audit": cmd_audit,
             "release-check": cmd_release_check,
         }[args.command](args)

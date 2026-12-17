@@ -365,6 +365,13 @@ demonstrates:
     note: Three outputs for three consumers, with the argument for why one file serves none of them.
     reviewed: 2026-12-08
 
+  - concept: agent-ready-content
+    project: fieldguide
+    artifact: src/fieldguide/pack.py
+    extent: full
+    note: "Four outputs for different consumers, all generated from the registry and the pages: llms.txt as the map, llms-full.txt as the whole guide, chunks.jsonl with curriculum metadata for a retriever, and an MCP server for an agent."
+    reviewed: 2026-12-16
+
   - concept: llms-txt
     project: docpack
     artifact: src/docpack/pack.py
@@ -377,6 +384,13 @@ demonstrates:
     artifact: src/docpack/chunk.py
     extent: full
     note: Heading-aware, fence-state tracking so a `#` comment inside a bash block is not a heading, and content-derived stable ids.
+
+  - concept: chunking
+    project: fieldguide
+    artifact: src/fieldguide/pack.py
+    extent: full
+    note: Splits 151 pages into about 3,000 sections at headings outside fences, using the build gate's own fence and heredoc tracking, never cuts a code block, and attaches the registry's metadata to every chunk, so the section's role in the page contract and the concept's tier and paths are filters.
+    reviewed: 2026-12-16
 
   - concept: rag
     project: docpack
@@ -391,6 +405,13 @@ demonstrates:
     extent: full
     note: Twenty cases scored on hit@1, hit@3, MRR, routing accuracy and grounding, with a floor enforced in CI and the unflattering scores published.
 
+  - concept: retrieval-evaluation
+    project: fieldguide
+    artifact: evals/golden.yaml
+    extent: full
+    note: Thirty-three practitioner questions over this guide, scored on hit@1, hit@3, hit@5, MRR, section@1 and grounded@1 by the retriever the MCP server ships. The first run scored hit@1 0.52 and section@1 0.00, both published, with floors in CI a little below.
+    reviewed: 2026-12-16
+
   - concept: grounding
     project: docpack
     artifact: src/docpack/evaluate.py
@@ -403,6 +424,13 @@ demonstrates:
     extent: full
     note: JSON-RPC over stdio, dependency-free, three tools, sharing the same retriever the evaluation scores so the eval measures what ships.
     reviewed: 2026-11-24
+
+  - concept: mcp
+    project: fieldguide
+    artifact: src/fieldguide/mcp_server.py
+    extent: partial
+    note: Four tools over stdio (search with curriculum filters, a page, the concept list, a path), sharing the retriever the evaluation scores. Partial because it speaks only the handshake-based revisions up to 2025-11-25; a client that speaks only the 2026-07-28 revision cannot use it.
+    reviewed: 2026-12-16
 
   - concept: seo-for-docs
     project: docpack

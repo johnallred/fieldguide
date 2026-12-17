@@ -28,7 +28,8 @@ figures the pages quote) and tests that hold the prose to the code.
 concepts.yaml          the registry: concepts, prerequisites, learning paths
 demonstrations.yaml    which concepts are shown working in a companion repo
 terms.yaml             wording that names a concept, and items with no page
-src/fieldguide/        the package: registry, checks, generators, CLI
+src/fieldguide/        the package: registry, checks, generators, CLI, search
+evals/                 questions the guide should answer, for the retrieval score
 docs/                  the site source
   concepts/            one hand-written page per concept
   paths/               generated: one page per learning path
@@ -175,7 +176,7 @@ mistake, and it is checked on every change.
 `new`, `status`, `audit`, `release-check`, `render` and `llms`. Open
 `cmd_build`. It starts by listing every page it generates:
 
-[`src/fieldguide/cli.py`, line 184](src/fieldguide/cli.py#L184)
+[`src/fieldguide/cli.py`, line 271](src/fieldguide/cli.py#L271)
 
 ```python
     targets: dict[Path, str] = {
@@ -190,7 +191,7 @@ mistake, and it is checked on every change.
 
 Then, at the end, the same function has a `--check` mode:
 
-[`src/fieldguide/cli.py`, line 239](src/fieldguide/cli.py#L239)
+[`src/fieldguide/cli.py`, line 326](src/fieldguide/cli.py#L326)
 
 ```python
     if args.check:
@@ -310,7 +311,7 @@ REVIEWED = re.compile(r"^    note: .*\n    reviewed: (\d{4}-\d{2}-\d{2})$", re.M
 Open `.github/workflows/gates.yml`. The jobs run in parallel, and the site is
 built only when all of them pass:
 
-[`.github/workflows/gates.yml`, line 197](.github/workflows/gates.yml#L197)
+[`.github/workflows/gates.yml`, line 204](.github/workflows/gates.yml#L204)
 
 ```yaml
   pages:
@@ -321,7 +322,7 @@ built only when all of them pass:
 The cold start job is worth a look, because it tests the README rather than the
 code:
 
-[`.github/workflows/gates.yml`, line 104](.github/workflows/gates.yml#L104)
+[`.github/workflows/gates.yml`, line 110](.github/workflows/gates.yml#L110)
 
 ```yaml
       # No install step on purpose. The script builds its own environment, and
@@ -371,6 +372,34 @@ README's numbers. `tests/test_list_links.py` checks that a list that links some
 of its items links all of them that have pages. `tests/test_registry.py` checks
 sentence lengths, labels and corpus counts across every page. And
 `tests/test_walkthrough.py` checks this file.
+
+## Stop 13: the guide as data for machines
+
+`src/fieldguide/pack.py` turns the guide into one record per section, and the
+point is what each record carries beyond its text. The registry knows things
+the pages do not say about themselves, so every chunk from a concept page gets
+the concept's tier, category, prerequisites, learning paths and demonstration
+extent:
+
+[`src/fieldguide/pack.py`, line 259](src/fieldguide/pack.py#L259)
+
+```python
+        base.update(concepts[cid])
+```
+
+`src/fieldguide/retrieve.py` searches those records, and three things use it:
+`fieldguide search`, `fieldguide eval`, and the MCP server an agent talks to.
+Sharing one retriever is what makes the evaluation honest, because the score
+it prints is the score of the code the agent queries:
+
+[`src/fieldguide/mcp_server.py`, line 137](src/fieldguide/mcp_server.py#L137)
+
+```python
+        hits = self.index.search(query, limit=limit, **filters)
+```
+
+`evals/golden.yaml` holds the questions and the floors CI enforces. The first
+run's scores are in the README, including the ones that are not flattering.
 
 ## Where to go next
 

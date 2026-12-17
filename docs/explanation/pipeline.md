@@ -46,7 +46,7 @@ Six jobs run in parallel on every change: Curriculum, Site, Release, Cold start,
 
 | Job | Runs after | Named steps |
 |---|---|---|
-| Curriculum | the change | The registry and the docs tree agree; Generated pages are up to date; Every test passes |
+| Curriculum | the change | The registry and the docs tree agree; Generated pages are up to date; Every test passes; The guide meets its retrieval floors |
 | Site | the change | The site builds with warnings as errors; Every fenced sample renders as code; The built site passes the crawl audit; The built site passes the accessibility checks |
 | Release | the change | The release workflow passes every step |
 | Cold start | the change | The README quick start runs from an empty environment |

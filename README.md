@@ -60,10 +60,14 @@ fieldguide build --check           # fail instead, for CI
 fieldguide new diataxis            # exits 2: every concept already has a page
 mkdocs build                       # the built site the next lines read
 fieldguide llms site               # write llms.txt into the built site
+fieldguide pack site               # chunks.jsonl and llms-full.txt, next to llms.txt
+fieldguide search "golden set" --role the_golden_path   # the retriever the MCP server uses
+fieldguide eval                    # 33 questions, scored against the floors in evals/golden.yaml
+fieldguide mcp                     # serve the guide to an agent; not run by the cold start, it never exits
 fieldguide render site             # every fenced sample reaches the built HTML as code
 fieldguide audit                   # every figure the pages quote about the corpus
 fieldguide release-check           # the release workflow, one named step at a time
-python3 -m pytest -q                # 309 tests
+python3 -m pytest -q                # 338 tests
 mkdocs serve                       # read it; not run by the cold start, it never exits
 
 python3 scripts/prepublication.py .   # before publishing, not in CI; see below
@@ -118,6 +122,44 @@ python3 -m pytest -q
 Commit the regenerated files with your registry change. `fieldguide build --check`
 verifies generated pages are current without rewriting them; CI runs that check.
 
+## Searching the guide, and serving it to an agent
+
+The guide publishes four files for machines, all generated: `llms.txt`, a map
+of every page; `llms-full.txt`, every page as one file; `chunks.jsonl`, one
+record per section; and the MkDocs search index the site's search box uses.
+`fieldguide mcp` serves the same sections to an agent over MCP, so Claude can
+search the guide and read its pages as tools.
+
+What a generic packer would lose is most of the point. The richest metadata in
+this guide is in `concepts.yaml`, not on the pages, so every chunk carries its
+concept's category, tier, prerequisites, learning paths and whether working
+code backs it, plus which of the ten contract sections it is. A search can ask
+for the golden path of a core concept on the knowledge engineer's path, as a
+filter rather than a hope.
+
+`fieldguide eval` scores how searchable the guide is: 33 questions written the
+way a practitioner asks, each with the page that should answer it. The first
+run, on 2026-12-16, with keyword search and no filters:
+
+| Metric | Score | What it means |
+|---|---|---|
+| hit@1 | 0.52 | the right page was the top result for half the questions |
+| hit@5 | 0.73 | and in the top five for three in four |
+| MRR | 0.58 | |
+| section@1 | 0.00 | none of three section-specific questions reached the right section from its wording alone |
+| grounded@1 | 0.73 | the top chunk held the words an answer would need |
+
+Unflattering, and published because of it. The misses are findings about the
+guide: the question about which file to publish for language models ranked
+the Antora page above the `llms-txt` page, and "explain to my manager why we
+should measure retrieval quality" found the search-log page first. CI holds
+these figures as floors, so a change that makes the guide harder to search
+fails, and the questions are not edited to pass.
+
+`llms-full.txt` is about 3 MB, larger than most models' context windows,
+because the drills print whole. It serves tools that ingest a corpus; for a
+model, the chunks and the MCP server are the way in.
+
 ## How it is organized
 
 ```
@@ -128,7 +170,12 @@ src/fieldguide/
   registry.py              the model and every validator
   generate.py              coverage, paths, study plan, placeholders
   scaffold.py              the page contract, as a generator
-  cli.py                   check, build, new, status
+  pack.py                  chunks.jsonl and llms-full.txt, with the registry's metadata
+  retrieve.py              BM25 search with that metadata as filters
+  evaluate.py              the retrieval evaluation, scored against evals/golden.yaml
+  mcp_server.py            the guide over MCP, using the same retriever
+  cli.py                   check, build, new, status, pack, search, eval, mcp
+evals/golden.yaml        33 questions a practitioner might ask, and where the answers are
 docs/
   index.md                 three ways in
   coverage.md              GENERATED: every concept and the line behind it
@@ -137,9 +184,9 @@ docs/
   concepts/                127 pages, all written
   explanation/             why a registry, the page contract, provenance, the pipeline
 drills/                  thirty-two runnable scripts behind figures the pages quote
-tests/                   301 tests, including tests against the real registry
-                         (309 with the src/ doctests pytest also collects)
-.github/workflows/       eleven gates on every pull request, plus the deploy
+tests/                   327 tests, including tests against the real registry
+                         (338 with the src/ doctests pytest also collects)
+.github/workflows/       twelve gates on every pull request, plus the deploy
                          and a non-blocking Zensical preview build
 CHANGELOG.md             what changed in each version, held to its rules by a test
 ```

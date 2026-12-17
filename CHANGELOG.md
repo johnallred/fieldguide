@@ -17,6 +17,19 @@ an `Added` heading.
 
 ### Added
 
+- The guide as data for machines. `fieldguide pack site` writes
+  `chunks.jsonl`, one record per section carrying the concept's category,
+  tier, prerequisites, learning paths, demonstration extent and the section's
+  role in the page contract, and `llms-full.txt`, every page as one file.
+  `llms.txt` links both.
+- `fieldguide search`, a keyword retriever with that metadata as filters, and
+  `fieldguide mcp`, which serves the guide to an agent over MCP with the same
+  retriever.
+- `fieldguide eval` and `evals/golden.yaml`: 33 practitioner questions scored
+  on hit@1, hit@5, MRR, section@1 and grounded@1. The first run scored hit@1
+  0.52 and section@1 0.00; both are in the README, and CI holds the scores as
+  floors, a new gate.
+
 - [Reviewing lab code](docs/concepts/lab-code-review.md), on the lab engineer
   path after learner sandbox guardrails, with a drill (`drills/lab_review.py`)
   that reviews a lab function and its policy by machine, runs the submitted and
